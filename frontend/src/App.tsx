@@ -9,8 +9,18 @@ import EventDetails from './pages/EventDetails'
 import Jobs from './pages/Jobs'
 import JobCreate from './pages/JobCreate'
 import Profile from './pages/Profile'
+import AdminLayout from './components/AdminLayout'
 import AdminDashboard from './pages/Admin/AdminDashboard'
 import StudentDataUpload from './pages/Admin/StudentDataUpload'
+import AlumniAccounts from './pages/Admin/AlumniAccounts'
+import ManageRegistrations from './pages/Admin/ManageRegistrations'
+import ManageEvents from './pages/Admin/ManageEvents'
+import ManageJobs from './pages/Admin/ManageJobs'
+import Announcements from './pages/Admin/Announcements'
+import HomepageContent from './pages/Admin/HomepageContent'
+import Gallery from './pages/Admin/Gallery'
+import Donations from './pages/Admin/Donations'
+import MassEmails from './pages/Admin/MassEmails'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import { getStoredUser, getStoredToken, clearAuth } from './services/auth'
@@ -111,6 +121,15 @@ function App() {
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />
             <Route path="/admin/student-upload" element={isAdmin ? <StudentDataUpload /> : <Navigate to="/login" />} />
+            <Route path="/admin/alumni" element={isAdmin ? <AlumniAccounts /> : <Navigate to="/login" />} />
+            <Route path="/admin/registrations" element={isAdmin ? <ManageRegistrations /> : <Navigate to="/login" />} />
+            <Route path="/admin/events" element={isAdmin ? <ManageEvents /> : <Navigate to="/login" />} />
+            <Route path="/admin/jobs" element={isAdmin ? <ManageJobs /> : <Navigate to="/login" />} />
+            <Route path="/admin/announcements" element={isAdmin ? <Announcements /> : <Navigate to="/login" />} />
+            <Route path="/admin/homepage" element={isAdmin ? <HomepageContent /> : <Navigate to="/login" />} />
+            <Route path="/admin/gallery" element={isAdmin ? <Gallery /> : <Navigate to="/login" />} />
+            <Route path="/admin/donations" element={isAdmin ? <Donations /> : <Navigate to="/login" />} />
+            <Route path="/admin/emails" element={isAdmin ? <MassEmails /> : <Navigate to="/login" />} />
             
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
