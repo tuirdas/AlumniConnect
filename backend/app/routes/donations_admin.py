@@ -12,8 +12,8 @@ class DonationStats(BaseModel):
     events_organized: int
 
 @router.get("")
-async def get_donation_stats(admin: dict = Depends(get_current_admin)):
-    """Get donation impact stats"""
+async def get_donation_stats():
+    """Get donation impact stats - public endpoint"""
     try:
         db = get_database()
         stats = await db.donation_stats.find_one({"_id": "main"})

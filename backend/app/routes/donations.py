@@ -46,7 +46,7 @@ async def create_donation_order(request: CreateOrderRequest, user: dict = Depend
         order_data = {
             "amount": amount,
             "currency": "INR",
-            "receipt": f"donation_{user_id}_{datetime.utcnow().timestamp()}",
+            "receipt": f"don_{user_id[-8:]}_{int(datetime.utcnow().timestamp()) % 10000}",
             "notes": {
                 "purpose": "donation",
                 "user_id": user_id,
