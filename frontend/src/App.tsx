@@ -132,6 +132,7 @@ function App() {
             <Route path="/admin/events" element={isAdmin ? <ManageEvents /> : <Navigate to="/login" />} />
             <Route path="/admin/jobs" element={isAdmin ? <ManageJobs /> : <Navigate to="/login" />} />
             <Route path="/admin/announcements" element={isAdmin ? <Announcements /> : <Navigate to="/login" />} />
+            <Route path="/admin/content" element={isAdmin ? <ContentManager /> : <Navigate to="/login" />} />
             <Route path="/admin/homepage" element={isAdmin ? <HomepageContent /> : <Navigate to="/login" />} />
             <Route path="/admin/gallery" element={isAdmin ? <Gallery /> : <Navigate to="/login" />} />
             <Route path="/donate" element={isAuthenticated ? <Donate /> : <Navigate to="/login" />} />

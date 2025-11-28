@@ -7,6 +7,7 @@ import { Calendar, MapPin, Users, IndianRupee, Loader2 } from 'lucide-react'
 
 interface Event {
   id: string
+  _id?: string
   title: string
   department: string
   description: string
@@ -20,6 +21,7 @@ interface Event {
 
 function Events() {
   const [events, setEvents] = useState<Event[]>([])
+  const [featuredEventIds, setFeaturedEventIds] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -29,10 +31,17 @@ function Events() {
 
   const fetchEvents = async () => {
     try {
-      const response = await api.get('/api/events')
-      setEvents(response.data)
-    } catch {
+      const eventsRes = await api.get('/api/events')
+      const events = Array.isArray(eventsRes.data) 
+        ? eventsRes.data.map(e => ({...e, id: e._id || e.id})) 
+        : []
+      setEvents(events)
+
+      const featuredRes = await api.get('/api/admin/content/events-featured').catch(() => ({ data: { event_ids: [] } }))
+      setFeaturedEventIds(featuredRes.data.event_ids || [])
+    } catch (err) {
       setError('Failed to load events')
+      console.error(err)
     } finally {
       setLoading(false)
     }
@@ -48,6 +57,13 @@ function Events() {
       minute: '2-digit'
     })
   }
+
+  const sortedEvents = events.sort((a, b) => {
+    const aFeatured = featuredEventIds.includes(a.id || a._id || '')
+    const bFeatured = featuredEventIds.includes(b.id || b._id || '')
+    if (aFeatured === bFeatured) return 0
+    return aFeatured ? -1 : 1
+  })
 
   if (loading) {
     return (
@@ -72,7 +88,7 @@ function Events() {
         </div>
       )}
 
-      {events.length === 0 ? (
+      {sortedEvents.length === 0 ? (
         <Card className="text-center py-12">
           <Calendar className="w-12 h-12 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No Events Yet</h3>
@@ -80,49 +96,54 @@ function Events() {
         </Card>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => (
-            <Link key={event.id} to={`/events/${event.id}`}>
-              <Card hover className="h-full">
-                <div className="flex items-start justify-between mb-3">
-                  <Badge variant={event.is_paid ? 'accent' : 'success'}>
-                    {event.is_paid ? 'Paid' : 'Free'}
-                  </Badge>
-                  {event.department !== 'All' && (
-                    <Badge variant="neutral">{event.department}</Badge>
-                  )}
-                </div>
-                
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  {event.title}
-                </h3>
-                
-                <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                  {event.description}
-                </p>
-
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Calendar className="w-4 h-4" />
-                    <span>{formatDate(event.event_date)}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <MapPin className="w-4 h-4" />
-                    <span>{event.location}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Users className="w-4 h-4" />
-                    <span>{event.attendees_count} registered</span>
-                  </div>
-                  {event.is_paid && (
-                    <div className="flex items-center gap-2 text-accent font-medium">
-                      <IndianRupee className="w-4 h-4" />
-                      <span>{event.fee_amount / 100}</span>
+          {sortedEvents.map((event) => {
+            const eventId = event.id || event._id
+            const isFeatured = featuredEventIds.includes(eventId)
+            return (
+              <Link key={eventId} to={`/events/${eventId}`}>
+                <Card hover className="h-full relative">
+                  {isFeatured && (
+                    <div className="absolute top-3 right-3 bg-accent text-white px-3 py-1 rounded-full text-xs font-semibold">
+                      Featured
                     </div>
                   )}
-                </div>
-              </Card>
-            </Link>
-          ))}
+                  <div className="flex items-start justify-between mb-3">
+                    <Badge variant={event.is_paid ? 'accent' : 'success'}>
+                      {event.is_paid ? 'Paid' : 'Free'}
+                    </Badge>
+                    {event.department !== 'All' && (
+                      <Badge variant="neutral">{event.department}</Badge>
+                    )}
+                  </div>
+                  
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    {event.title}
+                  </h3>
+                  
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                    {event.description}
+                  </p>
+
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Calendar className="w-4 h-4" />
+                      {formatDate(event.event_date)}
+                    </div>
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <MapPin className="w-4 h-4" />
+                      {event.location}
+                    </div>
+                    {event.is_paid && (
+                      <div className="flex items-center gap-2 text-accent font-semibold">
+                        <IndianRupee className="w-4 h-4" />
+                        ₹{event.fee_amount}
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>

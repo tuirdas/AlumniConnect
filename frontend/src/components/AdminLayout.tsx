@@ -22,6 +22,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { icon: Calendar, label: 'Manage Events', path: '/admin/events' },
     { icon: Briefcase, label: 'Manage Jobs', path: '/admin/jobs' },
     { icon: Megaphone, label: 'Announcements', path: '/admin/announcements' },
+    { icon: Home, label: 'Content Manager', path: '/admin/content' },
     { icon: Home, label: 'Homepage Content', path: '/admin/homepage' },
     { icon: Image, label: 'Gallery', path: '/admin/gallery' },
     { icon: CreditCard, label: 'Donations & Reports', path: '/admin/donations' },
