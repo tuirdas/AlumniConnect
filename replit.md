@@ -16,6 +16,7 @@ A comprehensive alumni portal with separate frontend and backend, featuring stud
 │   ├── app/
 │   │   ├── routes/     # API route handlers
 │   │   ├── core/       # Security and settings
+│   │   ├── services/   # Email service
 │   │   └── utils/      # Utilities (email, QR)
 │   └── scripts/        # Database seeding
 └── README.md
@@ -29,6 +30,10 @@ A comprehensive alumni portal with separate frontend and backend, featuring stud
 4. **Membership Payments**: Razorpay integration for membership fees
 5. **Job Board**: Alumni post jobs, admin approval required
 6. **Events**: Create events, register with QR tickets
+7. **Notifications**: Email + in-app notifications for payments, events, jobs
+8. **Alumni Directory**: Searchable directory with filters (department, passout year)
+9. **Job Applications**: Track job applications with status (applied, shortlisted, selected, rejected)
+10. **Analytics Dashboard**: Admin panel with metrics and charts
 
 ## Tech Stack
 
@@ -37,6 +42,7 @@ A comprehensive alumni portal with separate frontend and backend, featuring stud
 - **Database**: MongoDB
 - **Payments**: Razorpay SDK
 - **Auth**: JWT tokens
+- **Email**: SMTP (Gmail, SendGrid, or Resend)
 
 ## Running Locally
 
@@ -53,6 +59,8 @@ cd backend && python scripts/seed_student_master.py
 
 ## Environment Variables Required
 
+See `ENV_SETUP_GUIDE.md` for detailed instructions on where to get each key:
+
 - `MONGO_URI` - MongoDB connection string
 - `JWT_SECRET` - Secret for JWT signing
 - `ADMIN_EMAIL` - Admin login email
@@ -62,6 +70,7 @@ cd backend && python scripts/seed_student_master.py
 - `RZP_WEBHOOK_SECRET` - Razorpay webhook secret
 - `VITE_BACKEND_URL` - Backend URL for frontend
 - `VITE_RZP_KEY_ID` - Razorpay key ID for frontend
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` - Email settings (optional)
 
 ## Color Palette
 
@@ -77,3 +86,62 @@ cd backend && python scripts/seed_student_master.py
 - Tailwind CSS for styling
 - Lucide React for icons
 - Mobile responsive layouts
+
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/signup` - Register new user
+- `POST /api/auth/login` - Login user
+- `POST /api/auth/verify-student` - Verify registration
+
+### Payments
+- `POST /api/payments/create-order` - Create Razorpay order
+- `POST /api/payments/verify` - Verify payment
+
+### Notifications
+- `GET /api/notifications` - Get user notifications
+- `PUT /api/notifications/{id}/read` - Mark as read
+- `GET /api/notifications/unread-count` - Get unread count
+
+### Alumni
+- `GET /api/alumni/directory` - Search alumni (filters: department, passout_year, search)
+- `GET /api/alumni/stats` - Alumni statistics
+
+### Job Applications
+- `POST /api/applications/jobs/{job_id}` - Apply for job
+- `GET /api/applications/my-applications` - Get user's applications
+- `GET /api/applications/job/{job_id}/applicants` - Get job applicants (employer)
+- `PUT /api/applications/{id}/status` - Update application status
+
+### Analytics (Admin only)
+- `GET /api/analytics/dashboard` - Dashboard metrics
+- `GET /api/analytics/members` - Membership analytics
+
+### Events
+- `GET /api/events` - List approved events
+- `POST /api/events` - Create event
+- `POST /api/events/{id}/register` - Register for event
+
+### Jobs
+- `GET /api/jobs` - List approved jobs
+- `POST /api/jobs` - Post new job
+
+### Admin
+- `GET /api/admin/uploadstudentdata` - Upload student dataset (CSV/XLSX/JSON)
+- `POST /api/admin/users` - Manage users
+- `POST /api/admin/send-email` - Send broadcast email
+
+## Recent Changes
+
+- Added Email Service with SMTP support
+- Implemented Notification system (in-app + email)
+- Built Alumni Directory with search/filter
+- Created Job Application tracking system
+- Added Analytics Dashboard for admin
+- Created frontend pages for Notifications, Alumni Directory, My Applications
+
+## Note on Email Integration
+
+- Email service gracefully falls back if SMTP unavailable (won't crash app)
+- For production, set up proper email service (Gmail, SendGrid, or Resend)
+- See `ENV_SETUP_GUIDE.md` for setup instructions
