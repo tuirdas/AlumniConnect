@@ -277,7 +277,7 @@ export default function Donate() {
                       <div key={donation.id} className="border-b pb-3 last:border-b-0">
                         <div className="flex justify-between items-start">
                           <div>
-                            <p className="font-semibold text-gray-900">₹{donation.amount}</p>
+                            <p className="font-semibold text-gray-900">₹{donation.amount / 100}</p>
                             <p className="text-sm text-gray-600 capitalize">
                               {donation.donation_purpose}
                             </p>
