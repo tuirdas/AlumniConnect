@@ -1,0 +1,377 @@
+Here is a **Replit-ready prompt** that **analyzes your existing application features** and **adds everything that is missing**, including **mandatory alumni features, security, UX, admin controls, user flows, automation, analytics, communication tools, and database structures**.
+
+You can **copy–paste this directly into Replit** to generate the full project.
+
+---
+
+# ✅ **FINAL FULL REPLIT PROJECT PROMPT**
+
+### **ALUMNI PORTAL – COMPLETE PRODUCTION-READY SYSTEM**
+
+**Tech Stack:**
+
+* **Frontend:** React + TypeScript
+* **Backend:** FastAPI (Python)
+* **Database:** MongoDB
+* **Payments:** Razorpay
+* **Email Service:** SMTP or Resend / SendGrid
+* **Storage:** Local / Cloud for admin .csv uploads
+* **Authentication:** JWT (email login + signup with custom UI)
+
+---
+
+# 🟦 **PROJECT OBJECTIVE**
+
+Build a **complete Alumni Portal** with all missing features included.
+The system includes:
+
+### ✔ Student verification
+
+### ✔ Alumni membership & Razorpay payment
+
+### ✔ Event System
+
+### ✔ Job Board
+
+### ✔ Admin Dashboard
+
+### ✔ Student dataset upload
+
+### ✔ Restriction logic for 4th-year students
+
+### ✔ Automated email + invitation system
+
+### ✔ Analytics dashboard
+
+### ✔ Profile management
+
+### ✔ User roles (Student / Alumni / Admin)
+
+### ✔ Professional modern UI
+
+---
+
+# 🟦 **ANALYSIS OF USER REQUIREMENTS (From Chat History)**
+
+Include **everything below** in the application:
+
+### **1️⃣ Signup Requirements**
+
+* Signup fields:
+
+  * Name
+  * Date of Birth
+  * Department
+  * Phone number
+  * Email
+  * Registration Number
+  * Passout Year
+  * Password
+* After signup:
+
+  * Registration Number **cannot be updated**
+  * Passout Year **cannot be updated**
+* Validate registration number + passout year from **admin-uploaded dataset**
+* If data does not match, return:
+  **"Invalid Registration Number"**
+
+---
+
+### **2️⃣ Student Role Logic**
+
+* Access **allowed only from 4th year onwards**
+* 4th-year users **cannot post jobs**
+* 4th-year users **can create events only after 1 year**
+* After 1 year post 4th year → auto convert to **Alumni role**
+
+---
+
+### **3️⃣ Alumni Membership Payment**
+
+* Razorpay subscription/one-time payment
+* Until membership is paid:
+
+  * Cannot apply/post jobs
+  * Cannot join events
+  * Cannot get reunion ticket
+  * Cannot receive invitation emails
+  * Dashboard shows: **"Membership Pending"**
+
+---
+
+### **4️⃣ Admin Dashboard Must Have**
+
+**Add these missing features:**
+
+#### ✔ Upload student dataset
+
+* Upload `.csv`, `.xls`, `.xlsx`
+* Parse & store student records in MongoDB
+* Validate duplicates
+* Show upload success summary
+
+#### ✔ Manage Events (CRUD)
+
+#### ✔ Manage Jobs (CRUD)
+
+#### ✔ Manage Alumni Payments
+
+#### ✔ Verify newly registered users
+
+#### ✔ Send email invitation to all alumni
+
+#### ✔ Download user & payment reports
+
+---
+
+### **5️⃣ Missing Features – ADD THEM**
+
+These are features your system did NOT include yet. Add all:
+
+---
+
+# ⭐ **NEW FEATURES TO ADD**
+
+### **A. Notification System (Email + In-app)**
+
+* Payment confirmation mail
+* Event registration mail
+* Reunion ticket mail
+* Admin announcement mail
+* New job posted mail (to alumni only)
+
+---
+
+### **B. Alumni Directory**
+
+* Search by department
+* Filter by passout year
+* Profile card layout
+* Connect button (email only)
+
+---
+
+### **C. Event Ticket System**
+
+* Generate QR ticket after payment
+* Check-in system for events
+* Admin can scan / verify QR
+
+---
+
+### **D. Job Application Status**
+
+* Alumni can post jobs
+* Others can apply
+* Employer dashboard:
+
+  * View applicants
+  * Download resumes
+  * Mark selected/rejected
+
+---
+
+### **E. Profile Features**
+
+* Upload profile photo
+* Update phone number
+* Update department
+* View membership status
+* Show alumni badge once activated
+
+---
+
+### **F. Analytics Dashboard**
+
+Show charts (login count, events, jobs, alumni growth):
+
+* Total alumni
+* Total members
+* Upcoming events
+* Revenue from Razorpay
+* Year-wise alumni statistics
+* Job posted count
+* Daily active users
+
+---
+
+### **G. Security Features**
+
+* JWT auth
+* Role-based routes
+* Rate limiting for login
+* Server-side validation
+* Strong password rules
+* Razorpay webhook verification
+* 2-step email verification (optional)
+
+---
+
+### **H. UI Features You Must Include**
+
+Professional minimal UI using:
+
+* Icons
+* Status badges
+* Dashboard cards
+* Sidebar navigation
+* Light/Dark mode
+* Toast notifications
+* Component reuse
+* Smooth animations
+
+Color palette example:
+
+```
+Primary: #1A73E8 (royal blue)
+Secondary: #0A2540 (dark navy)
+Accent: #F5B301 (gold)
+Background: #F7F9FC (light grey)
+```
+
+---
+
+# 🟦 **FINAL FULL REPLIT PROMPT (COPY THIS EXACT TEXT)**
+
+---
+
+🚀 **Build a complete ALUMNI PORTAL using React + TypeScript (frontend) and FastAPI + MongoDB (backend). Follow all requirements strictly:**
+
+### **1) Project Structure**
+
+* frontend and backend MUST be separate folders
+* use clean architecture
+* add comments for all modules
+
+---
+
+### **2) Frontend Requirements (React + TS)**
+
+Build the following pages:
+
+#### **Auth Pages**
+
+* Signup (fields: name, DOB, department, phone, email, reg no., passout year, password)
+* Login (email + password)
+* Custom UI (no template)
+* Validate against backend
+
+#### **User Dashboard**
+
+* Show profile
+* Membership status
+* Payment button (Razorpay checkout)
+* Events list
+* Job list
+* Notification list
+
+#### **Alumni Features**
+
+* Post job
+* Create event (if allowed)
+* Join reunion
+* Download ticket
+* Alumni directory
+
+#### **Admin Dashboard**
+
+* Upload `.csv` student dataset
+* Manage jobs
+* Manage events
+* Manage users
+* Payment report
+* Analytics (charts)
+* Email broadcast
+
+---
+
+### **3) Backend Requirements (FastAPI)**
+
+Create these routes:
+
+Auth
+
+* /auth/signup
+* /auth/login
+* /auth/verify-student
+
+Admin
+
+* /admin/upload-student-data
+* /admin/events
+* /admin/jobs
+* /admin/users
+* /admin/reports
+* /admin/send-email
+
+Payments
+
+* /payments/create-order
+* /payments/verify
+* Razorpay webhook
+
+User
+
+* /user/profile
+* /user/events
+* /user/jobs
+* /user/notifications
+
+---
+
+### **4) Database (MongoDB Collections)**
+
+* users
+* student_records (from CSV)
+* events
+* jobs
+* payments
+* notifications
+* admin_settings
+
+---
+
+### **5) Logic to Implement**
+
+* Validate signup using student_records
+* Lock reg no & passout year after signup
+* Restrict features for 4th-year
+* Auto convert to alumni after 1 year
+* Block all portal access until payment done
+* Generate QR ticket for events
+* Email notification system
+* Admin data upload + parsing
+
+---
+
+### **6) UI/UX Requirements**
+
+* Professional UI
+* Modern dashboard
+* Icons & status badges
+* Cards, tables, modals, loaders
+* Mobile responsive
+* Light/dark mode
+
+---
+
+### **7) Deliverables**
+
+* Complete frontend + backend
+* All APIs connected
+* Full Razorpay flow
+* Error handling
+* Proper folder structure
+* Clean code + reusable components
+
+---
+
+# ✅ This is the full and final prompt including **EVERY feature you asked + missing features added**.
+
+If you want, I can also generate:
+✅ Database schema
+✅ API documentation
+✅ UI wireframes
+✅ Folder structure
+✅ Sample code for FastAPI + React
+Just tell me!
