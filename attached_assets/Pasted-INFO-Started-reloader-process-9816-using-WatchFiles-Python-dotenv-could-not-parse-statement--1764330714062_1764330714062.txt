@@ -1,0 +1,65 @@
+INFO:     Started reloader process [9816] using WatchFiles
+Python-dotenv could not parse statement starting at line 8
+C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\razorpay\client.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+INFO:     Started server process [19056]
+INFO:     Waiting for application startup.
+Connected to MongoDB: alumni
+INFO:     Application startup complete.
+INFO:     127.0.0.1:54576 - "OPTIONS /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54913 - "OPTIONS /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53266 - "OPTIONS /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58384 - "OPTIONS /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57446 - "OPTIONS /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50959 - "OPTIONS /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50959 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58384 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50959 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58384 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54576 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54576 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63367 - "OPTIONS /api/admin/uploadstudentdata HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63367 - "POST /api/admin/uploadstudentdata HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56844 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58111 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56844 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58111 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53387 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53387 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52937 - "OPTIONS /api/auth/verify-registration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52937 - "POST /api/auth/verify-registration HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64491 - "OPTIONS /api/auth/signup HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64491 - "POST /api/auth/signup HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58382 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53993 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58382 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58382 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58536 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62659 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58536 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58536 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52228 - "OPTIONS /api/payments/create-order HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52228 - "POST /api/payments/create-order HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:52228 - "POST /api/payments/create-order HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:52228 - "POST /api/payments/create-order HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:52521 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52521 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52521 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52521 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50538 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50538 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56450 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56450 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62454 - "OPTIONS /api/admin/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62454 - "POST /api/admin/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52464 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52464 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52464 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52464 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62454 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62454 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51612 - "OPTIONS /api/admin/cron/upgrade-students HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64022 - "POST /api/admin/cron/upgrade-students HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51612 - "GET /api/admin/pending-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63398 - "GET /api/admin/pending-jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64022 - "GET /api/admin/dashboard HTTP/1.1" 200 OK
