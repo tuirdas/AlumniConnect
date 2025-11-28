@@ -1,0 +1,368 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Search, 
+  MapPin, 
+  Briefcase, 
+  GraduationCap, 
+  Filter, 
+  Mail, 
+  Linkedin, 
+  Globe, 
+  ChevronDown, 
+  Menu, 
+  X, 
+  Bell 
+} from 'lucide-react';
+
+// --- Constants & Types ---
+const PRIMARY_COLOR = "bg-[#0F4C81]"; 
+const TEXT_PRIMARY = "text-[#0F4C81]";
+const BG_COLOR = "bg-[#F5F7FA]";
+
+// --- Mock Data: Alumni Profiles ---
+const MOCK_ALUMNI = [
+  {
+    id: 1,
+    name: "Sarah Chen",
+    batch: "2018",
+    department: "Computer Science",
+    role: "Senior Software Engineer",
+    company: "Google",
+    location: "Mountain View, CA",
+    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 2,
+    name: "Marcus Johnson",
+    batch: "2015",
+    department: "Mechanical Engineering",
+    role: "Product Design Lead",
+    company: "Tesla",
+    location: "Austin, TX",
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 3,
+    name: "Elena Rodriguez",
+    batch: "2020",
+    department: "Electrical Engineering",
+    role: "Systems Architect",
+    company: "NVIDIA",
+    location: "Santa Clara, CA",
+    image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 4,
+    name: "David Kim",
+    batch: "2012",
+    department: "Business Administration",
+    role: "Chief Marketing Officer",
+    company: "Startup Inc.",
+    location: "New York, NY",
+    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 5,
+    name: "Priya Patel",
+    batch: "2019",
+    department: "Computer Science",
+    role: "AI Researcher",
+    company: "OpenAI",
+    location: "San Francisco, CA",
+    image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 6,
+    name: "James Wilson",
+    batch: "2016",
+    department: "Civil Engineering",
+    role: "Project Manager",
+    company: "Turner Construction",
+    location: "Chicago, IL",
+    image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 7,
+    name: "Emily Davis",
+    batch: "2021",
+    department: "Graphic Design",
+    role: "UX Designer",
+    company: "Airbnb",
+    location: "Portland, OR",
+    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=256",
+  },
+  {
+    id: 8,
+    name: "Michael Chang",
+    batch: "2014",
+    department: "Economics",
+    role: "Financial Analyst",
+    company: "Goldman Sachs",
+    location: "New York, NY",
+    image: "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&q=80&w=256",
+  },
+];
+
+// --- Components ---
+
+const Navbar = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <nav className={sticky top-0 z-50 ${PRIMARY_COLOR} text-white shadow-lg}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <div className="flex items-center gap-2">
+            <GraduationCap className="h-8 w-8" />
+            <span className="font-bold text-xl tracking-tight">AlumniConnect</span>
+          </div>
+
+          {/* Desktop Links */}
+          <div className="hidden md:block">
+            <div className="ml-10 flex items-baseline space-x-4">
+              {['Dashboard', 'Directory', 'Events', 'Jobs', 'Donate'].map((item) => (
+                <a key={item} href="#" className={px-3 py-2 rounded-md text-sm font-medium hover:bg-white/10 transition-colors ${item === 'Directory' ? 'bg-white/20' : ''}}>
+                  {item}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Profile Section */}
+          <div className="hidden md:flex items-center gap-4">
+            <button className="p-1 rounded-full hover:bg-white/10 relative">
+              <Bell className="h-5 w-5" />
+              <span className="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full border border-[#0F4C81]"></span>
+            </button>
+            <div className="flex items-center gap-3">
+              <img className="h-8 w-8 rounded-full border-2 border-white/50" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" alt="" />
+              <span className="text-sm font-medium">Alex Student</span>
+            </div>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <div className="-mr-2 flex md:hidden">
+            <button onClick={() => setIsOpen(!isOpen)} className="inline-flex items-center justify-center p-2 rounded-md hover:bg-white/10 focus:outline-none">
+              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {isOpen && (
+        <div className="md:hidden pb-4">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            {['Dashboard', 'Directory', 'Events', 'Jobs', 'Donate', 'Profile'].map((item) => (
+              <a key={item} href="#" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-white/10">
+                {item}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+const AlumniCard = ({ person }) => {
+  return (
+    <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
+      <div className="p-6 flex flex-col items-center text-center relative">
+        {/* Background Pattern */}
+        <div className={absolute top-0 left-0 w-full h-24 ${PRIMARY_COLOR} opacity-5 group-hover:opacity-10 transition-opacity}></div>
+        
+        {/* Profile Image */}
+        <div className="relative mb-4">
+          <img 
+            src={person.image} 
+            alt={person.name} 
+            className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md group-hover:scale-105 transition-transform duration-300" 
+          />
+          <div className="absolute bottom-1 right-1 bg-white p-1.5 rounded-full shadow-sm border border-gray-100" title={person.company}>
+             <Briefcase size={14} className="text-gray-500" />
+          </div>
+        </div>
+
+        {/* Name & Role */}
+        <h3 className="text-xl font-bold text-gray-900 mb-1">{person.name}</h3>
+        <p className="text-[#0F4C81] font-medium text-sm mb-4">{person.role} at {person.company}</p>
+
+        {/* Details Grid */}
+        <div className="w-full grid grid-cols-2 gap-3 text-sm mb-6">
+          <div className="bg-gray-50 p-2 rounded-lg">
+            <p className="text-xs text-gray-500 uppercase tracking-wide">Class Of</p>
+            <p className="font-semibold text-gray-800">{person.batch}</p>
+          </div>
+          <div className="bg-gray-50 p-2 rounded-lg">
+            <p className="text-xs text-gray-500 uppercase tracking-wide">Dept</p>
+            <p className="font-semibold text-gray-800 truncate" title={person.department}>{person.department}</p>
+          </div>
+        </div>
+
+        {/* Location */}
+        <div className="flex items-center justify-center gap-1 text-gray-500 text-sm mb-6">
+          <MapPin size={14} />
+          <span>{person.location}</span>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-3 w-full mt-auto">
+          <button className={flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors}>
+            <Mail size={16} />
+            <span className="text-sm font-medium">Message</span>
+          </button>
+          <button className={flex-1 flex items-center justify-center gap-2 py-2 rounded-lg ${PRIMARY_COLOR} text-white hover:bg-[#0b3a63] transition-colors}>
+            <Linkedin size={16} />
+            <span className="text-sm font-medium">Connect</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- Main App ---
+
+export default function App() {
+  // Filters State
+  const [search, setSearch] = useState("");
+  const [department, setDepartment] = useState("All");
+  const [batch, setBatch] = useState("All");
+
+  // Options derived from data
+  const departments = ["All", ...new Set(MOCK_ALUMNI.map(a => a.department))];
+  const batches = ["All", ...new Set(MOCK_ALUMNI.map(a => a.batch))].sort((a,b) => b - a); // Sort years descending
+
+  // Logic: Filter Alumni
+  const filteredAlumni = useMemo(() => {
+    return MOCK_ALUMNI.filter(person => {
+      // 1. Search Filter (Name, Company, or Role)
+      const matchesSearch = 
+        person.name.toLowerCase().includes(search.toLowerCase()) || 
+        person.company.toLowerCase().includes(search.toLowerCase()) ||
+        person.role.toLowerCase().includes(search.toLowerCase());
+
+      // 2. Department Filter
+      const matchesDept = department === "All" || person.department === department;
+
+      // 3. Batch/Year Filter
+      const matchesBatch = batch === "All" || person.batch === batch;
+
+      return matchesSearch && matchesDept && matchesBatch;
+    });
+  }, [search, department, batch]);
+
+  return (
+    <div className={min-h-screen ${BG_COLOR} font-sans}>
+      <Navbar />
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        {/* Header Section */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Alumni Directory</h1>
+          <p className="mt-2 text-gray-600">Reconnect with classmates, find mentors, and expand your professional network.</p>
+        </div>
+
+        {/* Filter Component */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            
+            {/* Search Input */}
+            <div className="md:col-span-6 relative">
+              <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Search</label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-5 w-5 text-gray-400" />
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search by name, company, or role..."
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-[#0F4C81] focus:border-[#0F4C81] sm:text-sm transition duration-150 ease-in-out"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* Department Dropdown */}
+            <div className="md:col-span-3 relative">
+              <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Department</label>
+              <div className="relative">
+                <select
+                  className="block w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#0F4C81] focus:border-[#0F4C81] sm:text-sm appearance-none cursor-pointer"
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                >
+                  {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
+                </select>
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <ChevronDown className="h-4 w-4 text-gray-400" />
+                </div>
+              </div>
+            </div>
+
+            {/* Batch/Year Dropdown */}
+            <div className="md:col-span-3 relative">
+               <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Passing Year</label>
+               <div className="relative">
+                <select
+                  className="block w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#0F4C81] focus:border-[#0F4C81] sm:text-sm appearance-none cursor-pointer"
+                  value={batch}
+                  onChange={(e) => setBatch(e.target.value)}
+                >
+                  {batches.map(year => <option key={year} value={year}>{year === "All" ? "All Years" : Class of ${year}}</option>)}
+                </select>
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <ChevronDown className="h-4 w-4 text-gray-400" />
+                </div>
+               </div>
+            </div>
+          </div>
+          
+          {/* Active Filter Tags (Optional Enhancement) */}
+          {(department !== "All" || batch !== "All" || search) && (
+             <div className="mt-4 flex items-center gap-2 text-sm">
+                <span className="text-gray-500">Active Filters:</span>
+                {department !== "All" && <span className="bg-blue-50 text-blue-700 px-2 py-1 rounded-md border border-blue-100 flex items-center gap-1">{department} <X size={12} className="cursor-pointer" onClick={() => setDepartment("All")} /></span>}
+                {batch !== "All" && <span className="bg-blue-50 text-blue-700 px-2 py-1 rounded-md border border-blue-100 flex items-center gap-1">{batch} <X size={12} className="cursor-pointer" onClick={() => setBatch("All")} /></span>}
+                {search && <span className="bg-blue-50 text-blue-700 px-2 py-1 rounded-md border border-blue-100 flex items-center gap-1">Search: "{search}" <X size={12} className="cursor-pointer" onClick={() => setSearch("")} /></span>}
+                <button onClick={() => {setDepartment("All"); setBatch("All"); setSearch("")}} className="text-xs text-gray-500 hover:text-[#0F4C81] ml-auto underline">Clear All</button>
+             </div>
+          )}
+        </div>
+
+        {/* Results Count */}
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-gray-700 font-medium">Found {filteredAlumni.length} Alumni</h2>
+        </div>
+
+        {/* Alumni Grid (Updated to 4 columns) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {filteredAlumni.length > 0 ? (
+            filteredAlumni.map(person => (
+              <AlumniCard key={person.id} person={person} />
+            ))
+          ) : (
+            <div className="col-span-full py-16 text-center bg-white rounded-xl border border-dashed border-gray-300">
+              <div className="mx-auto h-12 w-12 text-gray-400 mb-4 bg-gray-50 rounded-full flex items-center justify-center">
+                <Search size={24} />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900">No alumni found</h3>
+              <p className="text-gray-500 mt-1">Try adjusting your department or year filters.</p>
+              <button 
+                onClick={() => {setSearch(""); setDepartment("All"); setBatch("All");}}
+                className={mt-4 ${TEXT_PRIMARY} font-medium hover:underline}
+              >
+                Clear all filters
+              </button>
+            </div>
+          )}
+        </div>
+
+      </main>
+    </div>
+  );
+}

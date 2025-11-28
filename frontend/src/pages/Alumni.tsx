@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Search, Briefcase, Mail, Building2, Loader2 } from 'lucide-react'
+import { Search, Briefcase, Mail, Building2, Loader2, MapPin, LinkedIn, ChevronDown } from 'lucide-react'
 import api from '../services/api'
 
 interface Alumni {
@@ -11,11 +11,34 @@ interface Alumni {
   current_company?: string
   current_position?: string
   profile_photo_url?: string
+  location?: string
+  gender?: string
   professional?: {
     workplace?: string
     designation?: string
     industry?: string
     skills?: string[]
+  }
+}
+
+const PRIMARY_COLOR = "#0F4C81"
+const ACCENT_COLOR = "#FF8A00"
+const BG_COLOR = "#F5F7FA"
+
+// Gender-based avatar generator
+const getGenderBasedAvatar = (name: string, gender?: string) => {
+  const initials = name.split(' ').map(n => n[0]).join('').toUpperCase()
+  
+  // Detect gender from name or use provided gender
+  const femaleNames = ['sarah', 'elena', 'priya', 'emily', 'sophia', 'jessica', 'maria', 'anna', 'lisa', 'rachel']
+  const isFemale = gender?.toLowerCase() === 'female' || femaleNames.some(fn => name.toLowerCase().includes(fn))
+  
+  return {
+    initials,
+    bgGradient: isFemale 
+      ? 'from-pink-500 to-rose-600' 
+      : 'from-blue-600 to-blue-800',
+    badge: isFemale ? '👩' : '👨'
   }
 }
 
@@ -72,58 +95,80 @@ function Alumni() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="min-h-screen" style={{ backgroundColor: BG_COLOR }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header Section */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Alumni Network</h1>
-          <p className="text-gray-600">Connect with our accomplished alumni community</p>
+          <h1 className="text-3xl font-bold text-gray-900">Alumni Directory</h1>
+          <p className="mt-2 text-gray-600">Reconnect with classmates, find mentors, and expand your professional network.</p>
         </div>
 
-        {/* Filters */}
-        <div className="bg-white rounded-lg shadow p-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Search by Name</label>
+        {/* Filter Component */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+            
+            {/* Search Input */}
+            <div className="md:col-span-6 relative">
+              <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Search</label>
               <div className="relative">
-                <Search className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-5 w-5 text-gray-400" />
+                </div>
                 <input
                   type="text"
-                  placeholder="Search alumni..."
+                  placeholder="Search by name, company, or role..."
+                  className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:border-transparent sm:text-sm transition duration-150 ease-in-out"
+                  style={{ '--tw-ring-color': PRIMARY_COLOR } as any}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                 />
               </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
-              <select
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              >
-                <option value="">All Departments</option>
-                {departments.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
+
+            {/* Department Dropdown */}
+            <div className="md:col-span-3 relative">
+              <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Department</label>
+              <div className="relative">
+                <select
+                  className="block w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 focus:outline-none focus:ring-1 sm:text-sm appearance-none cursor-pointer"
+                  style={{ '--tw-ring-color': PRIMARY_COLOR } as any}
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                >
+                  <option value="">All Departments</option>
+                  {departments.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <ChevronDown className="h-4 w-4 text-gray-400" />
+                </div>
+              </div>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Passout Year</label>
-              <select
-                value={passoutYear}
-                onChange={(e) => setPassoutYear(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-              >
-                <option value="">All Years</option>
-                {years.map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
+
+            {/* Passout Year Dropdown */}
+            <div className="md:col-span-3 relative">
+              <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Passing Year</label>
+              <div className="relative">
+                <select
+                  className="block w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg leading-5 bg-gray-50 focus:outline-none focus:ring-1 sm:text-sm appearance-none cursor-pointer"
+                  style={{ '--tw-ring-color': PRIMARY_COLOR } as any}
+                  value={passoutYear}
+                  onChange={(e) => setPassoutYear(e.target.value)}
+                >
+                  <option value="">All Years</option>
+                  {years.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                  <ChevronDown className="h-4 w-4 text-gray-400" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -131,83 +176,100 @@ function Alumni() {
         {/* Alumni Grid */}
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <Loader2 className="w-8 h-8 animate-spin" style={{ color: PRIMARY_COLOR }} />
           </div>
         ) : alumni.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {alumni.map((person) => (
-              <div key={person.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden">
-                {/* Header Gradient */}
-                <div className="h-24 bg-gradient-to-r from-blue-600 to-orange-500"></div>
-
-                {/* Profile Content */}
-                <div className="px-6 pb-6 pt-4">
-                  {/* Profile Photo */}
-                  <div className="-mt-16 mb-4 flex justify-center">
-                    <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center text-white font-bold text-2xl border-4 border-white overflow-hidden">
+            {alumni.map((person) => {
+              const avatar = getGenderBasedAvatar(person.name, person.gender)
+              return (
+                <div key={person.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
+                  <div className="p-6 flex flex-col items-center text-center relative">
+                    {/* Background Pattern */}
+                    <div className="absolute top-0 left-0 w-full h-24 opacity-5 group-hover:opacity-10 transition-opacity" style={{ backgroundColor: PRIMARY_COLOR }}></div>
+                    
+                    {/* Profile Image */}
+                    <div className="relative mb-4">
                       {person.profile_photo_url ? (
-                        <img src={person.profile_photo_url} alt={person.name} className="w-full h-full object-cover" />
+                        <img 
+                          src={person.profile_photo_url} 
+                          alt={person.name} 
+                          className="w-28 h-28 rounded-full object-cover border-4 border-white shadow-md group-hover:scale-105 transition-transform duration-300" 
+                        />
                       ) : (
-                        person.name.charAt(0)
+                        <div className={`w-28 h-28 rounded-full flex items-center justify-center text-white font-bold text-3xl border-4 border-white shadow-md group-hover:scale-105 transition-transform duration-300 bg-gradient-to-br ${avatar.bgGradient}`}>
+                          {avatar.initials}
+                        </div>
                       )}
+                      <div className="absolute bottom-1 right-1 bg-white p-1.5 rounded-full shadow-sm border border-gray-100">
+                        <Briefcase size={14} className="text-gray-500" />
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Name */}
-                  <h3 className="text-xl font-bold text-gray-900 text-center mb-1">{person.name}</h3>
-
-                  {/* Designation or Position */}
-                  {(person.current_position || person.professional?.designation) && (
-                    <p className="text-center text-gray-600 font-medium mb-2">
-                      {person.current_position || person.professional?.designation}
+                    {/* Name & Role */}
+                    <h3 className="text-xl font-bold text-gray-900 mb-1">{person.name}</h3>
+                    <p className="font-medium text-sm mb-4" style={{ color: PRIMARY_COLOR }}>
+                      {person.current_position || person.professional?.designation || 'Professional'} {person.current_company || person.professional?.workplace ? `at ${person.current_company || person.professional?.workplace}` : ''}
                     </p>
-                  )}
 
-                  {/* Info */}
-                  <div className="space-y-2 mb-4 text-sm text-gray-600">
-                    {(person.current_company || person.professional?.workplace) && (
-                      <div className="flex items-center gap-2">
-                        <Briefcase className="w-4 h-4" />
-                        {person.current_company || person.professional?.workplace}
+                    {/* Details Grid */}
+                    <div className="w-full grid grid-cols-2 gap-3 text-sm mb-6">
+                      <div className="bg-gray-50 p-2 rounded-lg">
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">Class Of</p>
+                        <p className="font-semibold text-gray-800">{person.passout_year}</p>
+                      </div>
+                      <div className="bg-gray-50 p-2 rounded-lg">
+                        <p className="text-xs text-gray-500 uppercase tracking-wide">Dept</p>
+                        <p className="font-semibold text-gray-800 truncate" title={person.department}>{person.department}</p>
+                      </div>
+                    </div>
+
+                    {/* Location */}
+                    {person.location && (
+                      <div className="flex items-center justify-center gap-1 text-gray-500 text-sm mb-6">
+                        <MapPin size={14} />
+                        <span>{person.location}</span>
                       </div>
                     )}
-                    <div className="flex items-center gap-2">
-                      <Building2 className="w-4 h-4" />
-                      {person.department} • {person.passout_year}
+
+                    {/* Skills */}
+                    {person.professional?.skills && person.professional.skills.length > 0 && (
+                      <div className="w-full mb-6">
+                        <div className="flex flex-wrap gap-2 justify-center">
+                          {person.professional.skills.slice(0, 3).map((skill, idx) => (
+                            <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
+                              {skill}
+                            </span>
+                          ))}
+                          {person.professional.skills.length > 3 && (
+                            <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">
+                              +{person.professional.skills.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Action Buttons */}
+                    <div className="flex gap-3 w-full mt-auto">
+                      {person.email && (
+                        <a 
+                          href={`mailto:${person.email}`}
+                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors"
+                        >
+                          <Mail size={16} />
+                          <span className="text-sm font-medium">Message</span>
+                        </a>
+                      )}
+                      <button className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white transition-colors" style={{ backgroundColor: PRIMARY_COLOR }}>
+                        <LinkedIn size={16} />
+                        <span className="text-sm font-medium">Connect</span>
+                      </button>
                     </div>
                   </div>
-
-                  {/* Skills */}
-                  {person.professional?.skills && person.professional.skills.length > 0 && (
-                    <div className="mb-4">
-                      <div className="flex flex-wrap gap-2">
-                        {person.professional.skills.slice(0, 3).map((skill, idx) => (
-                          <span key={idx} className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs">
-                            {skill}
-                          </span>
-                        ))}
-                        {person.professional.skills.length > 3 && (
-                          <span className="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">
-                            +{person.professional.skills.length - 3}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Contact Button */}
-                  {person.email && (
-                    <a
-                      href={`mailto:${person.email}`}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition text-sm border-t pt-4"
-                    >
-                      <Mail className="w-4 h-4" />
-                      Connect
-                    </a>
-                  )}
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         ) : (
           <div className="text-center py-12 bg-white rounded-lg shadow">
