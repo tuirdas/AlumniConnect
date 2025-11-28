@@ -23,7 +23,8 @@ def event_to_response(event: dict) -> EventResponse:
         created_by=str(event["created_by"]),
         approved=event.get("approved", False),
         attendees_count=len(event.get("attendees", [])),
-        created_at=event["created_at"]
+        created_at=event["created_at"],
+        image=event.get("image", None)
     )
 
 

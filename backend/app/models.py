@@ -144,6 +144,7 @@ class EventCreate(BaseModel):
     location: str
     is_paid: bool = False
     fee_amount: int = 0
+    image: Optional[str] = None
 
 
 class EventResponse(BaseModel):
@@ -159,6 +160,7 @@ class EventResponse(BaseModel):
     approved: bool
     attendees_count: int
     created_at: datetime
+    image: Optional[str] = None
 
 
 class EventRegistration(BaseModel):
