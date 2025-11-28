@@ -142,6 +142,7 @@ class EventCreate(BaseModel):
     description: str
     event_date: datetime
     location: str
+    event_type: Literal["Online", "Offline"] = "Offline"
     is_paid: bool = False
     fee_amount: int = 0
     image: Optional[str] = None
@@ -154,6 +155,7 @@ class EventResponse(BaseModel):
     description: str
     event_date: datetime
     location: str
+    event_type: str = "Offline"
     is_paid: bool
     fee_amount: int
     created_by: str

@@ -33,6 +33,7 @@ export default function ManageEvents() {
     description: '', 
     event_date: '', 
     location: '',
+    event_type: 'Offline',
     department: '', 
     is_paid: false, 
     fee_amount: 0,
@@ -86,6 +87,7 @@ export default function ManageEvents() {
         description: '', 
         event_date: '', 
         location: '',
+        event_type: 'Offline',
         department: '', 
         is_paid: false, 
         fee_amount: 0,
@@ -104,6 +106,7 @@ export default function ManageEvents() {
       description: event.description,
       event_date: event.event_date,
       location: event.location || '',
+      event_type: (event as any).event_type || 'Offline',
       department: event.department,
       is_paid: event.is_paid,
       fee_amount: event.fee_amount,
@@ -122,6 +125,7 @@ export default function ManageEvents() {
       description: '', 
       event_date: '', 
       location: '',
+      event_type: 'Offline',
       department: '', 
       is_paid: false, 
       fee_amount: 0,
@@ -265,6 +269,35 @@ export default function ManageEvents() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:border-gray-300 transition-colors"
                   required
                 />
+              </div>
+
+              {/* Event Type */}
+              <div>
+                <label className="block text-sm font-medium text-gray-900 mb-3">Event Type *</label>
+                <div className="flex gap-4 bg-gray-50 p-3 rounded-lg">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="event_type"
+                      value="Online"
+                      checked={form.event_type === 'Online'}
+                      onChange={(e) => setForm({ ...form, event_type: e.target.value })}
+                      className="w-4 h-4"
+                    />
+                    <span className="font-medium text-gray-900">📱 Online</span>
+                  </label>
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="event_type"
+                      value="Offline"
+                      checked={form.event_type === 'Offline'}
+                      onChange={(e) => setForm({ ...form, event_type: e.target.value })}
+                      className="w-4 h-4"
+                    />
+                    <span className="font-medium text-gray-900">📍 Offline</span>
+                  </label>
+                </div>
               </div>
 
               {/* Date & Time */}

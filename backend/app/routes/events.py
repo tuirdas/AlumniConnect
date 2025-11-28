@@ -18,6 +18,7 @@ def event_to_response(event: dict) -> EventResponse:
         description=event["description"],
         event_date=event["event_date"],
         location=event.get("location", "TBD"),
+        event_type=event.get("event_type", "Offline"),
         is_paid=event.get("is_paid", False),
         fee_amount=event.get("fee_amount", 0),
         created_by=str(event["created_by"]),
