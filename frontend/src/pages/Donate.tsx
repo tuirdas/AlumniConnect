@@ -3,9 +3,6 @@ import { Heart, TrendingUp, BookOpen, Building2 } from 'lucide-react'
 import { useAuth } from '../App'
 import { useNavigate } from 'react-router-dom'
 import api from '../services/api'
-import Header from '../components/Header'
-import Footer from '../components/Footer'
-
 interface Donation {
   id: string
   amount: number
@@ -29,6 +26,11 @@ export default function Donate() {
   const [donationHistory, setDonationHistory] = useState<Donation[]>([])
   const [loadingHistory, setLoadingHistory] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
+  const [impactStats, setImpactStats] = useState({
+    total_donated: 5000000,
+    scholarships_awarded: 500,
+    events_organized: 100
+  })
 
   const purposes = [
     { id: 'scholarships', label: 'Scholarships', icon: BookOpen, color: 'bg-blue-50 border-blue-200' },
@@ -42,7 +44,26 @@ export default function Donate() {
       return
     }
     fetchDonationHistory()
+    fetchImpactStats()
+    loadRazorpayScript()
   }, [user, navigate])
+
+  const loadRazorpayScript = () => {
+    if (window.Razorpay) return
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.async = true
+    document.body.appendChild(script)
+  }
+
+  const fetchImpactStats = async () => {
+    try {
+      const response = await api.get('/api/admin/donation-stats')
+      setImpactStats(response.data)
+    } catch (error) {
+      console.error('Failed to fetch stats:', error)
+    }
+  }
 
   const fetchDonationHistory = async () => {
     try {
@@ -62,6 +83,11 @@ export default function Donate() {
       return
     }
 
+    if (!window.Razorpay) {
+      alert('Payment system is loading. Please try again in a moment.')
+      return
+    }
+
     try {
       setLoading(true)
 
@@ -78,6 +104,7 @@ export default function Donate() {
         order_id: response.data.order_id,
         handler: async function (paymentResponse: any) {
           try {
+            setLoading(true)
             await api.post('/api/donations/verify', {
               razorpay_order_id: paymentResponse.razorpay_order_id,
               razorpay_payment_id: paymentResponse.razorpay_payment_id,
@@ -93,6 +120,8 @@ export default function Donate() {
           } catch (error) {
             alert('Payment verification failed. Please contact support.')
             console.error('Verification error:', error)
+          } finally {
+            setLoading(false)
           }
         },
         prefill: {
@@ -113,8 +142,6 @@ export default function Donate() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <Header />
-      
       <div className="flex-grow container mx-auto px-4 py-8 max-w-6xl">
         {/* Hero Section */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-lg p-8 text-white mb-8">
@@ -224,15 +251,15 @@ export default function Donate() {
               <h3 className="text-xl font-bold text-gray-900 mb-4">Impact of Donations</h3>
               <div className="space-y-4">
                 <div>
-                  <p className="text-3xl font-bold text-blue-600">₹50 Lakh+</p>
+                  <p className="text-3xl font-bold text-blue-600">₹{(impactStats.total_donated / 100000).toFixed(1)} Lakh+</p>
                   <p className="text-gray-600">Donated by Alumni</p>
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-green-600">500+</p>
+                  <p className="text-3xl font-bold text-green-600">{impactStats.scholarships_awarded}+</p>
                   <p className="text-gray-600">Scholarships Awarded</p>
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-purple-600">100+</p>
+                  <p className="text-3xl font-bold text-purple-600">{impactStats.events_organized}+</p>
                   <p className="text-gray-600">Events Organized</p>
                 </div>
               </div>
@@ -270,8 +297,6 @@ export default function Donate() {
           </div>
         </div>
       </div>
-
-      <Footer />
     </div>
   )
 }
