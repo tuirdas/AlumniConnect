@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../App'
 import api from '../../services/api'
-import { Loader2, AlertCircle, CheckCircle, Upload, Save, ChevronDown } from 'lucide-react'
+import { Loader2, AlertCircle, CheckCircle, Upload, Save, ChevronDown, ArrowLeft } from 'lucide-react'
 
 interface ContentData {
   title: string
@@ -16,6 +17,7 @@ interface GalleryData {
 }
 
 function ContentManager() {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -211,6 +213,13 @@ function ContentManager() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
+      <button
+        onClick={() => navigate(-1)}
+        className="mb-6 flex items-center gap-2 text-primary hover:text-blue-700 transition"
+      >
+        <ArrowLeft className="w-5 h-5" />
+        <span className="font-medium">Back</span>
+      </button>
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900">Content Management</h1>
         <p className="text-gray-600 mt-2">Manage all your portal content from one place</p>
