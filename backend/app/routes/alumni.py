@@ -24,38 +24,39 @@ async def get_alumni_directory(
     from datetime import datetime
     current_year = datetime.now().year
     
-    # Query all passout students (students who have passed out or are alumni)
-    query = {
-        "$or": [
-            {"role": "alumni"},
-            {"passout_year": {"$lt": current_year}, "role": "student"}
-        ]
-    }
-
-    if department:
-        query["department"] = department
-
-    if passout_year:
-        query["passout_year"] = passout_year
-
-    if search:
-        search_conditions = [
-            {"name": {"$regex": search, "$options": "i"}},
-            {"current_company": {"$regex": search, "$options": "i"}},
-            {"current_position": {"$regex": search, "$options": "i"}}
-        ]
-        query["$and"] = [
-            {"$or": [
+    # Build base query for all passout students (alumni or students who have passed out)
+    and_conditions = [
+        {
+            "$or": [
                 {"role": "alumni"},
                 {"passout_year": {"$lt": current_year}, "role": "student"}
-            ]},
-            {"$or": search_conditions}
-        ]
-        del query["$or"]
-        if department:
-            query["$and"].append({"department": department})
-        if passout_year:
-            query["$and"].append({"passout_year": passout_year})
+            ]
+        }
+    ]
+
+    # Add department filter
+    if department:
+        and_conditions.append({"department": department})
+
+    # Add passout_year filter
+    if passout_year:
+        and_conditions.append({"passout_year": passout_year})
+
+    # Add search filter
+    if search:
+        and_conditions.append({
+            "$or": [
+                {"name": {"$regex": search, "$options": "i"}},
+                {"current_company": {"$regex": search, "$options": "i"}},
+                {"current_position": {"$regex": search, "$options": "i"}}
+            ]
+        })
+
+    # Build final query
+    if len(and_conditions) == 1:
+        query = and_conditions[0]
+    else:
+        query = {"$and": and_conditions}
 
     alumni = await db.users.find(query).skip(skip).limit(limit).to_list(None)
 
