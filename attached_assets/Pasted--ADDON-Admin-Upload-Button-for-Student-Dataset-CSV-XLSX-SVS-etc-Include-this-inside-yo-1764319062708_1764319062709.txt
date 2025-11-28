@@ -1,0 +1,209 @@
+# **ADDON: Admin Upload Button for Student Dataset (CSV/XLSX/SVS/etc.)**
+
+Include this **inside your Admin Dashboard requirements** in the prompt.
+
+
+
+# **Updated Replit Prompt Section  Admin Upload of Student Data**
+
+### **Admin Portal  Student Master Upload Feature**
+
+The Admin Dashboard must include a **fully functional button & UI module** that allows the admin to upload a dataset file containing the university’s student records.
+Supported formats:
+
+* `.csv`
+* `.xlsx`
+* `.xls`
+* `.svs` (treated same as CSVlike separator file)
+* `.json`
+
+### **Use case**
+
+Admin logs in → Dashboard → Student Data Management section → Upload file → Backend validates & imports entries into `student_master` collection.
+
+
+
+# 🖥 **Frontend (React + TypeScript)  UI Requirements**
+
+Add a new page/component:
+
+```
+/frontend/src/pages/Admin/StudentDataUpload.tsx
+```
+
+Admin Dashboard must show a card:
+
+### ✔ Upload Student Dataset Card
+
+**Design Details:**
+
+* Card with icon (Upload icon)
+* Button **“Upload Student Data File”**
+* File picker with allowed types: `.csv,.xlsx,.xls,.svs,.json`
+* Show a preview of rows (first 10 rows)
+* Show status messages:
+
+  * “File Validated”
+  * “Uploading…”
+  * “Success: X records imported”
+  * “Error: Invalid column names / missing data / duplicate registration numbers”
+* Disable upload if file structure invalid
+* Confirmation modal:
+  “Are you sure This will overwrite existing student_master data.”
+
+**Frontend Flow:**
+
+1. Admin selects file
+2. Frontend reads first 10 rows for preview (PapaParse for CSV, SheetJS for XLSX)
+3. Admin presses “Upload”
+4. Frontend sends file to:
+   `POST /api/admin/uploadstudentdata`
+5. Backend validates → imports → returns summary
+6. Display success message and refresh list
+
+**Libraries to use:**
+
+* `papaparse` for CSV/SVS parsing
+* `xlsx` for Excel files
+* `axios` for API
+* Tailwind for design
+* Lucide/Heroicons `UploadCloud` icon
+
+
+
+# 🐍 **Backend (FastAPI)  API & Logic**
+
+### **Endpoint: Upload Student Data**
+
+```
+POST /api/admin/uploadstudentdata
+```
+
+### **Request**
+
+Multipart formdata:
+
+```
+file: UploadFile
+overwrite: boolean (default true)
+```
+
+### **Backend Logic Requirements**
+
+1. Check admin JWT (role == “admin”)
+2. Accept only allowed file types
+3. Parse file:
+
+   * CSV/SVS → use python `csv` reader
+   * XLS/XLSX → use `openpyxl`
+   * JSON → load as list of objects
+4. Validate the dataset contains required columns:
+
+```
+registration_number
+name
+department
+passout_year
+```
+
+5. Validation rules:
+
+   * Registration number must be unique
+   * Passout year must be integer
+   * Department must match allowed set (CSE, ECE, ME, etc.)
+   * No blank fields allowed
+
+6. If `overwrite=true`, backend clears `student_master` collection and imports new data.
+
+7. Else: append new entries but reject duplicates.
+
+8. Return response:
+
+### **Success Response**
+
+```json
+{
+  status: success,
+  records_imported: 1340,
+  duplicates_skipped: 12,
+  errors: []
+}
+```
+
+### **Error Response**
+
+```json
+{
+  status: error,
+  errors: [
+    Missing column: passout_year,
+    Invalid year in row 3
+  ]
+}
+```
+
+### **Backend Libraries**
+
+* `pandas` OR manual parser (recommended: pandas for robustness)
+* `openpyxl`
+* `pythonmultipart`
+* `motor` or `beanie` for MongoDB
+
+
+
+# **MongoDB  student_master Structure**
+
+Import must produce:
+
+```json
+{
+  registration_number: REG12345,
+  name: John Doe,
+  department: CSE,
+  passout_year: 2026,
+  status: active
+}
+```
+
+
+
+# **Add This to Admin Dashboard Menus**
+
+Admin Dashboard Side Menu:
+
+```
+Dashboard
+Pending Jobs
+Pending Events
+Payments Report
+Student Data Upload   ← NEW
+Settings
+Logout
+```
+
+When clicking Student Data Upload, open the new page.
+
+
+
+# **TEXT TO COPY INTO REPLIT PROJECT PROMPT**
+
+Add this block to your final prompt:
+
+
+
+### ** Extra Functionality: Admin Student Dataset Upload**
+
+The system must allow the Admin to upload the official student dataset (student_master) via a UI button.
+
+Full requirements:
+
+1. Admin Dashboard includes a **Student Data Upload** module.
+2. Upload supports `.csv`, `.xlsx`, `.xls`, `.svs`, `.json`.
+3. Preview first 10 rows on frontend before upload.
+4. Frontend validates column structure.
+5. Upload API: `POST /api/admin/uploadstudentdata`.
+6. Backend parses file, validates rows, imports into `student_master`.
+7. Prevent duplicate registration numbers.
+8. Option to **overwrite** or **append**.
+9. Return summary: imported count, skipped duplicates, errors.
+10. Only admin (envbased login) can access this feature.
