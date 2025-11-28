@@ -39,15 +39,23 @@ async def get_alumni_directory(
         query["passout_year"] = passout_year
 
     if search:
+        search_conditions = [
+            {"name": {"$regex": search, "$options": "i"}},
+            {"current_company": {"$regex": search, "$options": "i"}},
+            {"current_position": {"$regex": search, "$options": "i"}}
+        ]
         query["$and"] = [
-            query,
             {"$or": [
-                {"name": {"$regex": search, "$options": "i"}},
-                {"current_company": {"$regex": search, "$options": "i"}},
-                {"current_position": {"$regex": search, "$options": "i"}}
-            ]}
+                {"role": "alumni"},
+                {"passout_year": {"$lt": current_year}, "role": "student"}
+            ]},
+            {"$or": search_conditions}
         ]
         del query["$or"]
+        if department:
+            query["$and"].append({"department": department})
+        if passout_year:
+            query["$and"].append({"passout_year": passout_year})
 
     alumni = await db.users.find(query).skip(skip).limit(limit).to_list(None)
 
