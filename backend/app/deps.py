@@ -1,0 +1,97 @@
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from .core.security import decode_token
+from .db import get_database
+from bson import ObjectId
+
+security = HTTPBearer()
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    token = credentials.credentials
+    payload = decode_token(token)
+    
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+    
+    user_id = payload.get("sub")
+    if user_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid token payload"
+        )
+    
+    db = get_database()
+    user = await db.users.find_one({"_id": ObjectId(user_id)})
+    
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User not found"
+        )
+    
+    return user
+
+
+async def get_current_admin(
+    credentials: HTTPAuthorizationCredentials = Depends(security)
+):
+    token = credentials.credentials
+    payload = decode_token(token)
+    
+    if payload is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
+        )
+    
+    role = payload.get("role")
+    if role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
+    
+    return payload
+
+
+async def get_alumni_user(user: dict = Depends(get_current_user)):
+    if user.get("role") not in ["alumni", "admin"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Alumni or admin access required"
+        )
+    return user
+
+
+async def get_active_member(user: dict = Depends(get_current_user)):
+    if user.get("membership_status") != "active" and user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Active membership required"
+        )
+    return user
+
+
+async def get_alumni_with_membership(user: dict = Depends(get_current_user)):
+    if user.get("role") == "admin":
+        return user
+    
+    if user.get("role") != "alumni":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Alumni access required"
+        )
+    
+    if user.get("membership_status") != "active":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Active membership required to perform this action"
+        )
+    
+    return user

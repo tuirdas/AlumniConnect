@@ -1,0 +1,152 @@
+from fastapi import APIRouter, HTTPException, status, Depends
+from typing import List
+from ..models import EventCreate, EventResponse
+from ..crud import (
+    create_event, get_events, get_event_by_id, register_for_event,
+    get_user_by_id
+)
+from ..deps import get_current_user, get_alumni_with_membership, get_active_member
+
+router = APIRouter(prefix="/api/events", tags=["Events"])
+
+
+def event_to_response(event: dict) -> EventResponse:
+    return EventResponse(
+        id=str(event["_id"]),
+        title=event["title"],
+        department=event["department"],
+        description=event["description"],
+        event_date=event["event_date"],
+        location=event["location"],
+        is_paid=event["is_paid"],
+        fee_amount=event["fee_amount"],
+        created_by=str(event["created_by"]),
+        approved=event["approved"],
+        attendees_count=len(event.get("attendees", [])),
+        created_at=event["created_at"]
+    )
+
+
+@router.get("", response_model=List[EventResponse])
+async def list_events(user: dict = Depends(get_current_user)):
+    events = await get_events(approved_only=True)
+    return [event_to_response(e) for e in events]
+
+
+@router.get("/all", response_model=List[EventResponse])
+async def list_all_events(user: dict = Depends(get_current_user)):
+    if user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
+    events = await get_events(approved_only=False)
+    return [event_to_response(e) for e in events]
+
+
+@router.post("", response_model=EventResponse)
+async def create_new_event(
+    request: EventCreate,
+    user: dict = Depends(get_alumni_with_membership)
+):
+    event = await create_event(request.model_dump(), str(user["_id"]))
+    return event_to_response(event)
+
+
+@router.get("/{event_id}", response_model=EventResponse)
+async def get_event(event_id: str, user: dict = Depends(get_current_user)):
+    event = await get_event_by_id(event_id)
+    
+    if not event:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found"
+        )
+    
+    if not event["approved"] and user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found"
+        )
+    
+    return event_to_response(event)
+
+
+@router.post("/{event_id}/register")
+async def register_event(
+    event_id: str,
+    user: dict = Depends(get_current_user)
+):
+    event = await get_event_by_id(event_id)
+    
+    if not event:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found"
+        )
+    
+    if not event["approved"]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot register for unapproved event"
+        )
+    
+    attendees = event.get("attendees", [])
+    for attendee in attendees:
+        if str(attendee["user_id"]) == str(user["_id"]):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Already registered for this event"
+            )
+    
+    if event["is_paid"]:
+        if user.get("membership_status") != "active" and user.get("role") != "admin":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Active membership required to register for paid events"
+            )
+        
+        return {
+            "requires_payment": True,
+            "event_id": event_id,
+            "amount": event["fee_amount"],
+            "message": "Payment required to complete registration"
+        }
+    
+    ticket_id = await register_for_event(event_id, str(user["_id"]), "free")
+    
+    return {
+        "success": True,
+        "ticket_id": ticket_id,
+        "message": "Successfully registered for event"
+    }
+
+
+@router.post("/{event_id}/complete-registration")
+async def complete_paid_registration(
+    event_id: str,
+    user: dict = Depends(get_active_member)
+):
+    event = await get_event_by_id(event_id)
+    
+    if not event:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Event not found"
+        )
+    
+    attendees = event.get("attendees", [])
+    for attendee in attendees:
+        if str(attendee["user_id"]) == str(user["_id"]):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Already registered for this event"
+            )
+    
+    ticket_id = await register_for_event(event_id, str(user["_id"]), "paid")
+    
+    return {
+        "success": True,
+        "ticket_id": ticket_id,
+        "message": "Successfully registered for event"
+    }

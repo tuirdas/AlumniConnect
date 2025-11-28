@@ -1,0 +1,161 @@
+from pydantic import BaseModel, EmailStr, Field
+from typing import Optional, List, Literal
+from datetime import datetime, date
+from bson import ObjectId
+
+
+class PyObjectId(str):
+    @classmethod
+    def __get_validators__(cls):
+        yield cls.validate
+
+    @classmethod
+    def validate(cls, v, field=None):
+        if isinstance(v, ObjectId):
+            return str(v)
+        if isinstance(v, str) and ObjectId.is_valid(v):
+            return v
+        raise ValueError("Invalid ObjectId")
+
+
+class VerifyRegistrationRequest(BaseModel):
+    registration_number: str
+    department: str
+    passout_year: int
+
+
+class VerifyRegistrationResponse(BaseModel):
+    valid: bool
+    reason: Optional[str] = None
+    student_record: Optional[dict] = None
+
+
+class SignupRequest(BaseModel):
+    name: str
+    dob: date
+    department: str
+    phone: str
+    email: EmailStr
+    registration_number: str
+    passout_year: int
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class AdminLoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    dob: date
+    department: str
+    phone: str
+    email: str
+    registration_number: str
+    passout_year: int
+    role: Literal["student", "alumni", "admin"]
+    membership_status: Literal["unpaid", "active"]
+    joined_at: datetime
+    upgraded_to_alumni_at: Optional[datetime] = None
+
+
+class UserUpdateRequest(BaseModel):
+    name: Optional[str] = None
+    dob: Optional[date] = None
+    phone: Optional[str] = None
+    email: Optional[EmailStr] = None
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse
+
+
+class CreateOrderRequest(BaseModel):
+    amount: int
+    purpose: Literal["membership", "event", "donation"]
+    metadata: Optional[dict] = None
+
+
+class CreateOrderResponse(BaseModel):
+    order_id: str
+    amount: int
+    currency: str
+    key_id: str
+
+
+class VerifyPaymentRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+    purpose: Literal["membership", "event", "donation"]
+    metadata: Optional[dict] = None
+
+
+class EventCreate(BaseModel):
+    title: str
+    department: str = "All"
+    description: str
+    event_date: datetime
+    location: str
+    is_paid: bool = False
+    fee_amount: int = 0
+
+
+class EventResponse(BaseModel):
+    id: str
+    title: str
+    department: str
+    description: str
+    event_date: datetime
+    location: str
+    is_paid: bool
+    fee_amount: int
+    created_by: str
+    approved: bool
+    attendees_count: int
+    created_at: datetime
+
+
+class EventRegistration(BaseModel):
+    event_id: str
+
+
+class JobCreate(BaseModel):
+    title: str
+    company: str
+    description: str
+    location: str
+    job_type: Literal["full-time", "part-time", "contract", "internship"] = "full-time"
+    salary_range: Optional[str] = None
+    application_link: Optional[str] = None
+
+
+class JobResponse(BaseModel):
+    id: str
+    title: str
+    company: str
+    description: str
+    location: str
+    job_type: str
+    salary_range: Optional[str]
+    application_link: Optional[str]
+    created_by: str
+    created_by_name: Optional[str] = None
+    approved: bool
+    created_at: datetime
+
+
+class AttendeeInfo(BaseModel):
+    user_id: str
+    ticket_id: str
+    payment_status: Literal["pending", "paid", "free"]
+    registered_at: datetime

@@ -1,0 +1,124 @@
+import { Routes, Route, Navigate } from 'react-router-dom'
+import { useState, useEffect, createContext, useContext } from 'react'
+import Landing from './pages/Landing'
+import Signup from './pages/Signup'
+import Login from './pages/Login'
+import Dashboard from './pages/Dashboard'
+import Events from './pages/Events'
+import EventDetails from './pages/EventDetails'
+import Jobs from './pages/Jobs'
+import JobCreate from './pages/JobCreate'
+import Profile from './pages/Profile'
+import AdminLogin from './pages/Admin/AdminLogin'
+import AdminDashboard from './pages/Admin/AdminDashboard'
+import Header from './components/Header'
+import Footer from './components/Footer'
+import { getStoredUser, getStoredToken, clearAuth } from './services/auth'
+
+interface User {
+  id: string
+  name: string
+  email: string
+  department: string
+  registration_number: string
+  passout_year: number
+  role: 'student' | 'alumni' | 'admin'
+  membership_status: 'unpaid' | 'active'
+  dob: string
+  phone: string
+}
+
+interface AuthContextType {
+  user: User | null
+  token: string | null
+  setAuth: (user: User, token: string) => void
+  logout: () => void
+  refreshUser: () => void
+}
+
+export const AuthContext = createContext<AuthContextType>({
+  user: null,
+  token: null,
+  setAuth: () => {},
+  logout: () => {},
+  refreshUser: () => {}
+})
+
+export const useAuth = () => useContext(AuthContext)
+
+function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [token, setToken] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const storedUser = getStoredUser()
+    const storedToken = getStoredToken()
+    if (storedUser && storedToken) {
+      setUser(storedUser)
+      setToken(storedToken)
+    }
+    setLoading(false)
+  }, [])
+
+  const setAuth = (user: User, token: string) => {
+    setUser(user)
+    setToken(token)
+    localStorage.setItem('user', JSON.stringify(user))
+    localStorage.setItem('token', token)
+  }
+
+  const logout = () => {
+    setUser(null)
+    setToken(null)
+    clearAuth()
+  }
+
+  const refreshUser = () => {
+    const storedUser = getStoredUser()
+    if (storedUser) {
+      setUser(storedUser)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-neutral-bg">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    )
+  }
+
+  const isAuthenticated = !!user && !!token
+  const isAdmin = user?.role === 'admin'
+
+  return (
+    <AuthContext.Provider value={{ user, token, setAuth, logout, refreshUser }}>
+      <div className="min-h-screen flex flex-col bg-neutral-bg">
+        {isAuthenticated && !isAdmin && <Header />}
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Landing />} />
+            <Route path="/signup" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Signup />} />
+            <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />} />
+            
+            <Route path="/dashboard" element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />} />
+            <Route path="/events" element={isAuthenticated ? <Events /> : <Navigate to="/login" />} />
+            <Route path="/events/:id" element={isAuthenticated ? <EventDetails /> : <Navigate to="/login" />} />
+            <Route path="/jobs" element={isAuthenticated ? <Jobs /> : <Navigate to="/login" />} />
+            <Route path="/jobs/create" element={isAuthenticated ? <JobCreate /> : <Navigate to="/login" />} />
+            <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
+            
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/admin/login" />} />
+            
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </main>
+        {isAuthenticated && !isAdmin && <Footer />}
+      </div>
+    </AuthContext.Provider>
+  )
+}
+
+export default App

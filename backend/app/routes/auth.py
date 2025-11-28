@@ -1,0 +1,167 @@
+from fastapi import APIRouter, HTTPException, status, Depends
+from datetime import datetime
+from ..models import (
+    VerifyRegistrationRequest, VerifyRegistrationResponse,
+    SignupRequest, LoginRequest, TokenResponse, UserResponse,
+    UserUpdateRequest
+)
+from ..crud import (
+    get_student_master_record, check_user_exists, create_user,
+    get_user_by_email, update_user
+)
+from ..core.security import verify_password, create_access_token
+from ..deps import get_current_user
+
+router = APIRouter(prefix="/api/auth", tags=["Authentication"])
+
+
+def user_to_response(user: dict) -> UserResponse:
+    return UserResponse(
+        id=str(user["_id"]),
+        name=user["name"],
+        dob=user["dob"].date() if isinstance(user["dob"], datetime) else user["dob"],
+        department=user["department"],
+        phone=user["phone"],
+        email=user["email"],
+        registration_number=user["registration_number"],
+        passout_year=user["passout_year"],
+        role=user["role"],
+        membership_status=user["membership_status"],
+        joined_at=user["joined_at"],
+        upgraded_to_alumni_at=user.get("upgraded_to_alumni_at")
+    )
+
+
+@router.post("/verify-registration", response_model=VerifyRegistrationResponse)
+async def verify_registration(request: VerifyRegistrationRequest):
+    current_year = datetime.now().year
+    
+    if request.passout_year > current_year + 1:
+        return VerifyRegistrationResponse(
+            valid=False,
+            reason="Only 4th year students (final year) or alumni can register"
+        )
+    
+    record = await get_student_master_record(
+        request.registration_number,
+        request.department,
+        request.passout_year
+    )
+    
+    if not record:
+        return VerifyRegistrationResponse(
+            valid=False,
+            reason="Registration number not found or details do not match university records"
+        )
+    
+    user_exists = await check_user_exists(registration_number=request.registration_number)
+    if user_exists:
+        return VerifyRegistrationResponse(
+            valid=False,
+            reason="An account with this registration number already exists"
+        )
+    
+    return VerifyRegistrationResponse(
+        valid=True,
+        student_record={
+            "name": record.get("name"),
+            "department": record.get("department"),
+            "passout_year": record.get("passout_year")
+        }
+    )
+
+
+@router.post("/signup", response_model=TokenResponse)
+async def signup(request: SignupRequest):
+    current_year = datetime.now().year
+    
+    if request.passout_year > current_year + 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only 4th year students (final year) or alumni can register"
+        )
+    
+    record = await get_student_master_record(
+        request.registration_number,
+        request.department,
+        request.passout_year
+    )
+    
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Registration verification failed. Please verify your details."
+        )
+    
+    if await check_user_exists(email=request.email):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An account with this email already exists"
+        )
+    
+    if await check_user_exists(registration_number=request.registration_number):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An account with this registration number already exists"
+        )
+    
+    user = await create_user(request.model_dump())
+    
+    token = create_access_token(data={"sub": str(user["_id"]), "role": user["role"]})
+    
+    return TokenResponse(
+        access_token=token,
+        user=user_to_response(user)
+    )
+
+
+@router.post("/login", response_model=TokenResponse)
+async def login(request: LoginRequest):
+    user = await get_user_by_email(request.email)
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
+        )
+    
+    if not verify_password(request.password, user["password_hash"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
+        )
+    
+    token = create_access_token(data={"sub": str(user["_id"]), "role": user["role"]})
+    
+    return TokenResponse(
+        access_token=token,
+        user=user_to_response(user)
+    )
+
+
+@router.get("/me", response_model=UserResponse)
+async def get_current_user_profile(user: dict = Depends(get_current_user)):
+    return user_to_response(user)
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_current_user(
+    request: UserUpdateRequest,
+    user: dict = Depends(get_current_user)
+):
+    update_data = request.model_dump(exclude_unset=True)
+    
+    forbidden_fields = ["registration_number", "passout_year"]
+    for field in forbidden_fields:
+        if field in update_data:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"{field} cannot be modified. Contact admin to report errors."
+            )
+    
+    updated_user = await update_user(str(user["_id"]), update_data)
+    
+    if not updated_user:
+        return user_to_response(user)
+    
+    return user_to_response(updated_user)
