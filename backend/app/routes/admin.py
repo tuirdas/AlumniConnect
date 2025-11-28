@@ -292,3 +292,316 @@ async def upload_student_data(file: UploadFile = File(...), overwrite: bool = Tr
             "status": "error",
             "errors": [f"File processing error: {str(e)}"]
         }
+
+
+# ============== NEW ADMIN FEATURES ==============
+
+@router.get("/alumni")
+async def list_alumni(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    alumni = await db.users.find({"role": "alumni"}).sort("joined_at", -1).to_list(length=500)
+    return [{
+        "_id": str(a["_id"]),
+        "name": a["name"],
+        "email": a["email"],
+        "department": a["department"],
+        "passout_year": a["passout_year"],
+        "phone": a.get("phone", ""),
+        "membership_status": a["membership_status"]
+    } for a in alumni]
+
+
+@router.delete("/alumni/{alumni_id}")
+async def delete_alumni(alumni_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.users.delete_one({"_id": ObjectId(alumni_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Alumni not found")
+    return {"success": True, "message": "Alumni deleted successfully"}
+
+
+@router.get("/registrations")
+async def list_pending_registrations(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    regs = await db.users.find({"status": "pending"}).to_list(length=500)
+    return [{
+        "_id": str(r["_id"]),
+        "name": r["name"],
+        "email": r["email"],
+        "registration_number": r["registration_number"],
+        "department": r["department"],
+        "passout_year": r["passout_year"],
+        "status": r.get("status", "pending")
+    } for r in regs]
+
+
+@router.post("/registrations/{reg_id}/approve")
+async def approve_registration(reg_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.users.update_one({"_id": ObjectId(reg_id)}, {"$set": {"status": "approved"}})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    return {"success": True, "message": "Registration approved"}
+
+
+@router.post("/registrations/{reg_id}/reject")
+async def reject_registration(reg_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.users.delete_one({"_id": ObjectId(reg_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    return {"success": True, "message": "Registration rejected"}
+
+
+@router.get("/events-list")
+async def list_all_events(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    events = await db.events.find({}).sort("created_at", -1).to_list(length=500)
+    return [{
+        "_id": str(e["_id"]),
+        "title": e["title"],
+        "description": e["description"],
+        "event_date": e["event_date"],
+        "department": e["department"],
+        "is_paid": e.get("is_paid", False),
+        "fee_amount": e.get("fee_amount", 0),
+        "approved": e.get("approved", False)
+    } for e in events]
+
+
+@router.post("/events")
+async def create_event(event: dict, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    event_doc = {
+        "title": event.get("title"),
+        "description": event.get("description"),
+        "event_date": event.get("event_date"),
+        "department": event.get("department", "All"),
+        "is_paid": event.get("is_paid", False),
+        "fee_amount": event.get("fee_amount", 0),
+        "approved": True,
+        "created_by": "admin",
+        "created_at": datetime.utcnow()
+    }
+    result = await db.events.insert_one(event_doc)
+    return {"success": True, "id": str(result.inserted_id)}
+
+
+@router.delete("/events/{event_id}")
+async def delete_event(event_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.events.delete_one({"_id": ObjectId(event_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return {"success": True, "message": "Event deleted"}
+
+
+@router.patch("/events/{event_id}")
+async def update_event(event_id: str, event_data: dict, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    update_data = {k: v for k, v in event_data.items() if v is not None}
+    result = await db.events.update_one({"_id": ObjectId(event_id)}, {"$set": update_data})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Event not found")
+    return {"success": True, "message": "Event updated"}
+
+
+@router.get("/jobs-list")
+async def list_all_jobs(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    jobs = await db.jobs.find({}).sort("created_at", -1).to_list(length=500)
+    return [{
+        "_id": str(j["_id"]),
+        "title": j["title"],
+        "company": j["company"],
+        "location": j["location"],
+        "job_type": j["job_type"],
+        "description": j["description"],
+        "approved": j.get("approved", False)
+    } for j in jobs]
+
+
+@router.delete("/jobs/{job_id}")
+async def delete_job(job_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.jobs.delete_one({"_id": ObjectId(job_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return {"success": True, "message": "Job deleted"}
+
+
+@router.get("/announcements")
+async def list_announcements(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    announcements = await db.announcements.find({}).sort("created_at", -1).to_list(length=500)
+    return [{
+        "_id": str(a["_id"]),
+        "title": a["title"],
+        "content": a["content"],
+        "created_at": a["created_at"]
+    } for a in announcements]
+
+
+@router.post("/announcements")
+async def create_announcement(announcement: dict, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    ann_doc = {
+        "title": announcement.get("title"),
+        "content": announcement.get("content"),
+        "created_at": datetime.utcnow()
+    }
+    result = await db.announcements.insert_one(ann_doc)
+    return {"success": True, "id": str(result.inserted_id)}
+
+
+@router.delete("/announcements/{ann_id}")
+async def delete_announcement(ann_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.announcements.delete_one({"_id": ObjectId(ann_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Announcement not found")
+    return {"success": True, "message": "Announcement deleted"}
+
+
+@router.get("/homepage-content")
+async def get_homepage_content(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    content = await db.settings.find_one({"type": "homepage"})
+    if not content:
+        return {
+            "hero_title": "Welcome to Alumni Portal",
+            "hero_subtitle": "Connect with your alumni network",
+            "hero_image_url": "",
+            "features": [],
+            "footer_text": ""
+        }
+    return {
+        "_id": str(content.get("_id")),
+        "hero_title": content.get("hero_title", ""),
+        "hero_subtitle": content.get("hero_subtitle", ""),
+        "hero_image_url": content.get("hero_image_url", ""),
+        "features": content.get("features", []),
+        "footer_text": content.get("footer_text", "")
+    }
+
+
+@router.put("/homepage-content")
+async def update_homepage_content(content: dict, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    await db.settings.update_one(
+        {"type": "homepage"},
+        {
+            "$set": {
+                "hero_title": content.get("hero_title"),
+                "hero_subtitle": content.get("hero_subtitle"),
+                "hero_image_url": content.get("hero_image_url"),
+                "features": content.get("features", []),
+                "footer_text": content.get("footer_text"),
+                "updated_at": datetime.utcnow()
+            }
+        },
+        upsert=True
+    )
+    return {"success": True, "message": "Homepage content updated"}
+
+
+@router.get("/gallery")
+async def list_gallery(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    items = await db.gallery.find({}).sort("created_at", -1).to_list(length=500)
+    return [{
+        "_id": str(i["_id"]),
+        "title": i["title"],
+        "image_url": i["image_url"],
+        "description": i.get("description", ""),
+        "created_at": i["created_at"]
+    } for i in items]
+
+
+@router.post("/gallery")
+async def add_gallery_item(item: dict, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    gallery_doc = {
+        "title": item.get("title"),
+        "image_url": item.get("image_url"),
+        "description": item.get("description", ""),
+        "created_at": datetime.utcnow()
+    }
+    result = await db.gallery.insert_one(gallery_doc)
+    return {"success": True, "id": str(result.inserted_id)}
+
+
+@router.delete("/gallery/{item_id}")
+async def delete_gallery_item(item_id: str, admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    from bson import ObjectId
+    result = await db.gallery.delete_one({"_id": ObjectId(item_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Gallery item not found")
+    return {"success": True, "message": "Gallery item deleted"}
+
+
+@router.get("/donations-report")
+async def get_donations_report(admin: dict = Depends(get_current_admin)):
+    db = get_database()
+    donations = await db.payments.find({"purpose": "donation", "status": "captured"}).to_list(length=500)
+    total_donations = len(donations)
+    total_amount = sum(d["amount"] for d in donations) if donations else 0
+    
+    recent = await db.payments.find(
+        {"purpose": "donation", "status": "captured"}
+    ).sort("created_at", -1).limit(20).to_list(length=20)
+    
+    return {
+        "total_donations": total_donations,
+        "total_amount": total_amount / 100,
+        "recent_donations": [{
+            "_id": str(d["_id"]),
+            "donor_name": d.get("user_name", "Anonymous"),
+            "amount": d["amount"],
+            "created_at": d["created_at"]
+        } for d in recent]
+    }
+
+
+@router.post("/send-mass-email")
+async def send_mass_email(email_data: dict, admin: dict = Depends(get_current_admin)):
+    from ..services.email_service import send_email
+    db = get_database()
+    
+    subject = email_data.get("subject")
+    content = email_data.get("content")
+    recipient_group = email_data.get("recipient_group", "all")
+    
+    if recipient_group == "all":
+        query = {}
+    elif recipient_group == "active":
+        query = {"membership_status": "active"}
+    elif recipient_group == "unpaid":
+        query = {"membership_status": "unpaid"}
+    else:
+        query = {}
+    
+    recipients = await db.users.find(query).to_list(length=5000)
+    sent_count = 0
+    
+    for user in recipients:
+        email_content = content.replace("{name}", user.get("name", ""))
+        email_content = email_content.replace("{email}", user["email"])
+        email_content = email_content.replace("{department}", user.get("department", ""))
+        
+        try:
+            await send_email(user["email"], subject, email_content)
+            sent_count += 1
+        except Exception as e:
+            print(f"Failed to send email to {user['email']}: {str(e)}")
+    
+    return {"success": True, "sent_count": sent_count}
