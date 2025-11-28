@@ -30,7 +30,8 @@ function Login() {
     try {
       const result = await login(form)
       setAuth(result.user, result.access_token)
-      navigate('/dashboard')
+      // Redirect to admin dashboard if admin, otherwise to regular dashboard
+      navigate(result.user.role === 'admin' ? '/admin/dashboard' : '/dashboard')
     } catch (err: unknown) {
       interface ApiError {
         response?: {
