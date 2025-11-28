@@ -68,7 +68,16 @@ async def get_alumni_directory(
             passout_year=a["passout_year"],
             current_company=a.get("current_company"),
             current_position=a.get("current_position"),
-            email=a["email"]
+            email=a["email"],
+            profile_photo_url=a.get("profile_photo_url"),
+            location=a.get("location"),
+            gender=a.get("gender"),
+            professional=a.get("professional", {
+                "workplace": a.get("current_company"),
+                "designation": a.get("current_position"),
+                "industry": a.get("industry"),
+                "skills": a.get("skills", [])
+            })
         )
         for a in alumni
     ]

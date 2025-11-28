@@ -264,9 +264,13 @@ class AlumniDirectoryResponse(BaseModel):
     name: str
     department: str
     passout_year: int
-    current_company: Optional[str]
-    current_position: Optional[str]
+    current_company: Optional[str] = None
+    current_position: Optional[str] = None
     email: str
+    profile_photo_url: Optional[str] = None
+    location: Optional[str] = None
+    gender: Optional[str] = None
+    professional: Optional[dict] = None
 
 
 class AnalyticsMetrics(BaseModel):
