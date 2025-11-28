@@ -9,6 +9,8 @@ import EventDetails from './pages/EventDetails'
 import Jobs from './pages/Jobs'
 import JobCreate from './pages/JobCreate'
 import Profile from './pages/Profile'
+import Faculty from './pages/Faculty'
+import Alumni from './pages/Alumni'
 import AdminLayout from './components/AdminLayout'
 import AdminDashboard from './pages/Admin/AdminDashboard'
 import StudentDataUpload from './pages/Admin/StudentDataUpload'
@@ -119,6 +121,8 @@ function App() {
             <Route path="/jobs" element={isAuthenticated ? <Jobs /> : <Navigate to="/login" />} />
             <Route path="/jobs/create" element={isAuthenticated ? <JobCreate /> : <Navigate to="/login" />} />
             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
+            <Route path="/faculty" element={isAuthenticated ? <Faculty /> : <Navigate to="/login" />} />
+            <Route path="/alumni" element={isAuthenticated ? <Alumni /> : <Navigate to="/login" />} />
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />
             <Route path="/admin/student-upload" element={isAdmin ? <StudentDataUpload /> : <Navigate to="/login" />} />
