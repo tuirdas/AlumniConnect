@@ -1,182 +1,496 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../App'
-import { updateProfile } from '../services/auth'
-import Card from '../components/Card'
-import FormField from '../components/FormField'
+import api from '../services/api'
+import Header from '../components/Header'
+import Footer from '../components/Footer'
+import { Loader2, AlertCircle, CheckCircle, Lock, Upload, Trash2, Plus, Award } from 'lucide-react'
 import Badge from '../components/Badge'
-import { Loader2, AlertCircle, CheckCircle, Lock } from 'lucide-react'
+
+interface Achievement {
+  _id?: string
+  title: string
+  description: string
+  certification_url: string
+  date: string
+}
+
+interface ProfileData {
+  id: string
+  name: string
+  dob: string
+  email: string
+  phone: string
+  registration_number: string
+  passout_year: number
+  department: string
+  role: string
+  membership_status: string
+  profile_photo_url?: string
+  professional?: {
+    workplace: string
+    designation: string
+    industry: string
+    skills: string[]
+  }
+  achievements: Achievement[]
+}
 
 function Profile() {
   const { user, setAuth } = useAuth()
-  const [loading, setLoading] = useState(false)
+  const [profile, setProfile] = useState<ProfileData | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-  
+  const [editMode, setEditMode] = useState(false)
+  const [addingAchievement, setAddingAchievement] = useState(false)
+
   const [form, setForm] = useState({
-    name: user?.name || '',
-    dob: user?.dob ? user.dob.split('T')[0] : '',
-    phone: user?.phone || '',
-    email: user?.email || ''
+    name: '',
+    phone: '',
+    workplace: '',
+    designation: '',
+    industry: '',
+    skills: ''
   })
 
-  if (!user) return null
+  const [achievement, setAchievement] = useState({
+    title: '',
+    description: ''
+  })
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-    setError('')
-    setSuccess('')
-  }
+  useEffect(() => {
+    fetchProfile()
+  }, [])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-    setSuccess('')
-
+  const fetchProfile = async () => {
     try {
-      const updatedUser = await updateProfile(form)
-      const token = localStorage.getItem('token') || ''
-      setAuth(updatedUser, token)
-      setSuccess('Profile updated successfully')
-    } catch (err: unknown) {
-      interface ApiError {
-        response?: {
-          data?: {
-            detail?: string
-          }
-        }
-      }
-      const apiError = err as ApiError
-      setError(apiError.response?.data?.detail || 'Failed to update profile')
+      const response = await api.get('/api/profile')
+      setProfile(response.data)
+      setForm({
+        name: response.data.name,
+        phone: response.data.phone,
+        workplace: response.data.professional?.workplace || '',
+        designation: response.data.professional?.designation || '',
+        industry: response.data.professional?.industry || '',
+        skills: response.data.professional?.skills?.join(', ') || ''
+      })
+    } catch (err) {
+      setError('Failed to load profile')
+      console.error(err)
     } finally {
       setLoading(false)
     }
   }
 
-  return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Your Profile</h1>
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
 
-      <div className="grid gap-6">
-        <Card>
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Account Status</h2>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-gray-50 rounded-lg">
-              <p className="text-sm text-gray-600 mb-1">Role</p>
-              <Badge variant={user.role === 'alumni' ? 'success' : 'primary'} size="md">
-                {user.role}
-              </Badge>
-            </div>
-            <div className="p-4 bg-gray-50 rounded-lg">
-              <p className="text-sm text-gray-600 mb-1">Membership</p>
-              <Badge variant={user.membership_status === 'active' ? 'success' : 'danger'} size="md">
-                {user.membership_status}
-              </Badge>
-            </div>
-          </div>
-        </Card>
+    try {
+      setSaving(true)
+      const formData = new FormData()
+      formData.append('file', file)
 
-        <Card>
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Verified Information</h2>
-          <p className="text-sm text-gray-600 mb-4 flex items-center gap-2">
-            <Lock className="w-4 h-4" />
-            These fields are verified and cannot be changed. Contact admin to report errors.
-          </p>
-          
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label className="label">Registration Number</label>
-              <input
-                type="text"
-                value={user.registration_number}
-                disabled
-                className="input-disabled"
-              />
-            </div>
-            <div>
-              <label className="label">Passout Year</label>
-              <input
-                type="text"
-                value={user.passout_year}
-                disabled
-                className="input-disabled"
-              />
-            </div>
-            <div>
-              <label className="label">Department</label>
-              <input
-                type="text"
-                value={user.department}
-                disabled
-                className="input-disabled"
-              />
-            </div>
-          </div>
-        </Card>
+      const response = await api.post('/api/profile/upload-photo', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
 
-        <Card>
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Edit Profile</h2>
+      if (response.data.success) {
+        await fetchProfile()
+        setSuccess('Photo uploaded successfully')
+        setTimeout(() => setSuccess(''), 3000)
+      }
+    } catch (err) {
+      setError('Failed to upload photo')
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
+  }
 
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-danger">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p className="text-sm">{error}</p>
-            </div>
-          )}
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setError('')
+    setSuccess('')
 
-          {success && (
-            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center gap-2 text-success">
-              <CheckCircle className="w-5 h-5 flex-shrink-0" />
-              <p className="text-sm">{success}</p>
-            </div>
-          )}
+    try {
+      const skillsArray = form.skills
+        .split(',')
+        .map(s => s.trim())
+        .filter(s => s.length > 0)
 
-          <form onSubmit={handleSubmit}>
-            <FormField
-              label="Full Name"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
+      await api.put('/api/profile', {
+        name: form.name,
+        phone: form.phone,
+        workplace: form.workplace,
+        designation: form.designation,
+        industry: form.industry,
+        skills: skillsArray
+      })
 
-            <FormField
-              label="Date of Birth"
-              name="dob"
-              type="date"
-              value={form.dob}
-              onChange={handleChange}
-              required
-            />
+      await fetchProfile()
+      setEditMode(false)
+      setSuccess('Profile updated successfully')
+      setTimeout(() => setSuccess(''), 3000)
+    } catch (err) {
+      setError('Failed to update profile')
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
+  }
 
-            <FormField
-              label="Phone Number"
-              name="phone"
-              type="tel"
-              value={form.phone}
-              onChange={handleChange}
-              required
-            />
+  const handleAddAchievement = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setError('')
 
-            <FormField
-              label="Email Address"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
+    try {
+      await api.post('/api/profile/achievement', {
+        title: achievement.title,
+        description: achievement.description,
+        date: new Date().toISOString()
+      })
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn-primary w-full mt-4"
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Save Changes'}
-            </button>
-          </form>
-        </Card>
+      await fetchProfile()
+      setAchievement({ title: '', description: '' })
+      setAddingAchievement(false)
+      setSuccess('Achievement added successfully')
+      setTimeout(() => setSuccess(''), 3000)
+    } catch (err) {
+      setError('Failed to add achievement')
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
+    )
+  }
+
+  if (!profile) {
+    return <div className="text-center py-12 text-danger">Failed to load profile</div>
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      <Header />
+
+      <div className="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile</h1>
+
+        {error && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
+            <AlertCircle className="w-5 h-5 text-danger flex-shrink-0 mt-0.5" />
+            <p className="text-danger">{error}</p>
+          </div>
+        )}
+
+        {success && (
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-start gap-3">
+            <CheckCircle className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
+            <p className="text-success">{success}</p>
+          </div>
+        )}
+
+        <div className="grid gap-6">
+          {/* Profile Header */}
+          <div className="bg-white rounded-lg shadow p-6 flex items-start gap-6">
+            <div className="relative">
+              <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full overflow-hidden flex items-center justify-center">
+                {profile.profile_photo_url ? (
+                  <img src={profile.profile_photo_url} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-white text-3xl font-bold">{profile.name.charAt(0)}</span>
+                )}
+              </div>
+              <label className="absolute bottom-0 right-0 bg-primary text-white p-2 rounded-full cursor-pointer hover:bg-blue-700">
+                <Upload className="w-4 h-4" />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  disabled={saving}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <div className="flex-1">
+              <h2 className="text-2xl font-bold text-gray-900">{profile.name}</h2>
+              <p className="text-gray-600">{profile.professional?.designation || 'Not specified'}</p>
+              <div className="flex gap-2 mt-3">
+                <Badge variant={profile.role === 'alumni' ? 'success' : 'primary'} size="sm">
+                  {profile.role}
+                </Badge>
+                <Badge
+                  variant={profile.membership_status === 'active' ? 'success' : 'danger'}
+                  size="sm"
+                >
+                  {profile.membership_status}
+                </Badge>
+              </div>
+            </div>
+
+            {!editMode && (
+              <button
+                onClick={() => setEditMode(true)}
+                className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition"
+              >
+                Edit Profile
+              </button>
+            )}
+          </div>
+
+          {/* Account Status */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Account Information</h3>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Registration Number</p>
+                <p className="font-semibold text-gray-900 flex items-center gap-2">
+                  <Lock className="w-4 h-4" /> {profile.registration_number}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Passout Year</p>
+                <p className="font-semibold text-gray-900 flex items-center gap-2">
+                  <Lock className="w-4 h-4" /> {profile.passout_year}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Department</p>
+                <p className="font-semibold text-gray-900">{profile.department}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Email</p>
+                <p className="font-semibold text-gray-900">{profile.email}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Edit Form */}
+          {editMode && (
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-bold text-gray-900 mb-4">Edit Personal & Professional Info</h3>
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                    <input
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <h4 className="font-semibold text-gray-900 mb-3">Professional Information</h4>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Workplace</label>
+                      <input
+                        type="text"
+                        value={form.workplace}
+                        onChange={(e) => setForm({ ...form, workplace: e.target.value })}
+                        placeholder="Company name"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Designation</label>
+                      <input
+                        type="text"
+                        value={form.designation}
+                        onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                        placeholder="Job title"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
+                      <input
+                        type="text"
+                        value={form.industry}
+                        onChange={(e) => setForm({ ...form, industry: e.target.value })}
+                        placeholder="IT, Finance, Healthcare, etc."
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Skills</label>
+                      <input
+                        type="text"
+                        value={form.skills}
+                        onChange={(e) => setForm({ ...form, skills: e.target.value })}
+                        placeholder="Separate with commas (React, Node.js, etc.)"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setEditMode(false)}
+                    className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition"
+                    disabled={saving}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Professional Info */}
+          {profile.professional && (
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-bold text-gray-900 mb-4">Professional Information</h3>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {profile.professional.workplace && (
+                  <div>
+                    <p className="text-sm text-gray-600">Workplace</p>
+                    <p className="font-semibold text-gray-900">{profile.professional.workplace}</p>
+                  </div>
+                )}
+                {profile.professional.designation && (
+                  <div>
+                    <p className="text-sm text-gray-600">Designation</p>
+                    <p className="font-semibold text-gray-900">{profile.professional.designation}</p>
+                  </div>
+                )}
+                {profile.professional.industry && (
+                  <div>
+                    <p className="text-sm text-gray-600">Industry</p>
+                    <p className="font-semibold text-gray-900">{profile.professional.industry}</p>
+                  </div>
+                )}
+              </div>
+              {profile.professional.skills && profile.professional.skills.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-sm text-gray-600 mb-2">Skills</p>
+                  <div className="flex flex-wrap gap-2">
+                    {profile.professional.skills.map((skill, idx) => (
+                      <span key={idx} className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Achievements */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Award className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-bold text-gray-900">Achievements & Certifications</h3>
+              </div>
+              {!addingAchievement && (
+                <button
+                  onClick={() => setAddingAchievement(true)}
+                  className="flex items-center gap-1 px-3 py-1 bg-primary text-white rounded-lg hover:bg-blue-700 transition text-sm"
+                >
+                  <Plus className="w-4 h-4" /> Add
+                </button>
+              )}
+            </div>
+
+            {addingAchievement && (
+              <form onSubmit={handleAddAchievement} className="mb-4 p-4 bg-gray-50 rounded-lg space-y-3">
+                <input
+                  type="text"
+                  placeholder="Achievement title"
+                  value={achievement.title}
+                  onChange={(e) => setAchievement({ ...achievement, title: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                />
+                <textarea
+                  placeholder="Description (optional)"
+                  value={achievement.description}
+                  onChange={(e) => setAchievement({ ...achievement, description: e.target.value })}
+                  rows={2}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={!achievement.title || saving}
+                    className="flex-1 px-3 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                  >
+                    Add Achievement
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingAchievement(false)
+                      setAchievement({ title: '', description: '' })
+                    }}
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {profile.achievements && profile.achievements.length > 0 ? (
+              <div className="space-y-3">
+                {profile.achievements.map((ach, idx) => (
+                  <div key={idx} className="p-4 border border-gray-200 rounded-lg">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="font-semibold text-gray-900">{ach.title}</h4>
+                        {ach.description && <p className="text-sm text-gray-600 mt-1">{ach.description}</p>}
+                        {ach.date && (
+                          <p className="text-xs text-gray-500 mt-2">
+                            {new Date(ach.date).toLocaleDateString()}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-gray-500 py-4">No achievements added yet</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <Footer />
     </div>
   )
 }

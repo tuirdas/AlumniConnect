@@ -71,6 +71,42 @@ class UserUpdateRequest(BaseModel):
     dob: Optional[date] = None
     phone: Optional[str] = None
     email: Optional[EmailStr] = None
+    workplace: Optional[str] = None
+    designation: Optional[str] = None
+    industry: Optional[str] = None
+    skills: Optional[List[str]] = None
+    profile_photo_url: Optional[str] = None
+
+
+class ProfessionalProfile(BaseModel):
+    workplace: Optional[str] = None
+    designation: Optional[str] = None
+    industry: Optional[str] = None
+    skills: List[str] = []
+
+
+class Achievement(BaseModel):
+    title: str
+    description: Optional[str] = None
+    certification_url: Optional[str] = None
+    date: Optional[datetime] = None
+
+
+class ProfileResponse(BaseModel):
+    id: str
+    name: str
+    dob: date
+    email: str
+    phone: str
+    registration_number: str
+    passout_year: int
+    department: str
+    role: str
+    membership_status: str
+    profile_photo_url: Optional[str] = None
+    professional: Optional[dict] = None
+    achievements: List[dict] = []
+    joined_at: datetime
 
 
 class TokenResponse(BaseModel):
