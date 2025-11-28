@@ -1,0 +1,129 @@
+PS C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\frontend> npm run dev
+
+> alumni-portal-frontend@1.0.0 dev
+> vite --host 0.0.0.0 --port 5000
+
+
+  VITE v7.2.4  ready in 534 ms
+
+  ➜  Local:   http://localhost:5000/
+  ➜  Network: http://192.168.31.40:5000/
+  ➜  press h + enter to show help
+7:55:45 pm [vite] Internal server error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents";
+      at TransformPluginContext._formatLog (file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:29647:43)
+      at TransformPluginContext.error (file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:29644:14)
+      at normalizeUrl (file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:27767:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:27825:32
+      at async Promise.all (index 16)
+      at async TransformPluginContext.transform (file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:27793:4)
+      at async EnvironmentPluginContainer.transform (file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:29445:14)
+      at async loadAndTransform (file:///C:/Users/Conne/Downloads/AlumniConnect%20(2)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:23316:26)
+7:55:45 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents";
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x2)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x3)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x4)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x5)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x6)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x7)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x8)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x9)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x10)
+7:55:46 pm [vite] (client) Pre-transform error: Failed to resolve import "./pages/Admin/AlumniAccounts" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (2)/AlumniConnect/frontend/src/App.tsx:15:27
+  29 |  import AdminDashboard from "./pages/Admin/AdminDashboard";
+  30 |  import StudentDataUpload from "./pages/Admin/StudentDataUpload";
+  31 |  import AlumniAccounts from "./pages/Admin/AlumniAccounts";
+     |                              ^
+  32 |  import ManageRegistrations from "./pages/Admin/ManageRegistrations";
+  33 |  import ManageEvents from "./pages/Admin/ManageEvents"; (x11)
+PS C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\frontend> 
