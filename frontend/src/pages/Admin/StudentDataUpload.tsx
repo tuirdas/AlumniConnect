@@ -5,7 +5,6 @@ import api from '../../services/api'
 import Card from '../../components/Card'
 import { Upload, ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-react'
 import Papa from 'papaparse'
-import * as XLSX from 'xlsx'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type PapaParseResult = any
@@ -40,7 +39,7 @@ function StudentDataUpload() {
     setPreview([])
 
     try {
-      const allowed = ['.csv', '.xlsx', '.xls', '.svs', '.json']
+      const allowed = ['.csv', '.json', '.svs']
       const ext = '.' + selectedFile.name.split('.').pop()?.toLowerCase()
       
       if (!allowed.includes(ext)) {
@@ -67,11 +66,6 @@ function StudentDataUpload() {
             header: true
           })
         })
-      } else if (ext === '.xlsx' || ext === '.xls') {
-        const buffer = await selectedFile.arrayBuffer()
-        const workbook = XLSX.read(buffer)
-        const sheet = workbook.Sheets[workbook.SheetNames[0]]
-        rows = XLSX.utils.sheet_to_json(sheet).slice(0, 10)
       } else if (ext === '.json') {
         const text = await selectedFile.text()
         rows = JSON.parse(text).slice(0, 10)
