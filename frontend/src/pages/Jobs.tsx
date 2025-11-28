@@ -23,8 +23,10 @@ interface Job {
 function Jobs() {
   const { user } = useAuth()
   const [jobs, setJobs] = useState<Job[]>([])
+  const [myJobs, setMyJobs] = useState<Job[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [tab, setTab] = useState<'all' | 'my'>('all')
 
   const canPostJob = user?.role === 'alumni' && user?.membership_status === 'active'
 
@@ -34,8 +36,12 @@ function Jobs() {
 
   const fetchJobs = async () => {
     try {
-      const response = await api.get('/api/jobs')
-      setJobs(response.data)
+      const [allJobsRes, myJobsRes] = await Promise.all([
+        api.get('/api/jobs'),
+        user?.role === 'alumni' ? api.get('/api/jobs/my/postings') : Promise.resolve({ data: [] })
+      ])
+      setJobs(allJobsRes.data)
+      setMyJobs(myJobsRes.data || [])
     } catch {
       setError('Failed to load jobs')
     } finally {
@@ -73,6 +79,8 @@ function Jobs() {
     )
   }
 
+  const displayJobs = tab === 'my' ? myJobs : jobs
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-between items-start mb-8">
@@ -87,6 +95,31 @@ function Jobs() {
           </Link>
         )}
       </div>
+
+      {canPostJob && (
+        <div className="mb-6 flex gap-2">
+          <button
+            onClick={() => setTab('all')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              tab === 'all'
+                ? 'bg-primary text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
+          >
+            All Jobs
+          </button>
+          <button
+            onClick={() => setTab('my')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              tab === 'my'
+                ? 'bg-primary text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
+          >
+            My Posted Jobs ({myJobs.length})
+          </button>
+        </div>
+      )}
 
       {!canPostJob && user?.role !== 'admin' && (
         <Card className="mb-6 bg-primary-50 border-primary-100">
@@ -104,11 +137,17 @@ function Jobs() {
         </div>
       )}
 
-      {jobs.length === 0 ? (
+      {displayJobs.length === 0 ? (
         <Card className="text-center py-12">
           <Briefcase className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No Jobs Posted Yet</h3>
-          <p className="text-gray-600">Be the first to post a job opportunity for the community.</p>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            {tab === 'my' ? 'No Jobs Posted Yet' : 'No Jobs Posted Yet'}
+          </h3>
+          <p className="text-gray-600">
+            {tab === 'my' 
+              ? 'You haven\'t posted any jobs yet.'
+              : 'Be the first to post a job opportunity for the community.'}
+          </p>
           {canPostJob && (
             <Link to="/jobs/create" className="btn-primary mt-4 inline-flex">
               <Plus className="w-4 h-4" />
@@ -118,10 +157,17 @@ function Jobs() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {jobs.map((job) => (
+          {displayJobs.map((job) => (
             <Card key={job.id} className="hover:shadow-md transition-shadow">
               <div className="flex flex-col md:flex-row md:items-start gap-4">
                 <div className="flex-1">
+                  <div className="flex items-start justify-between gap-4">
+                    {tab === 'my' && (
+                      <Badge variant={job.approved ? 'success' : 'neutral'}>
+                        {job.approved ? 'Approved' : 'Pending'}
+                      </Badge>
+                    )}
+                  </div>
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 mb-1">
