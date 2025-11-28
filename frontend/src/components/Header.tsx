@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../App'
-import { Home, Calendar, Briefcase, LogOut, Menu, X, Heart, ChevronDown, Users } from 'lucide-react'
+import { Home, Calendar, Briefcase, LogOut, Menu, X, Heart, ChevronDown, Users, User } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import api from '../services/api'
 
