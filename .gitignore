@@ -73,3 +73,5 @@ htmlcov/
 # Generated files
 pyproject.toml
 uv.lock
+backend/.env
+frontend/.env.local
