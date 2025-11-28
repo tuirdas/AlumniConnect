@@ -1,0 +1,393 @@
+**Oneline summary:**
+A twopart Alumni Portal (separate `frontend/` and `backend/` folders) built with **React + TypeScript** (Vite + Tailwind) frontend and **FastAPI (Python)** backend, using **MongoDB** for storage and **Razorpay** for payments. Signup verifies each user against a university `student_master` dataset (registration number, department, passout year). Students allowed from **4th year onward**; membership payment required to unlock alumni features (jobs, paid events, invitations). Admin login is fixed and validated by backend env vars.
+
+
+
+# Project goals (what this Repl should deliver)
+
+1. Fully separate `frontend/` and `backend/` workspaces (independent run).
+2. Signup flow verifies registration number + department + passout year against `student_master`. If invalid, signup blocked.
+3. Registration number & passout year are **immutable** after account creation.
+4. Students may access portal from 4th year only. They cannot post jobs. They become alumni (and can post jobs/create events) only **after 1 year** from joining/4th year (autoupgrade cron job).
+5. **Membership payment via Razorpay** required after signup to enable job posting, joining paid reunions/events, and to receive email invitations/tickets.
+6. Admin login uses fixed `ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` (env vars). No admin signup UI.
+7. Clear UI: simple, professional, icondriven, mobile responsive (Tailwind + Heroicons/Lucide). Immutable fields clearly shown and disabled in profile edit.
+8. Deliverables: seed script for `student_master`, README with Replit secrets instructions, essential APIs implemented, Razorpay create/verify/webhook integration, sample UI pages for signup/login/dashboard/events/jobs/admin.
+
+
+
+# Environment variables (Replit Secrets / `.env`)
+
+```
+# Backend
+MONGO_URI=<mongodbconnectionstring>
+JWT_SECRET=<randomjwtsecret>
+ADMIN_EMAIL=admin@college.edu
+ADMIN_PASSWORD_HASH=<bcrypthashofadminpassword>
+RZP_KEY_ID=<razorpaykeyid>
+RZP_KEY_SECRET=<razorpaykeysecret>
+RZP_WEBHOOK_SECRET=<razorpaywebhooksecret>
+BACKEND_URL=http://localhost:8000
+
+# Frontend
+VITE_BACKEND_URL=http://localhost:8000
+VITE_RZP_KEY_ID=<razorpaykeyidforclient>
+```
+
+
+
+# Toplevel file structure (what to create in the Repl)
+
+```
+/frontend
+  package.json
+  vite.config.ts
+  tailwind.config.js
+  src/
+    main.tsx
+    App.tsx
+    index.css
+    pages/
+      Landing.tsx
+      Signup.tsx
+      Login.tsx
+      Dashboard.tsx
+      Events.tsx
+      EventDetails.tsx
+      Jobs.tsx
+      JobCreate.tsx
+      Profile.tsx
+      Admin/
+        AdminLogin.tsx
+        AdminDashboard.tsx
+    components/
+      Header.tsx
+      Footer.tsx
+      Icon.tsx
+      Card.tsx
+      FormField.tsx
+      Modal.tsx
+      QRViewer.tsx
+      Badge.tsx
+    services/
+      api.ts
+      auth.ts
+      payments.ts
+    styles/
+      variables.css
+  public/
+    logo.svg
+    icons/
+
+/backend
+  requirements.txt
+  app/
+    main.py
+    deps.py
+    db.py
+    models.py
+    crud.py
+    routes/
+      auth.py
+      verify.py
+      payments.py
+      events.py
+      jobs.py
+      admin.py
+      webhooks.py
+    core/
+      security.py
+      settings.py
+    utils/
+      emailer.py
+      qrgenerator.py
+  scripts/
+    seed_student_master.py
+  tests/
+    test_auth.py
+    test_payments.py
+README.md
+```
+
+
+
+# Backend  essential API contract (FastAPI)
+
+* `POST /api/auth/verifyregistration`
+  Body: `{ registration_number, department, passout_year }`
+  Behavior: check `student_master` → `{ valid: true, studentRecord }` or `{ valid: false, reason }`.
+
+* `POST /api/auth/signup`
+  Body: `{ name, dob, department, phone, email, registration_number, passout_year, password }`
+  Behavior: verify registration_number (again) → create user with `membership_status: unpaid`, `role: student` (if 4th year). Return JWT.
+
+* `POST /api/auth/login`
+  Body: `{ email, password }` → returns JWT + user profile.
+
+* `GET /api/users/me`
+  Header: `Authorization: Bearer <jwt>` → returns user profile (registration_number & passout_year immutable).
+
+* `PATCH /api/users/me`
+  Allowed fields: name, dob, phone, email (NOT registration_number, passout_year). Attempts to change immutable fields return 400.
+
+* `POST /api/payments/createorder`
+  Body: `{ amount, purpose, userId, metadata }` → creates Razorpay order using server SDK and returns order.
+
+* `POST /api/payments/verify`
+  Body: `{ razorpay_order_id, razorpay_payment_id, razorpay_signature, userId, purpose }` → verify signature & capture; update `payments` & `users.membership_status` as needed; send email; return success.
+
+* `POST /api/webhooks/razorpay`
+  Raw webhook with signature header → validate with `RZP_WEBHOOK_SECRET` → handle `payment.captured`, `payment.failed`, `refund.processed`.
+
+* `GET /api/events`
+  `POST /api/events` (protected; alumni/admin only and membership active)
+  `GET /api/events/:id`
+  `POST /api/events/:id/register` (create order / verify for paid events)
+
+* `GET /api/jobs`
+  `POST /api/jobs` (protected; alumni only & membership active)
+  `PATCH /api/jobs/:id/approve` (admin)
+
+* `POST /api/admin/login`
+  Body: `{ email, password }` → validate against `ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH` → return admin JWT.
+
+* `POST /api/cron/upgradestudents` (callable, or implement as scheduled task)
+  Upgrades users to alumni when `now >= passout_year + 1 year` or `1 year after they were finalyear registered`, sets `role: alumni`, sets `upgraded_to_alumni_at`.
+
+
+
+# MongoDB collections & schema (highlevel)
+
+**student_master**
+
+```json
+{
+  registration_number: REG12345,
+  name: Student Name,
+  department: CSE,
+  passout_year: 2026,
+  status: active
+}
+```
+
+**users**
+
+```json
+{
+  _id: ObjectId,
+  name: Name,
+  dob: ISODate,
+  department: CSE,
+  phone: 9876543210,
+  email: user@example.com,
+  registration_number: REG12345,  // immutable
+  passout_year: 2026,               // immutable
+  password_hash: ...,
+  role: student | alumni | admin,
+  membership_status: unpaid | active,
+  joined_at: ISODate,
+  upgraded_to_alumni_at: ISODate|null
+}
+```
+
+**payments**
+
+```json
+{
+  _id: ObjectId,
+  user_id: ObjectId,
+  order_id: order_XXXX,
+  payment_id: pay_XXXX,
+  amount: 50000,
+  currency: INR,
+  purpose: membership|event|donation,
+  status: created|captured|failed,
+  raw: {...},
+  created_at: ISODate
+}
+```
+
+**events**
+
+```json
+{
+  title: Alumni Reunion,
+  department: All,
+  description: ...,
+  created_by: ObjectId,
+  is_paid: true,
+  fee_amount: 50000,
+  approved: false,
+  attendees: [ { user_id, ticket_id, payment_status } ],
+  created_at: ISODate
+}
+```
+
+**jobs**
+
+```json
+{
+  title: Software Engineer,
+  company: ABC Pvt Ltd,
+  description: ...,
+  created_by: ObjectId, // alumni
+  approved: false,
+  created_at: ISODate
+}
+```
+
+
+
+# Frontend  UI & UX guidelines (React + TypeScript)
+
+* **Framework:** Vite + React + TypeScript.
+* **Styling:** Tailwind CSS. Keep components minimal & reusable.
+* **Icons:** Heroicons / Lucide components; create `Icon.tsx` wrapper.
+* **Design language:** Simple, professional, iconled, good spacing.
+
+**Professional color palette**
+
+* Primary: `#0F4C81` (deep professional blue)
+* Accent: `#FF8A00` (warm orange)
+* Neutral background: `#F5F7FA`
+* Surface: `#FFFFFF`
+* Success: `#16A34A`
+* Danger: `#DC2626`
+
+**Pages / components to implement**
+
+* Landing (hero + CTA)
+* Signup (3step UX: Verify registration → Profile → Pay membership)
+* Login
+* Dashboard (rolebased: student/alumni/admin)
+* Events list + Event details + Register & pay
+* Jobs list + Create job (alumni only, membership required)
+* Profile (immutable reg_no & passout_year shown disabled)
+* AdminLogin + AdminDashboard (approve events & jobs, payments report)
+* Modal components for Razorpay checkout & QR ticket view
+
+**Signup UX flow**
+
+1. Step A  Verify registration number + department + passout year → call `/api/auth/verifyregistration`. Show inline errors.
+2. Step B  If verified, show profile form (name, dob, phone, email, password). On submit call `/api/auth/signup`.
+3. Step C  After signup show modal prompting to pay membership; call `/api/payments/createorder` and open Razorpay checkout. On success call `/api/payments/verify`. Until membership active, restrict job/event actions.
+
+**Immutable fields UX**
+
+* On Profile edit page, `registration_number` and `passout_year` are disabled with a tooltip: *Registration Number and Passout Year are verified and cannot be changed. Contact admin to report errors.*
+
+
+
+# Razorpay integration notes
+
+* Backend uses official `razorpay` Python SDK to create orders.
+* Frontend loads `https://checkout.razorpay.com/v1/checkout.js`.
+* Flow: frontend `POST /api/payments/createorder` → server creates order and returns order object → frontend opens `new window.Razorpay({ key: VITE_RZP_KEY_ID, order_id: order.id, ... })` → on success frontend posts payload to `/api/payments/verify` → backend verifies HMAC signature with `RZP_KEY_SECRET` → database updated & email sent.
+* Implement `POST /api/webhooks/razorpay` to reconcile missed events and for automation.
+
+
+
+# Admin login & access
+
+* Single admin account exists conceptually; credentials are set via env (`ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH`).
+* Endpoint `POST /api/admin/login` verifies env vars and issues admin JWT with `role: admin`.
+* Admin dashboard shows: pending events/jobs, payments list, ability to approve/deny posts, export CSV reports.
+
+
+
+# Security & business rules enforced serverside
+
+* Verify `registration_number` against `student_master` at signup.
+* Students allowed only if they are in 4th year (logic: `current_year == passout_year  1` or explicit check based on passout_year).
+* Lock updates to `registration_number` & `passout_year`.
+* Membership status check before: posting jobs; joining paid events; receiving email invitations/tickets.
+* Only alumni (role: `alumni`) with `membership_status: active` can post jobs and create alumni events (exceptions for admin).
+* Autoupgrade job to promote students to alumni when `now >= passout_year + 1 year` (or 1 year from when they were recorded finalyear). Provide an endpoint or scheduler for this.
+
+
+
+# Seed script & sample data
+
+* `scripts/seed_student_master.py` inserts sample `student_master` entries (1020 sample reg nos across departments and passout years). This is used for signup verification in dev.
+
+
+
+# README & run instructions (copy into Replit README)
+
+**Backend (FastAPI)**
+
+```bash
+cd backend
+python m venv .venv
+source .venv/bin/activate
+pip install r requirements.txt
+uvicorn app.main:app host 0.0.0.0 port 8000 reload
+```
+
+**Frontend (Vite)**
+
+```bash
+cd frontend
+npm install
+npm run dev
+# open the Vite URL that Replit exposes
+```
+
+**Starting both in Replit**
+Create a `run` command that concurrently starts both or create separate run buttons/threads. Example `start.sh`:
+
+```bash
+(cd backend && uvicorn app.main:app host 0.0.0.0 port 8000 &) \
+(cd frontend && npm run dev)
+```
+
+**Set Replit Secrets** with environment variables shown earlier.
+
+
+
+# Acceptance checklist (what “done” looks like)
+
+* [ ] Signup flow verifies registration number against `student_master`.
+* [ ] Registration number & passout year are immutable postsignup.
+* [ ] Student allowed only from 4th year and is autoupgraded to alumni after 1 year.
+* [ ] Membership payment enforced: cannot post jobs/join paid events/receive invites until paid.
+* [ ] Razorpay createorder, verify, and webhook endpoints implemented and tested with test keys.
+* [ ] Admin login via env vars provides admin dashboard with approve/deny controls.
+* [ ] Events: create (alumni/admin), register (paid/free), QR ticket generation, attendance stored.
+* [ ] Jobs: alumni + membership can post; admin approves jobs.
+* [ ] UI uses the defined professional color palette, icons, and 3step signup flow.
+* [ ] Seed script loads `student_master` sample data.
+
+
+
+# Recommended libraries & tooling
+
+**Frontend**
+
+* Vite + React + TypeScript
+* Tailwind CSS
+* Axios (api calls)
+* reactrouterdom
+* heroicons/react (or lucidereact)
+* reacthookform + zod (form validation)
+
+**Backend**
+
+* FastAPI + Uvicorn
+* motor (async MongoDB driver) or beanie/odmantic if ODM desired
+* pydantic for models
+* pythondotenv for local dev envs
+* passlib/bcrypt for password hashing
+* pyjwt for JWT
+* razorpay python SDK
+* qrcode & pillow for ticket QR generation
+* apscheduler or cron (if you want automatic upgrade jobs)
+
+
+
+# Deliverable options I will produce for you next (pick one)  I will implement directly in this Replit prompt if you choose:
+
+1. Complete **README** + environment setup (copypaste).
+2. Starter skeleton files for both `frontend/` and `backend/` (minimal working code for signup + verify + Razorpay create/verify + membership gating).
+3. Full **Signup + Razorpay** working example (frontend + backend + seed script + sample UI).
+4. Full API spec (OpenAPI) + Postman collection for all endpoints above.
