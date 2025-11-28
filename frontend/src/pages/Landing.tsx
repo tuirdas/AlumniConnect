@@ -25,8 +25,14 @@ function Landing() {
   const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [heroImage, setHeroImage] = useState<string | null>(null)
   const [announcementsImage, setAnnouncementsImage] = useState<string | null>(null)
+  const [announcementsTitle, setAnnouncementsTitle] = useState<string>('')
+  const [announcementsDate, setAnnouncementsDate] = useState<string>('')
   const [newsImage, setNewsImage] = useState<string | null>(null)
+  const [newsTitle, setNewsTitle] = useState<string>('')
+  const [newsDate, setNewsDate] = useState<string>('')
   const [eventsImage, setEventsImage] = useState<string | null>(null)
+  const [eventsTitle, setEventsTitle] = useState<string>('')
+  const [eventsDate, setEventsDate] = useState<string>('')
   const [loadingEvents, setLoadingEvents] = useState(true)
 
   useEffect(() => {
@@ -57,8 +63,14 @@ function Landing() {
       ])
       setHeroImage(homepageRes.data.hero_image || null)
       setAnnouncementsImage(annRes.data.image || null)
+      setAnnouncementsTitle(annRes.data.title || 'Quick Announcements')
+      setAnnouncementsDate(annRes.data.date || '')
       setNewsImage(newsRes.data.image || null)
+      setNewsTitle(newsRes.data.title || 'Recent News & Updates')
+      setNewsDate(newsRes.data.date || '')
       setEventsImage(evtsRes.data.image || null)
+      setEventsTitle(evtsRes.data.title || 'Upcoming Events')
+      setEventsDate(evtsRes.data.date || '')
     } catch (error) {
       console.error('Failed to fetch data:', error)
       setUpcomingEvents([])
@@ -71,8 +83,14 @@ function Landing() {
       ])
       setHeroImage(null)
       setAnnouncementsImage(null)
+      setAnnouncementsTitle('Quick Announcements')
+      setAnnouncementsDate('')
       setNewsImage(null)
+      setNewsTitle('Recent News & Updates')
+      setNewsDate('')
       setEventsImage(null)
+      setEventsTitle('Upcoming Events')
+      setEventsDate('')
     } finally {
       setLoadingEvents(false)
     }
@@ -297,9 +315,14 @@ function Landing() {
           </div>
         )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl font-bold text-gray-900 mb-12">
-            Quick Announcements
-          </h2>
+          <div className="flex justify-between items-baseline mb-12">
+            <h2 className="text-4xl font-bold text-gray-900">
+              {announcementsTitle}
+            </h2>
+            {announcementsDate && (
+              <p className="text-sm text-gray-500">Updated: {new Date(announcementsDate).toLocaleDateString()}</p>
+            )}
+          </div>
           <div className="grid md:grid-cols-3 gap-8">
             {announcements.length > 0 ? (
               announcements.map((ann) => (
@@ -329,9 +352,14 @@ function Landing() {
           </div>
         )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl font-bold text-gray-900 mb-12">
-            Recent News & Updates
-          </h2>
+          <div className="flex justify-between items-baseline mb-12">
+            <h2 className="text-4xl font-bold text-gray-900">
+              {newsTitle}
+            </h2>
+            {newsDate && (
+              <p className="text-sm text-gray-500">Updated: {new Date(newsDate).toLocaleDateString()}</p>
+            )}
+          </div>
           <div className="grid md:grid-cols-3 gap-8">
             {news.map((item, index) => (
               <div key={index} className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-shadow">
@@ -361,9 +389,14 @@ function Landing() {
           </div>
         )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-4xl font-bold text-gray-900 mb-12">
-            Upcoming Events
-          </h2>
+          <div className="flex justify-between items-baseline mb-12">
+            <h2 className="text-4xl font-bold text-gray-900">
+              {eventsTitle}
+            </h2>
+            {eventsDate && (
+              <p className="text-sm text-gray-500">Updated: {new Date(eventsDate).toLocaleDateString()}</p>
+            )}
+          </div>
           {loadingEvents ? (
             <p className="text-center text-gray-500">Loading events...</p>
           ) : upcomingEvents.length > 0 ? (

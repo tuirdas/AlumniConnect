@@ -35,9 +35,9 @@ function ContentManager() {
     about: { title: '', content: '', image: null },
     contact: { title: '', content: '', image: null },
     features: { title: '', content: '', image: null },
-    announcements: { title: '', image: null },
-    news: { title: '', image: null },
-    events: { title: '', image: null }
+    announcements: { title: '', date: '', image: null },
+    news: { title: '', date: '', image: null },
+    events: { title: '', date: '', image: null }
   })
 
   const [gallery, setGallery] = useState<GalleryData>({
@@ -371,7 +371,35 @@ function ContentManager() {
       {/* Quick Announcements Tab */}
       {activeTab === 'announcements' && (
         <form onSubmit={(e) => handleSaveSection(e, 'announcements')} className="bg-white rounded-lg shadow p-6 space-y-6">
-          <h3 className="text-lg font-semibold text-gray-900">Quick Announcements Section Image</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Quick Announcements Section</h3>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Section Title</label>
+            <input
+              type="text"
+              value={sections.announcements.title}
+              onChange={(e) => setSections({
+                ...sections,
+                announcements: { ...sections.announcements, title: e.target.value }
+              })}
+              placeholder="e.g., Quick Announcements"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Last Updated Date</label>
+            <input
+              type="date"
+              value={sections.announcements.date}
+              onChange={(e) => setSections({
+                ...sections,
+                announcements: { ...sections.announcements, date: e.target.value }
+              })}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Section Header Image</label>
             {sections.announcements.image && (
@@ -407,7 +435,35 @@ function ContentManager() {
       {/* Recent News Tab */}
       {activeTab === 'news' && (
         <form onSubmit={(e) => handleSaveSection(e, 'news')} className="bg-white rounded-lg shadow p-6 space-y-6">
-          <h3 className="text-lg font-semibold text-gray-900">Recent News & Updates Section Image</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Recent News & Updates Section</h3>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Section Title</label>
+            <input
+              type="text"
+              value={sections.news.title}
+              onChange={(e) => setSections({
+                ...sections,
+                news: { ...sections.news, title: e.target.value }
+              })}
+              placeholder="e.g., Recent News & Updates"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Last Updated Date</label>
+            <input
+              type="date"
+              value={sections.news.date}
+              onChange={(e) => setSections({
+                ...sections,
+                news: { ...sections.news, date: e.target.value }
+              })}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Section Header Image</label>
             {sections.news.image && (
@@ -443,7 +499,35 @@ function ContentManager() {
       {/* Upcoming Events Tab */}
       {activeTab === 'events' && (
         <form onSubmit={(e) => handleSaveSection(e, 'events')} className="bg-white rounded-lg shadow p-6 space-y-6">
-          <h3 className="text-lg font-semibold text-gray-900">Upcoming Events Section Image</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Upcoming Events Section</h3>
+          
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Section Title</label>
+            <input
+              type="text"
+              value={sections.events.title}
+              onChange={(e) => setSections({
+                ...sections,
+                events: { ...sections.events, title: e.target.value }
+              })}
+              placeholder="e.g., Upcoming Events"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Last Updated Date</label>
+            <input
+              type="date"
+              value={sections.events.date}
+              onChange={(e) => setSections({
+                ...sections,
+                events: { ...sections.events, date: e.target.value }
+              })}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+            />
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Section Header Image</label>
             {sections.events.image && (
