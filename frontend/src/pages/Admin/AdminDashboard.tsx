@@ -6,7 +6,8 @@ import Card from '../../components/Card'
 import Badge from '../../components/Badge'
 import { 
   Users, CreditCard, Calendar, Briefcase, 
-  Check, Loader2, LogOut, RefreshCw, Upload 
+  Check, Loader2, LogOut, RefreshCw, Upload,
+  FileText, Megaphone, Image, Gift, Mail, Settings, BarChart3, CheckCircle
 } from 'lucide-react'
 
 interface DashboardStats {
@@ -305,6 +306,110 @@ function AdminDashboard() {
             </div>
           </div>
         </Card>
+
+        <div className="mt-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-6">Management Tools</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button
+              onClick={() => navigate('/admin/alumni')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Users className="w-6 h-6 text-primary" />
+                <h3 className="font-semibold text-gray-900">Alumni Accounts</h3>
+              </div>
+              <p className="text-sm text-gray-600">Manage alumni profiles and memberships</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/registrations')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <CheckCircle className="w-6 h-6 text-accent" />
+                <h3 className="font-semibold text-gray-900">Registrations</h3>
+              </div>
+              <p className="text-sm text-gray-600">Approve or reject new registrations</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/events')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Calendar className="w-6 h-6 text-blue-600" />
+                <h3 className="font-semibold text-gray-900">Manage Events</h3>
+              </div>
+              <p className="text-sm text-gray-600">Create, edit, and delete events</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/jobs')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Briefcase className="w-6 h-6 text-purple-600" />
+                <h3 className="font-semibold text-gray-900">Manage Jobs</h3>
+              </div>
+              <p className="text-sm text-gray-600">Review and approve job postings</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/announcements')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Megaphone className="w-6 h-6 text-red-600" />
+                <h3 className="font-semibold text-gray-900">Announcements</h3>
+              </div>
+              <p className="text-sm text-gray-600">Create and manage announcements</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/homepage')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Settings className="w-6 h-6 text-green-600" />
+                <h3 className="font-semibold text-gray-900">Homepage Content</h3>
+              </div>
+              <p className="text-sm text-gray-600">Edit hero section and footer</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/gallery')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Image className="w-6 h-6 text-pink-600" />
+                <h3 className="font-semibold text-gray-900">Gallery</h3>
+              </div>
+              <p className="text-sm text-gray-600">Upload and manage gallery images</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/donations')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Gift className="w-6 h-6 text-orange-600" />
+                <h3 className="font-semibold text-gray-900">Donations</h3>
+              </div>
+              <p className="text-sm text-gray-600">View donation stats and reports</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/mass-email')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Mail className="w-6 h-6 text-cyan-600" />
+                <h3 className="font-semibold text-gray-900">Mass Emails</h3>
+              </div>
+              <p className="text-sm text-gray-600">Send emails to alumni groups</p>
+            </button>
+          </div>
+        </div>
       </main>
     </div>
   )
