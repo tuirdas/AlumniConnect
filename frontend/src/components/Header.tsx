@@ -2,6 +2,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../App'
 import { Home, Calendar, Briefcase, User, LogOut, Menu, X, Heart, ChevronDown } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
+import api from '../services/api'
 
 function Header() {
   const { user, logout } = useAuth()
@@ -9,6 +10,7 @@ function Header() {
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(null)
   const profileMenuRef = useRef<HTMLDivElement>(null)
 
   const handleLogout = () => {
@@ -20,6 +22,22 @@ function Header() {
     navigate('/profile')
     setProfileMenuOpen(false)
   }
+
+  useEffect(() => {
+    const fetchProfilePhoto = async () => {
+      try {
+        const response = await api.get('/api/profile')
+        if (response.data.profile_photo_url) {
+          setProfilePhoto(response.data.profile_photo_url)
+        }
+      } catch (err) {
+        console.log('Could not fetch profile photo')
+      }
+    }
+    if (user) {
+      fetchProfilePhoto()
+    }
+  }, [user])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -76,9 +94,9 @@ function Header() {
                   onClick={() => setProfileMenuOpen(!profileMenuOpen)}
                   className="flex items-center gap-2 hover:bg-gray-100 rounded-lg px-3 py-2 transition-colors"
                 >
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                    {user.profile_photo_url ? (
-                      <img src={user.profile_photo_url} alt="Profile" className="w-full h-full rounded-full object-cover" />
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center text-white font-semibold text-sm overflow-hidden">
+                    {profilePhoto ? (
+                      <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
                       user.name.charAt(0)
                     )}
