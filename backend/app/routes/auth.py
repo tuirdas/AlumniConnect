@@ -135,6 +135,7 @@ async def login(request: LoginRequest):
         
         token = create_access_token(data={"sub": "admin", "role": "admin", "email": request.email})
         
+        from datetime import date
         return TokenResponse(
             access_token=token,
             user=UserResponse(
@@ -144,7 +145,7 @@ async def login(request: LoginRequest):
                 role="admin",
                 phone="",
                 department="",
-                dob=None,
+                dob=date.today(),
                 registration_number="",
                 passout_year=0,
                 membership_status="active",

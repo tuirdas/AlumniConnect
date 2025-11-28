@@ -64,9 +64,6 @@ function Landing() {
               <Link to="/signup" className="btn bg-white text-primary hover:bg-gray-100 px-6 py-3 text-lg">
                 Join Now <ArrowRight className="w-5 h-5" />
               </Link>
-              <Link to="/admin/login" className="btn border-2 border-white text-white hover:bg-white/10 px-6 py-3 text-lg">
-                Admin Login
-              </Link>
             </div>
           </div>
         </div>
