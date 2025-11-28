@@ -1,0 +1,81 @@
+PS C:\Users\Conne\Downloads\AlumniConnect (1)\AlumniConnect\frontend> npm fund
+alumni-portal-frontend@1.0.0
+├── https://opencollective.com/react-hook-form
+│   └── react-hook-form@7.66.1
+├── https://github.com/sponsors/colinhacks
+│   └── zod@3.25.76
+├─┬ https://opencollective.com/postcss/
+│ │ └── autoprefixer@10.4.22, postcss@8.5.6, postcss-js@4.1.0, postcss-load-config@6.0.1, postcss-nested@6.2.0
+│ └── https://github.com/sponsors/rawify
+│     └── fraction.js@5.3.4
+├── https://github.com/vitejs/vite?sponsor=1
+│   └── vite@7.2.4
+├── https://github.com/sponsors/RubenVerborgh
+│   └── follow-redirects@1.15.11
+├── https://github.com/sponsors/ljharb
+│   └── get-intrinsic@1.3.0, function-bind@1.1.2, gopd@1.2.0, has-symbols@1.1.0, has-tostringtag@1.0.2, resolve@1.22.11, is-core-module@2.16.1, supports-preserve-symlinks-flag@1.0.0
+├─┬ https://opencollective.com/babel
+│ │ └── @babel/core@7.28.5
+│ └── https://opencollective.com/browserslist
+│     └── browserslist@4.28.0, caniuse-lite@1.0.30001757, update-browserslist-db@1.1.4
+├── https://github.com/sponsors/sindresorhus
+│   └── @alloc/quick-lru@5.2.0, binary-extensions@2.3.0
+├─┬ https://paulmillr.com/funding/
+│ │ └── chokidar@3.6.0
+│ └── https://github.com/sponsors/jonschlinkert
+│     └── picomatch@2.3.1, picomatch@4.0.3
+├── https://github.com/sponsors/antonk52
+│   └── lilconfig@3.1.3
+├── https://github.com/sponsors/feross
+│   └── run-parallel@1.2.0, queue-microtask@1.2.3
+└── https://github.com/sponsors/SuperchupuDev
+    └── tinyglobby@0.2.15
+
+PS C:\Users\Conne\Downloads\AlumniConnect (1)\AlumniConnect\frontend> npm audit fix --force
+npm warn using --force Recommended protections disabled.
+
+up to date, audited 166 packages in 2s
+
+32 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+PS C:\Users\Conne\Downloads\AlumniConnect (1)\AlumniConnect\frontend> npm run dev
+
+> alumni-portal-frontend@1.0.0 dev
+> vite --host 0.0.0.0 --port 5000
+
+
+  VITE v7.2.4  ready in 338 ms
+
+  ➜  Local:   http://localhost:5000/
+  ➜  Network: http://192.168.31.40:5000/
+  ➜  press h + enter to show help
+4:01:04 pm [vite] (client) Pre-transform error: Failed to resolve import "papaparse" from "src/pages/Admin/StudentDataUpload.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (1)/AlumniConnect/frontend/src/pages/Admin/StudentDataUpload.tsx:7:17
+  22 |  import Card from "../../components/Card";
+  23 |  import { Upload, ChevronLeft, Loader2, AlertCircle, CheckCircle } from "lucide-react";
+  24 |  import Papa from "papaparse";
+     |                    ^
+  25 |  import * as XLSX from "xlsx";
+  26 |  function StudentDataUpload() {
+4:01:04 pm [vite] Internal server error: Failed to resolve import "papaparse" from "src/pages/Admin/StudentDataUpload.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: C:/Users/Conne/Downloads/AlumniConnect (1)/AlumniConnect/frontend/src/pages/Admin/StudentDataUpload.tsx:7:17
+  22 |  import Card from "../../components/Card";
+  23 |  import { Upload, ChevronLeft, Loader2, AlertCircle, CheckCircle } from "lucide-react";
+  24 |  import Papa from "papaparse";
+     |                    ^
+  25 |  import * as XLSX from "xlsx";
+  26 |  function StudentDataUpload() {
+      at TransformPluginContext._formatLog (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:29647:43)
+      at TransformPluginContext.error (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:29644:14)
+      at normalizeUrl (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:27767:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:27825:32
+      at async Promise.all (index 9)
+      at async TransformPluginContext.transform (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:27793:4)
+      at async EnvironmentPluginContainer.transform (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:29445:14)
+      at async loadAndTransform (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:23316:26)
+      at async viteTransformMiddleware (file:///C:/Users/Conne/Downloads/AlumniConnect%20(1)/AlumniConnect/frontend/node_modules/vite/dist/node/chunks/config.js:25188:20)
