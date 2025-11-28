@@ -65,7 +65,7 @@ function Alumni() {
 
   const getDepartments = async () => {
     try {
-      const response = await api.get('/api/alumni/directory?limit=1000')
+      const response = await api.get('/api/alumni/directory?limit=10000')
       const depts = new Set<string>()
       response.data.forEach((item: any) => {
         if (item.department) depts.add(item.department)
@@ -84,7 +84,7 @@ function Alumni() {
       if (department) params.append('department', department)
       if (passoutYear) params.append('passout_year', passoutYear)
 
-      const response = await api.get(`/api/alumni/directory?${params}&limit=100`)
+      const response = await api.get(`/api/alumni/directory?${params}&limit=10000`)
       setAlumni(response.data)
     } catch (err) {
       console.error('Error fetching alumni:', err)
