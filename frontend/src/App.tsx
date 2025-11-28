@@ -9,7 +9,6 @@ import EventDetails from './pages/EventDetails'
 import Jobs from './pages/Jobs'
 import JobCreate from './pages/JobCreate'
 import Profile from './pages/Profile'
-import AdminLogin from './pages/Admin/AdminLogin'
 import AdminDashboard from './pages/Admin/AdminDashboard'
 import StudentDataUpload from './pages/Admin/StudentDataUpload'
 import Header from './components/Header'
@@ -110,9 +109,8 @@ function App() {
             <Route path="/jobs/create" element={isAuthenticated ? <JobCreate /> : <Navigate to="/login" />} />
             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
             
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/admin/login" />} />
-            <Route path="/admin/student-upload" element={isAdmin ? <StudentDataUpload /> : <Navigate to="/admin/login" />} />
+            <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />
+            <Route path="/admin/student-upload" element={isAdmin ? <StudentDataUpload /> : <Navigate to="/login" />} />
             
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
