@@ -14,35 +14,39 @@ async def get_faculty(
     """Get faculty members with filters"""
     try:
         db = get_database()
-        if db is None:
-            raise HTTPException(status_code=500, detail="Database unavailable")
-
+        
+        # Build query
         query = {"role": "faculty"}
-
-        if department:
+        
+        if department is not None and len(department) > 0:
             query["department"] = department
-
-        if search:
+        
+        if search is not None and len(search) > 0:
             query["$or"] = [
                 {"name": {"$regex": search, "$options": "i"}},
                 {"email": {"$regex": search, "$options": "i"}}
             ]
-
-        faculty = await db.users.find(query).sort("name", 1).to_list(None)
-
-        return [
-            {
+        
+        # Fetch faculty from database
+        faculty_list = await db.users.find(query).sort("name", 1).to_list(None)
+        
+        # Format response
+        result = []
+        for f in faculty_list:
+            prof_data = f.get("professional", {})
+            result.append({
                 "id": str(f["_id"]),
                 "name": f["name"],
                 "department": f["department"],
                 "email": f["email"],
                 "phone": f.get("phone"),
                 "profile_photo_url": f.get("profile_photo_url"),
-                "professional": f.get("professional"),
-                "designation": f.get("professional", {}).get("designation") if f.get("professional") else None
-            }
-            for f in faculty
-        ]
+                "professional": prof_data,
+                "designation": prof_data.get("designation") if prof_data else None
+            })
+        
+        return result
+        
     except Exception as e:
         print(f"❌ Error fetching faculty: {str(e)}")
-        raise HTTPException(status_code=500, detail="Failed to fetch faculty")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch faculty: {str(e)}")
