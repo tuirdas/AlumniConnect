@@ -17,6 +17,8 @@ interface FormFieldProps {
   rows?: number
 }
 
+type FormChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+
 function FormField({
   label,
   name,
@@ -41,7 +43,7 @@ function FormField({
           name={name}
           id={name}
           value={value}
-          onChange={onChange}
+          onChange={onChange as (e: React.ChangeEvent<HTMLSelectElement>) => void}
           disabled={disabled}
           required={required}
           className={inputClasses}
@@ -62,7 +64,7 @@ function FormField({
           name={name}
           id={name}
           value={value}
-          onChange={onChange}
+          onChange={onChange as (e: React.ChangeEvent<HTMLTextAreaElement>) => void}
           disabled={disabled}
           required={required}
           placeholder={placeholder}
@@ -78,7 +80,7 @@ function FormField({
         name={name}
         id={name}
         value={value}
-        onChange={onChange}
+        onChange={onChange as (e: React.ChangeEvent<HTMLInputElement>) => void}
         disabled={disabled}
         required={required}
         placeholder={placeholder}
