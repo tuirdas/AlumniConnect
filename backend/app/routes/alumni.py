@@ -21,7 +21,16 @@ async def get_alumni_directory(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
-    query = {"role": "alumni", "membership_status": "active"}
+    from datetime import datetime
+    current_year = datetime.now().year
+    
+    # Query all passout students (students who have passed out or are alumni)
+    query = {
+        "$or": [
+            {"role": "alumni"},
+            {"passout_year": {"$lt": current_year}, "role": "student"}
+        ]
+    }
 
     if department:
         query["department"] = department
@@ -30,11 +39,15 @@ async def get_alumni_directory(
         query["passout_year"] = passout_year
 
     if search:
-        query["$or"] = [
-            {"name": {"$regex": search, "$options": "i"}},
-            {"current_company": {"$regex": search, "$options": "i"}},
-            {"current_position": {"$regex": search, "$options": "i"}}
+        query["$and"] = [
+            query,
+            {"$or": [
+                {"name": {"$regex": search, "$options": "i"}},
+                {"current_company": {"$regex": search, "$options": "i"}},
+                {"current_position": {"$regex": search, "$options": "i"}}
+            ]}
         ]
+        del query["$or"]
 
     alumni = await db.users.find(query).skip(skip).limit(limit).to_list(None)
 

@@ -43,17 +43,27 @@ const getGenderBasedAvatar = (name: string, gender?: string) => {
 }
 
 function Alumni() {
-  const [alumni, setAlumni] = useState<Alumni[]>([])
+  const [allAlumni, setAllAlumni] = useState<Alumni[]>([])
+  const [displayedAlumni, setDisplayedAlumni] = useState<Alumni[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
   const [search, setSearch] = useState('')
   const [department, setDepartment] = useState('')
   const [passoutYear, setPassoutYear] = useState('')
   const [departments, setDepartments] = useState<string[]>([])
   const [years, setYears] = useState<number[]>([])
+  const [displayCount, setDisplayCount] = useState(8)
+
+  const ITEMS_PER_PAGE = 8
 
   useEffect(() => {
     fetchAlumni()
   }, [search, department, passoutYear])
+
+  useEffect(() => {
+    setDisplayCount(8)
+    setDisplayedAlumni(allAlumni.slice(0, 8))
+  }, [allAlumni])
 
   useEffect(() => {
     const currentYear = new Date().getFullYear()
@@ -65,7 +75,7 @@ function Alumni() {
 
   const getDepartments = async () => {
     try {
-      const response = await api.get('/api/alumni/directory?limit=10000')
+      const response = await api.get('/api/alumni/directory?limit=50000')
       const depts = new Set<string>()
       response.data.forEach((item: any) => {
         if (item.department) depts.add(item.department)
@@ -83,16 +93,29 @@ function Alumni() {
       if (search) params.append('search', search)
       if (department) params.append('department', department)
       if (passoutYear) params.append('passout_year', passoutYear)
+      params.append('limit', '50000')
 
-      const response = await api.get(`/api/alumni/directory?${params}&limit=10000`)
-      setAlumni(response.data)
+      const response = await api.get(`/api/alumni/directory?${params}`)
+      setAllAlumni(response.data)
+      setDisplayCount(8)
     } catch (err) {
       console.error('Error fetching alumni:', err)
-      setAlumni([])
+      setAllAlumni([])
     } finally {
       setLoading(false)
     }
   }
+
+  const loadMore = async () => {
+    setLoadingMore(true)
+    await new Promise(resolve => setTimeout(resolve, 300))
+    const newCount = displayCount + ITEMS_PER_PAGE
+    setDisplayCount(newCount)
+    setDisplayedAlumni(allAlumni.slice(0, newCount))
+    setLoadingMore(false)
+  }
+
+  const hasMore = displayCount < allAlumni.length
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: BG_COLOR }}>
@@ -178,9 +201,10 @@ function Alumni() {
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin" style={{ color: PRIMARY_COLOR }} />
           </div>
-        ) : alumni.length > 0 ? (
+        ) : displayedAlumni.length > 0 ? (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {alumni.map((person) => {
+            {displayedAlumni.map((person) => {
               const avatar = getGenderBasedAvatar(person.name, person.gender)
               return (
                 <div key={person.id} className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
@@ -271,6 +295,31 @@ function Alumni() {
               )
             })}
           </div>
+          
+          {/* Load More Button */}
+          {hasMore && (
+            <div className="flex justify-center mt-8">
+              <button
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="px-8 py-3 rounded-lg font-medium text-white transition-all duration-300 flex items-center gap-2"
+                style={{ backgroundColor: PRIMARY_COLOR }}
+              >
+                {loadingMore ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Loading...
+                  </>
+                ) : (
+                  <>
+                    Load More
+                    <span className="text-xs ml-1">({allAlumni.length - displayCount} remaining)</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+          </>
         ) : (
           <div className="text-center py-12 bg-white rounded-lg shadow">
             <p className="text-gray-500 text-lg">No alumni found matching your filters</p>
