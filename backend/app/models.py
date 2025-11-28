@@ -159,3 +159,89 @@ class AttendeeInfo(BaseModel):
     ticket_id: str
     payment_status: Literal["pending", "paid", "free"]
     registered_at: datetime
+
+
+# New Models for missing features
+
+class JobApplication(BaseModel):
+    job_id: str
+    user_id: str
+    user_name: str
+    user_email: str
+    resume_url: Optional[str] = None
+    cover_letter: Optional[str] = None
+    status: Literal["applied", "shortlisted", "rejected", "selected"] = "applied"
+    applied_at: datetime
+
+
+class JobApplicationResponse(BaseModel):
+    id: str
+    job_id: str
+    user_id: str
+    user_name: str
+    user_email: str
+    resume_url: Optional[str]
+    cover_letter: Optional[str]
+    status: str
+    applied_at: datetime
+
+
+class Notification(BaseModel):
+    user_id: str
+    title: str
+    message: str
+    notification_type: Literal["payment", "event", "job", "admin", "system"]
+    related_id: Optional[str] = None
+    read: bool = False
+    created_at: datetime
+
+
+class NotificationResponse(BaseModel):
+    id: str
+    title: str
+    message: str
+    notification_type: str
+    read: bool
+    created_at: datetime
+
+
+class AlumniProfile(BaseModel):
+    user_id: str
+    name: str
+    email: str
+    department: str
+    passout_year: int
+    phone: str
+    profile_photo_url: Optional[str] = None
+    bio: Optional[str] = None
+    current_company: Optional[str] = None
+    current_position: Optional[str] = None
+    linkedin_url: Optional[str] = None
+
+
+class AlumniDirectoryResponse(BaseModel):
+    id: str
+    name: str
+    department: str
+    passout_year: int
+    current_company: Optional[str]
+    current_position: Optional[str]
+    email: str
+
+
+class AnalyticsMetrics(BaseModel):
+    total_alumni: int
+    active_members: int
+    total_events: int
+    total_jobs_posted: int
+    total_revenue: float
+    daily_active_users: int
+    alumni_by_year: dict
+    events_by_month: dict
+    jobs_by_department: dict
+
+
+class AdminBroadcast(BaseModel):
+    subject: str
+    message: str
+    recipient_filter: Optional[Literal["all", "alumni", "students"]] = "all"
