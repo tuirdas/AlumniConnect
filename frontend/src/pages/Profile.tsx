@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../App'
 import api from '../services/api'
-import { Loader2, AlertCircle, CheckCircle, Lock, Upload, Trash2, Plus, Award } from 'lucide-react'
+import { Loader2, AlertCircle, CheckCircle, Lock, Upload, Trash2, Plus, Award, FileText } from 'lucide-react'
 import Badge from '../components/Badge'
 
 interface Achievement {
@@ -24,6 +24,20 @@ interface ProfileData {
   role: string
   membership_status: string
   profile_photo_url?: string
+  resume_url?: string
+  guardian_name?: string
+  nationality?: string
+  gender?: string
+  marital_status?: string
+  employment_status?: string
+  employer_name?: string
+  highest_qualification?: string
+  address?: string
+  social_media?: {
+    linkedin?: string
+    facebook?: string
+    instagram?: string
+  }
   professional?: {
     workplace: string
     designation: string
@@ -46,6 +60,18 @@ function Profile() {
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    dob: '',
+    guardian_name: '',
+    nationality: '',
+    gender: '',
+    marital_status: '',
+    employment_status: '',
+    employer_name: '',
+    highest_qualification: '',
+    address: '',
+    linkedin: '',
+    facebook: '',
+    instagram: '',
     workplace: '',
     designation: '',
     industry: '',
@@ -68,6 +94,18 @@ function Profile() {
       setForm({
         name: response.data.name,
         phone: response.data.phone,
+        dob: response.data.dob,
+        guardian_name: response.data.guardian_name || '',
+        nationality: response.data.nationality || '',
+        gender: response.data.gender || '',
+        marital_status: response.data.marital_status || '',
+        employment_status: response.data.employment_status || '',
+        employer_name: response.data.employer_name || '',
+        highest_qualification: response.data.highest_qualification || '',
+        address: response.data.address || '',
+        linkedin: response.data.social_media?.linkedin || '',
+        facebook: response.data.social_media?.facebook || '',
+        instagram: response.data.social_media?.instagram || '',
         workplace: response.data.professional?.workplace || '',
         designation: response.data.professional?.designation || '',
         industry: response.data.professional?.industry || '',
@@ -107,6 +145,32 @@ function Profile() {
     }
   }
 
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      setSaving(true)
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await api.post('/api/profile/upload-resume', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+
+      if (response.data.success) {
+        await fetchProfile()
+        setSuccess('Resume uploaded successfully')
+        setTimeout(() => setSuccess(''), 3000)
+      }
+    } catch (err) {
+      setError('Failed to upload resume')
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -122,6 +186,20 @@ function Profile() {
       await api.put('/api/profile', {
         name: form.name,
         phone: form.phone,
+        dob: form.dob,
+        guardian_name: form.guardian_name,
+        nationality: form.nationality,
+        gender: form.gender,
+        marital_status: form.marital_status,
+        employment_status: form.employment_status,
+        employer_name: form.employer_name,
+        highest_qualification: form.highest_qualification,
+        address: form.address,
+        social_media: {
+          linkedin: form.linkedin,
+          facebook: form.facebook,
+          instagram: form.instagram
+        },
         workplace: form.workplace,
         designation: form.designation,
         industry: form.industry,
@@ -179,7 +257,7 @@ function Profile() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <div className="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+      <div className="flex-grow container mx-auto px-4 py-8 max-w-5xl">
         <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile</h1>
 
         {error && (
@@ -275,32 +353,129 @@ function Profile() {
           {/* Edit Form */}
           {editMode && (
             <div className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">Edit Personal & Professional Info</h3>
-              <form onSubmit={handleSaveProfile} className="space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                    <input
-                      type="text"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                    <input
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                    />
+              <h3 className="text-lg font-bold text-gray-900 mb-4">Edit Profile</h3>
+              <form onSubmit={handleSaveProfile} className="space-y-6">
+                
+                {/* Personal Information */}
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-3">Personal Information</h4>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                      <input
+                        type="text"
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                      <input
+                        type="tel"
+                        value={form.phone}
+                        onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                      <input
+                        type="date"
+                        value={form.dob}
+                        onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Guardian Name</label>
+                      <input
+                        type="text"
+                        value={form.guardian_name}
+                        onChange={(e) => setForm({ ...form, guardian_name: e.target.value })}
+                        placeholder="Parent/Guardian name"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
+                      <input
+                        type="text"
+                        value={form.nationality}
+                        onChange={(e) => setForm({ ...form, nationality: e.target.value })}
+                        placeholder="Your nationality"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                      <select
+                        value={form.gender}
+                        onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      >
+                        <option value="">Select...</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
+                      <select
+                        value={form.marital_status}
+                        onChange={(e) => setForm({ ...form, marital_status: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      >
+                        <option value="">Select...</option>
+                        <option value="Single">Single</option>
+                        <option value="Married">Married</option>
+                        <option value="Divorced">Divorced</option>
+                        <option value="Widowed">Widowed</option>
+                      </select>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                      <textarea
+                        value={form.address}
+                        onChange={(e) => setForm({ ...form, address: e.target.value })}
+                        placeholder="Street, City, State, Postal Code"
+                        rows={2}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
                   </div>
                 </div>
 
+                {/* Professional Information */}
                 <div className="border-t pt-4">
                   <h4 className="font-semibold text-gray-900 mb-3">Professional Information</h4>
                   <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Employment Status</label>
+                      <select
+                        value={form.employment_status}
+                        onChange={(e) => setForm({ ...form, employment_status: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      >
+                        <option value="">Select...</option>
+                        <option value="Employed">Employed</option>
+                        <option value="Self-Employed">Self-Employed</option>
+                        <option value="Unemployed">Unemployed</option>
+                        <option value="Student">Student</option>
+                        <option value="Retired">Retired</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Employer Name</label>
+                      <input
+                        type="text"
+                        value={form.employer_name}
+                        onChange={(e) => setForm({ ...form, employer_name: e.target.value })}
+                        placeholder="Current employer"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Workplace</label>
                       <input
@@ -322,6 +497,16 @@ function Profile() {
                       />
                     </div>
                     <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Highest Qualification</label>
+                      <input
+                        type="text"
+                        value={form.highest_qualification}
+                        onChange={(e) => setForm({ ...form, highest_qualification: e.target.value })}
+                        placeholder="B.E., M.Tech, MBA, etc."
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">Industry</label>
                       <input
                         type="text"
@@ -331,7 +516,7 @@ function Profile() {
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                       />
                     </div>
-                    <div>
+                    <div className="sm:col-span-2">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Skills</label>
                       <input
                         type="text"
@@ -344,7 +529,44 @@ function Profile() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 justify-end">
+                {/* Social Media */}
+                <div className="border-t pt-4">
+                  <h4 className="font-semibold text-gray-900 mb-3">Social Media Profiles</h4>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">LinkedIn URL</label>
+                      <input
+                        type="url"
+                        value={form.linkedin}
+                        onChange={(e) => setForm({ ...form, linkedin: e.target.value })}
+                        placeholder="https://linkedin.com/in/..."
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Facebook URL</label>
+                      <input
+                        type="url"
+                        value={form.facebook}
+                        onChange={(e) => setForm({ ...form, facebook: e.target.value })}
+                        placeholder="https://facebook.com/..."
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Instagram URL</label>
+                      <input
+                        type="url"
+                        value={form.instagram}
+                        onChange={(e) => setForm({ ...form, instagram: e.target.value })}
+                        placeholder="https://instagram.com/..."
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 justify-end pt-4 border-t">
                   <button
                     type="button"
                     onClick={() => setEditMode(false)}
@@ -366,7 +588,40 @@ function Profile() {
             </div>
           )}
 
-          {/* Professional Info */}
+          {/* Resume Upload */}
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <FileText className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-bold text-gray-900">Resume</h3>
+              </div>
+            </div>
+            {profile.resume_url ? (
+              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <span className="text-blue-900 font-medium">Resume uploaded</span>
+                <a href={profile.resume_url} download className="text-primary hover:underline text-sm font-medium">
+                  Download
+                </a>
+              </div>
+            ) : (
+              <p className="text-gray-500 mb-3">No resume uploaded</p>
+            )}
+            <label className="block mt-3 px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary transition">
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleResumeUpload}
+                disabled={saving}
+                className="hidden"
+              />
+              <div className="flex items-center gap-2 text-gray-600">
+                <Upload className="w-5 h-5" />
+                <span>Upload Resume (PDF or DOC)</span>
+              </div>
+            </label>
+          </div>
+
+          {/* Professional Info Display */}
           {profile.professional && (
             <div className="bg-white rounded-lg shadow p-6">
               <h3 className="text-lg font-bold text-gray-900 mb-4">Professional Information</h3>

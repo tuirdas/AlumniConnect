@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException, status, Depends, UploadFile, File
-from typing import List
+from typing import List, Optional
 from ..deps import get_current_user
 from ..db import get_database
 from ..models import UserUpdateRequest, Achievement, ProfileResponse
@@ -37,6 +37,16 @@ async def get_profile(user: dict = Depends(get_current_user)):
             role=profile["role"],
             membership_status=profile["membership_status"],
             profile_photo_url=profile.get("profile_photo_url"),
+            resume_url=profile.get("resume_url"),
+            guardian_name=profile.get("guardian_name"),
+            nationality=profile.get("nationality"),
+            gender=profile.get("gender"),
+            marital_status=profile.get("marital_status"),
+            employment_status=profile.get("employment_status"),
+            employer_name=profile.get("employer_name"),
+            highest_qualification=profile.get("highest_qualification"),
+            address=profile.get("address"),
+            social_media=profile.get("social_media"),
             professional=profile.get("professional"),
             achievements=profile.get("achievements", []),
             joined_at=profile["joined_at"]
@@ -46,7 +56,7 @@ async def get_profile(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=500, detail="Failed to fetch profile")
 
 @router.put("")
-async def update_profile(request: UserUpdateRequest, user: dict = Depends(get_current_user)):
+async def update_profile(request: dict, user: dict = Depends(get_current_user)):
     """Update user profile"""
     try:
         user_id = str(user.get('_id', ''))
@@ -54,21 +64,37 @@ async def update_profile(request: UserUpdateRequest, user: dict = Depends(get_cu
         
         update_data = {}
         
-        if request.name:
-            update_data["name"] = request.name
-        if request.phone:
-            update_data["phone"] = request.phone
-        if request.dob:
-            update_data["dob"] = request.dob
-        if request.profile_photo_url:
-            update_data["profile_photo_url"] = request.profile_photo_url
+        if request.get('name'):
+            update_data["name"] = request["name"]
+        if request.get('phone'):
+            update_data["phone"] = request["phone"]
+        if request.get('dob'):
+            update_data["dob"] = request["dob"]
+        if request.get('guardian_name'):
+            update_data["guardian_name"] = request["guardian_name"]
+        if request.get('nationality'):
+            update_data["nationality"] = request["nationality"]
+        if request.get('gender'):
+            update_data["gender"] = request["gender"]
+        if request.get('marital_status'):
+            update_data["marital_status"] = request["marital_status"]
+        if request.get('employment_status'):
+            update_data["employment_status"] = request["employment_status"]
+        if request.get('employer_name'):
+            update_data["employer_name"] = request["employer_name"]
+        if request.get('highest_qualification'):
+            update_data["highest_qualification"] = request["highest_qualification"]
+        if request.get('address'):
+            update_data["address"] = request["address"]
+        if request.get('social_media'):
+            update_data["social_media"] = request["social_media"]
         
-        if request.workplace or request.designation or request.industry or request.skills:
+        if request.get('workplace') or request.get('designation') or request.get('industry') or request.get('skills'):
             update_data["professional"] = {
-                "workplace": request.workplace or "",
-                "designation": request.designation or "",
-                "industry": request.industry or "",
-                "skills": request.skills or []
+                "workplace": request.get("workplace") or "",
+                "designation": request.get("designation") or "",
+                "industry": request.get("industry") or "",
+                "skills": request.get("skills") or []
             }
         
         await db.users.update_one(
@@ -128,6 +154,41 @@ async def upload_profile_photo(file: UploadFile = File(...), user: dict = Depend
     except Exception as e:
         print(f"❌ Error uploading photo: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to upload photo")
+
+@router.post("/upload-resume")
+async def upload_resume(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    """Upload resume file (PDF or DOC)"""
+    try:
+        allowed_types = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
+        if file.content_type not in allowed_types:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="File must be PDF or DOC format"
+            )
+        
+        contents = await file.read()
+        
+        if len(contents) > 10 * 1024 * 1024:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Resume size must be less than 10MB"
+            )
+        
+        resume_data = base64.b64encode(contents).decode('utf-8')
+        resume_url = f"data:{file.content_type};base64,{resume_data}"
+        
+        user_id = str(user.get('_id', ''))
+        db = get_database()
+        
+        await db.users.update_one(
+            {"_id": ObjectId(user_id)},
+            {"$set": {"resume_url": resume_url}}
+        )
+        
+        return {"success": True, "message": "Resume uploaded successfully"}
+    except Exception as e:
+        print(f"❌ Error uploading resume: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to upload resume")
 
 @router.post("/achievement")
 async def add_achievement(request: Achievement, user: dict = Depends(get_current_user)):
