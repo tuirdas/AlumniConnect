@@ -18,7 +18,7 @@ async def get_alumni_directory(
 ):
     """Get alumni directory with filters"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     query = {"role": "alumni", "membership_status": "active"}
@@ -58,7 +58,7 @@ async def get_alumni_stats(
 ):
     """Get alumni statistics"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     total_alumni = await db.users.count_documents({"role": "alumni"})

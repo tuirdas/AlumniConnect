@@ -16,7 +16,7 @@ async def apply_for_job(
 ):
     """Apply for a job"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     if not ObjectId.is_valid(job_id):
@@ -66,7 +66,7 @@ async def get_my_applications(
 ):
     """Get user's job applications"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     applications = await db.job_applications.find({
@@ -96,7 +96,7 @@ async def get_job_applicants(
 ):
     """Get applicants for a job (job poster only)"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     # Check if current user is job poster
@@ -129,7 +129,7 @@ async def update_application_status(
 ):
     """Update application status (employer only)"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     if new_status not in ["applied", "shortlisted", "rejected", "selected"]:

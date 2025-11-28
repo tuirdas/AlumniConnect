@@ -17,7 +17,7 @@ async def get_notifications(
 ):
     """Get user notifications"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     query = {"user_id": str(current_user["_id"])}
@@ -46,7 +46,7 @@ async def mark_as_read(
 ):
     """Mark notification as read"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     if not ObjectId.is_valid(notification_id):
@@ -69,7 +69,7 @@ async def get_unread_count(
 ):
     """Get count of unread notifications"""
     db = get_database()
-    if not db:
+    if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     count = await db.notifications.count_documents({
