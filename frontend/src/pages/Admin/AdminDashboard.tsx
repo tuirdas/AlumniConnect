@@ -215,6 +215,13 @@ function AdminDashboard() {
             <Upload className="w-4 h-4" />
             Upload Student Data
           </button>
+          <button
+            onClick={() => navigate('/admin/content')}
+            className="btn-primary"
+          >
+            <FileText className="w-4 h-4" />
+            Content Management
+          </button>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6">
