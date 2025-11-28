@@ -24,6 +24,9 @@ function Landing() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [heroImage, setHeroImage] = useState<string | null>(null)
+  const [announcementsImage, setAnnouncementsImage] = useState<string | null>(null)
+  const [newsImage, setNewsImage] = useState<string | null>(null)
+  const [eventsImage, setEventsImage] = useState<string | null>(null)
   const [loadingEvents, setLoadingEvents] = useState(true)
 
   useEffect(() => {
@@ -36,6 +39,9 @@ function Landing() {
       const announcementsRes = await api.get('/api/announcements').catch(() => ({ data: [] }))
       const galleryRes = await api.get('/api/admin/content/gallery').catch(() => ({ data: { images: [] } }))
       const homepageRes = await api.get('/api/admin/content/homepage').catch(() => ({ data: {} }))
+      const annRes = await api.get('/api/admin/content/sections/announcements').catch(() => ({ data: {} }))
+      const newsRes = await api.get('/api/admin/content/sections/news').catch(() => ({ data: {} }))
+      const evtsRes = await api.get('/api/admin/content/sections/events').catch(() => ({ data: {} }))
       
       const eventsList = Array.isArray(eventsRes.data) ? eventsRes.data : []
       const announcementsList = Array.isArray(announcementsRes.data) ? announcementsRes.data : []
@@ -50,6 +56,9 @@ function Landing() {
         'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
       ])
       setHeroImage(homepageRes.data.hero_image || null)
+      setAnnouncementsImage(annRes.data.image || null)
+      setNewsImage(newsRes.data.image || null)
+      setEventsImage(evtsRes.data.image || null)
     } catch (error) {
       console.error('Failed to fetch data:', error)
       setUpcomingEvents([])
@@ -61,6 +70,9 @@ function Landing() {
         'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
       ])
       setHeroImage(null)
+      setAnnouncementsImage(null)
+      setNewsImage(null)
+      setEventsImage(null)
     } finally {
       setLoadingEvents(false)
     }
@@ -279,6 +291,11 @@ function Landing() {
 
       {/* Quick Announcements Section */}
       <section className="py-20 bg-white">
+        {announcementsImage && (
+          <div className="w-full h-64 mb-12 overflow-hidden rounded-lg">
+            <img src={announcementsImage} alt="Announcements" className="w-full h-full object-cover" />
+          </div>
+        )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl font-bold text-gray-900 mb-12">
             Quick Announcements
@@ -306,6 +323,11 @@ function Landing() {
 
       {/* Recent News & Updates Section */}
       <section className="py-20 bg-neutral-bg">
+        {newsImage && (
+          <div className="w-full h-64 mb-12 overflow-hidden rounded-lg">
+            <img src={newsImage} alt="News" className="w-full h-full object-cover" />
+          </div>
+        )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl font-bold text-gray-900 mb-12">
             Recent News & Updates
@@ -333,6 +355,11 @@ function Landing() {
 
       {/* Upcoming Events Section */}
       <section className="py-20 bg-white">
+        {eventsImage && (
+          <div className="w-full h-64 mb-12 overflow-hidden rounded-lg">
+            <img src={eventsImage} alt="Events" className="w-full h-full object-cover" />
+          </div>
+        )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-4xl font-bold text-gray-900 mb-12">
             Upcoming Events

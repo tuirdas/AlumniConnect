@@ -34,7 +34,10 @@ function ContentManager() {
   const [sections, setSections] = useState({
     about: { title: '', content: '', image: null },
     contact: { title: '', content: '', image: null },
-    features: { title: '', content: '', image: null }
+    features: { title: '', content: '', image: null },
+    announcements: { title: '', image: null },
+    news: { title: '', image: null },
+    events: { title: '', image: null }
   })
 
   const [gallery, setGallery] = useState<GalleryData>({
@@ -54,11 +57,17 @@ function ContentManager() {
       const aboutSection = await api.get('/api/admin/content/sections/about')
       const contactSection = await api.get('/api/admin/content/sections/contact')
       const featuresSection = await api.get('/api/admin/content/sections/features')
+      const announcementsSection = await api.get('/api/admin/content/sections/announcements')
+      const newsSection = await api.get('/api/admin/content/sections/news')
+      const eventsSection = await api.get('/api/admin/content/sections/events')
       
       setSections({
         about: aboutSection.data,
         contact: contactSection.data,
-        features: featuresSection.data
+        features: featuresSection.data,
+        announcements: announcementsSection.data,
+        news: newsSection.data,
+        events: eventsSection.data
       })
 
       const galleryData = await api.get('/api/admin/content/gallery')
@@ -251,6 +260,36 @@ function ContentManager() {
         >
           Gallery (Alumni Moments)
         </button>
+        <button
+          onClick={() => setActiveTab('announcements')}
+          className={`px-6 py-3 font-medium border-b-2 transition ${
+            activeTab === 'announcements'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Quick Announcements
+        </button>
+        <button
+          onClick={() => setActiveTab('news')}
+          className={`px-6 py-3 font-medium border-b-2 transition ${
+            activeTab === 'news'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Recent News
+        </button>
+        <button
+          onClick={() => setActiveTab('events')}
+          className={`px-6 py-3 font-medium border-b-2 transition ${
+            activeTab === 'events'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Upcoming Events
+        </button>
       </div>
 
       {/* Homepage Tab */}
@@ -325,6 +364,114 @@ function ContentManager() {
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Homepage
+          </button>
+        </form>
+      )}
+
+      {/* Quick Announcements Tab */}
+      {activeTab === 'announcements' && (
+        <form onSubmit={(e) => handleSaveSection(e, 'announcements')} className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-lg font-semibold text-gray-900">Quick Announcements Section Image</h3>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Section Header Image</label>
+            {sections.announcements.image && (
+              <div className="mb-4 w-full h-48 rounded-lg overflow-hidden">
+                <img src={sections.announcements.image} alt="Announcements" className="w-full h-full object-cover" />
+              </div>
+            )}
+            <label className="block px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary transition">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, 'announcements')}
+                disabled={saving}
+                className="hidden"
+              />
+              <div className="flex items-center justify-center gap-2 text-gray-600">
+                <Upload className="w-5 h-5" />
+                <span>Upload Section Image</span>
+              </div>
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save Section
+          </button>
+        </form>
+      )}
+
+      {/* Recent News Tab */}
+      {activeTab === 'news' && (
+        <form onSubmit={(e) => handleSaveSection(e, 'news')} className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-lg font-semibold text-gray-900">Recent News & Updates Section Image</h3>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Section Header Image</label>
+            {sections.news.image && (
+              <div className="mb-4 w-full h-48 rounded-lg overflow-hidden">
+                <img src={sections.news.image} alt="News" className="w-full h-full object-cover" />
+              </div>
+            )}
+            <label className="block px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary transition">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, 'news')}
+                disabled={saving}
+                className="hidden"
+              />
+              <div className="flex items-center justify-center gap-2 text-gray-600">
+                <Upload className="w-5 h-5" />
+                <span>Upload Section Image</span>
+              </div>
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save Section
+          </button>
+        </form>
+      )}
+
+      {/* Upcoming Events Tab */}
+      {activeTab === 'events' && (
+        <form onSubmit={(e) => handleSaveSection(e, 'events')} className="bg-white rounded-lg shadow p-6 space-y-6">
+          <h3 className="text-lg font-semibold text-gray-900">Upcoming Events Section Image</h3>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Section Header Image</label>
+            {sections.events.image && (
+              <div className="mb-4 w-full h-48 rounded-lg overflow-hidden">
+                <img src={sections.events.image} alt="Events" className="w-full h-full object-cover" />
+              </div>
+            )}
+            <label className="block px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary transition">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, 'events')}
+                disabled={saving}
+                className="hidden"
+              />
+              <div className="flex items-center justify-center gap-2 text-gray-600">
+                <Upload className="w-5 h-5" />
+                <span>Upload Section Image</span>
+              </div>
+            </label>
+          </div>
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save Section
           </button>
         </form>
       )}
