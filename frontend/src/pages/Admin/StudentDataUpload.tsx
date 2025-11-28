@@ -7,6 +7,9 @@ import { Upload, ChevronLeft, Loader2, AlertCircle, CheckCircle } from 'lucide-r
 import Papa from 'papaparse'
 import * as XLSX from 'xlsx'
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PapaParseResult = any
+
 interface PreviewRow {
   registration_number: string
   name: string
@@ -52,13 +55,13 @@ function StudentDataUpload() {
       let rows: any[] = []
 
       if (ext === '.csv' || ext === '.svs') {
-        await new Promise((resolve, reject) => {
+        await new Promise<void>((resolve, reject) => {
           Papa.parse(selectedFile, {
-            complete: (results) => {
+            complete: (results: PapaParseResult) => {
               rows = results.data.slice(0, 10).filter((row: any) => 
                 row && (row.registration_number || row.name)
               )
-              resolve(null)
+              resolve()
             },
             error: reject,
             header: true

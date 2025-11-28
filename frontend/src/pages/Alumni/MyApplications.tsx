@@ -1,9 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { ArrowLeft, CheckCircle, Clock, XCircle, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
+interface Application {
+  id: string;
+  job_id: string;
+  applied_at: string;
+  cover_letter?: string;
+  status: 'applied' | 'shortlisted' | 'selected' | 'rejected';
+}
+
 export default function MyApplications() {
-  const [applications, setApplications] = useState([]);
+  const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 

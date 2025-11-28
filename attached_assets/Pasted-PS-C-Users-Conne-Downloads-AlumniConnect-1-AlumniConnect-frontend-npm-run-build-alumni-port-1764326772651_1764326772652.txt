@@ -1,0 +1,442 @@
+PS C:\Users\Conne\Downloads\AlumniConnect (1)\AlumniConnect\frontend> npm run build
+
+> alumni-portal-frontend@1.0.0 build
+> tsc && vite build
+
+src/components/FormField.tsx:20:6 - error TS6196: 'FormChangeEvent' is declared but never used.
+
+20 type FormChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+        ~~~~~~~~~~~~~~~
+
+src/pages/Admin/AdminDashboard.tsx:9:10 - error TS6133: 'X' is declared but its value is never read.
+
+9   Check, X, Loader2, LogOut, RefreshCw, Upload
+           ~
+
+src/pages/Admin/AdminLogin.tsx:74:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+74               onChange={handleChange}
+                 ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Admin/AdminLogin.tsx:83:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+83               onChange={handleChange}
+                 ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Admin/StudentDataUpload.tsx:7:18 - error TS2307: Cannot find module 'papaparse' or its corresponding type declarations.
+
+7 import Papa from 'papaparse'
+                   ~~~~~~~~~~~
+
+src/pages/Admin/StudentDataUpload.tsx:8:23 - error TS2307: Cannot find module 'xlsx' or its corresponding type declarations.
+
+8 import * as XLSX from 'xlsx'
+                        ~~~~~~
+
+src/pages/Admin/StudentDataUpload.tsx:57:24 - error TS7006: Parameter 'results' implicitly has an 'any' type.
+
+57             complete: (results) => {
+                          ~~~~~~~
+
+src/pages/Alumni/Directory.tsx:1:8 - error TS6133: 'React' is declared but its value is never read.       
+
+1 import React, { useState, useEffect } from 'react';
+         ~~~~~
+
+src/pages/Alumni/Directory.tsx:2:18 - error TS6133: 'MapPin' is declared but its value is never read.     
+
+2 import { Search, MapPin, Briefcase, Mail } from 'lucide-react';
+                   ~~~~~~
+
+src/pages/Alumni/Directory.tsx:93:32 - error TS2339: Property 'id' does not exist on type 'never'.        
+
+93               <div key={person.id} className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition">
+                                  ~~
+
+src/pages/Alumni/Directory.tsx:96:80 - error TS2339: Property 'name' does not exist on type 'never'.      
+
+96                   <h3 className="text-xl font-bold text-gray-900 mb-2">{person.name}</h3>
+                                                                                  ~~~~
+
+src/pages/Alumni/Directory.tsx:97:69 - error TS2339: Property 'department' does not exist on type 'never'.
+
+97                   <p className="text-sm text-gray-600 mb-4">{person.department} • {person.passout_year}</p>
+                                                                       ~~~~~~~~~~
+
+src/pages/Alumni/Directory.tsx:97:91 - error TS2339: Property 'passout_year' does not exist on type 'never'.
+
+97                   <p className="text-sm text-gray-600 mb-4">{person.department} • {person.passout_year}</p>
+                                                                                             ~~~~~~~~~~~~ 
+
+src/pages/Alumni/Directory.tsx:98:27 - error TS2339: Property 'current_company' does not exist on type 'never'.
+
+98                   {person.current_company && (
+                             ~~~~~~~~~~~~~~~
+
+src/pages/Alumni/Directory.tsx:101:57 - error TS2339: Property 'current_position' does not exist on type 'never'.
+
+101                       <span className="text-sm">{person.current_position} at {person.current_company}</span>
+                                                            ~~~~~~~~~~~~~~~~
+
+src/pages/Alumni/Directory.tsx:101:86 - error TS2339: Property 'current_company' does not exist on type 'never'.
+
+101                       <span className="text-sm">{person.current_position} at {person.current_company}</span>
+                                                                                         ~~~~~~~~~~~~~~~  
+
+src/pages/Alumni/Directory.tsx:105:76 - error TS2339: Property 'email' does not exist on type 'never'.    
+
+105                     onClick={() => window.location.href = `mailto:${person.email}`}
+                                                                               ~~~~~
+
+src/pages/Alumni/MyApplications.tsx:1:8 - error TS6133: 'React' is declared but its value is never read.  
+
+1 import React, { useState, useEffect } from 'react';
+         ~~~~~
+
+src/pages/Alumni/MyApplications.tsx:80:29 - error TS2339: Property 'id' does not exist on type 'never'.   
+
+80               <div key={app.id} className="bg-white rounded-lg shadow p-6 hover:shadow-lg transition"> 
+                               ~~
+
+src/pages/Alumni/MyApplications.tsx:83:74 - error TS2339: Property 'job_id' does not exist on type 'never'.
+
+83                     <h3 className="text-xl font-bold text-gray-900">{app.job_id}</h3>
+                                                                            ~~~~~~
+
+src/pages/Alumni/MyApplications.tsx:84:88 - error TS2339: Property 'applied_at' does not exist on type 'never'.
+
+84                     <p className="text-gray-600 text-sm mt-1">Applied on {new Date(app.applied_at).toLocaleDateString()}</p>
+                                                                                          ~~~~~~~~~~      
+
+src/pages/Alumni/MyApplications.tsx:85:26 - error TS2339: Property 'cover_letter' does not exist on type 'never'.
+
+85                     {app.cover_letter && (
+                            ~~~~~~~~~~~~
+
+src/pages/Alumni/MyApplications.tsx:86:70 - error TS2339: Property 'cover_letter' does not exist on type 'never'.
+
+86                       <p className="text-gray-700 mt-3 text-sm">{app.cover_letter.substring(0, 150)}...</p>
+                                                                        ~~~~~~~~~~~~
+
+src/pages/Alumni/MyApplications.tsx:90:40 - error TS2339: Property 'status' does not exist on type 'never'.
+
+90                     {getStatusIcon(app.status)}
+                                          ~~~~~~
+
+src/pages/Alumni/MyApplications.tsx:91:103 - error TS2339: Property 'status' does not exist on type 'never'.
+
+91                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusBadge(app.status)}`}>
+                                                                                                         ~~~~~~
+
+src/pages/Alumni/MyApplications.tsx:92:28 - error TS2339: Property 'status' does not exist on type 'never'.
+
+92                       {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
+                              ~~~~~~
+
+src/pages/Alumni/MyApplications.tsx:92:65 - error TS2339: Property 'status' does not exist on type 'never'.
+
+92                       {app.status.charAt(0).toUpperCase() + app.status.slice(1)}
+                                                                   ~~~~~~
+
+src/pages/Login.tsx:77:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'. 
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+77               onChange={handleChange}
+                 ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Login.tsx:86:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'. 
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+86               onChange={handleChange}
+                 ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Notifications.tsx:1:8 - error TS6133: 'React' is declared but its value is never read.
+
+1 import React, { useState, useEffect } from 'react';
+         ~~~~~
+
+src/pages/Notifications.tsx:71:28 - error TS2339: Property 'id' does not exist on type 'never'.
+
+71                 key={notif.id}
+                              ~~
+
+src/pages/Notifications.tsx:73:26 - error TS2339: Property 'read' does not exist on type 'never'.
+
+73                   !notif.read ? 'border-l-4 border-[#0F4C81]' : ''
+                            ~~~~
+
+src/pages/Notifications.tsx:77:34 - error TS2339: Property 'notification_type' does not exist on type 'never'.
+
+77                   {getIcon(notif.notification_type)}
+                                    ~~~~~~~~~~~~~~~~~
+
+src/pages/Notifications.tsx:80:70 - error TS2339: Property 'title' does not exist on type 'never'.        
+
+80                   <h3 className="font-semibold text-gray-900">{notif.title}</h3>
+                                                                        ~~~~~
+
+src/pages/Notifications.tsx:81:68 - error TS2339: Property 'message' does not exist on type 'never'.      
+
+81                   <p className="text-gray-600 text-sm mt-1">{notif.message}</p>
+                                                                      ~~~~~~~
+
+src/pages/Notifications.tsx:83:37 - error TS2339: Property 'created_at' does not exist on type 'never'.   
+
+83                     {new Date(notif.created_at).toLocaleDateString()} at {new Date(notif.created_at).toLocaleTimeString()}
+                                       ~~~~~~~~~~
+
+src/pages/Notifications.tsx:83:90 - error TS2339: Property 'created_at' does not exist on type 'never'.   
+
+83                     {new Date(notif.created_at).toLocaleDateString()} at {new Date(notif.created_at).toLocaleTimeString()}
+                                                                                            ~~~~~~~~~~    
+
+src/pages/Notifications.tsx:86:25 - error TS2339: Property 'read' does not exist on type 'never'.
+
+86                 {!notif.read && (
+                           ~~~~
+
+src/pages/Notifications.tsx:88:53 - error TS2339: Property 'id' does not exist on type 'never'.
+
+88                     onClick={() => markAsRead(notif.id)}
+                                                       ~~
+
+src/pages/Profile.tsx:139:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+139               onChange={handleChange}
+                  ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Profile.tsx:148:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+148               onChange={handleChange}
+                  ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Profile.tsx:157:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+157               onChange={handleChange}
+                  ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Profile.tsx:166:15 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement'.
+        Type 'HTMLSelectElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 38 more.
+
+166               onChange={handleChange}
+                  ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:221:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+221                 onChange={handleVerifyChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:230:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+230                 onChange={handleVerifyChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:239:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+239                 onChange={handleVerifyChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:271:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+271                 onChange={handleProfileChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:280:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+280                 onChange={handleProfileChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:289:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+289                 onChange={handleProfileChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:299:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+299                 onChange={handleProfileChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:308:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+308                 onChange={handleProfileChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+src/pages/Signup.tsx:318:17 - error TS2322: Type '(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void' is not assignable to type '(e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void'.
+  Types of parameters 'e' and 'e' are incompatible.
+    Type 'ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>' is not assignable to type 'ChangeEvent<HTMLInputElement | HTMLSelectElement>'.
+      Type 'HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.
+        Type 'HTMLTextAreaElement' is not assignable to type 'HTMLInputElement | HTMLSelectElement'.      
+          Type 'HTMLTextAreaElement' is missing the following properties from type 'HTMLInputElement': accept, align, alt, capture, and 29 more.
+
+318                 onChange={handleProfileChange}
+                    ~~~~~~~~
+
+  src/components/FormField.tsx:9:3
+    9   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+        ~~~~~~~~
+    The expected type comes from property 'onChange' which is declared here on type 'IntrinsicAttributes & FormFieldProps'
+
+
+Found 52 errors in 10 files.
+
+Errors  Files
+     1  src/components/FormField.tsx:20
+     1  src/pages/Admin/AdminDashboard.tsx:9
+     2  src/pages/Admin/AdminLogin.tsx:74
+     3  src/pages/Admin/StudentDataUpload.tsx:7
+    10  src/pages/Alumni/Directory.tsx:1
+    10  src/pages/Alumni/MyApplications.tsx:1
+     2  src/pages/Login.tsx:77
+    10  src/pages/Notifications.tsx:1
+     4  src/pages/Profile.tsx:139
+     9  src/pages/Signup.tsx:221
+PS C:\Users\Conne\Downloads\AlumniConnect (1)\AlumniConnect\frontend> 

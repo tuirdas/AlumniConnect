@@ -6,7 +6,7 @@ import Card from '../../components/Card'
 import Badge from '../../components/Badge'
 import { 
   Users, CreditCard, Calendar, Briefcase, 
-  Check, X, Loader2, LogOut, RefreshCw, Upload 
+  Check, Loader2, LogOut, RefreshCw, Upload 
 } from 'lucide-react'
 
 interface DashboardStats {

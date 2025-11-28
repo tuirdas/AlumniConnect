@@ -1,8 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Bell, Mail, Calendar, Briefcase, MoreVertical } from 'lucide-react';
 
+interface Notification {
+  id: string;
+  title: string;
+  message: string;
+  notification_type: 'payment' | 'event' | 'job' | 'general';
+  created_at: string;
+  read: boolean;
+}
+
 export default function Notifications() {
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {

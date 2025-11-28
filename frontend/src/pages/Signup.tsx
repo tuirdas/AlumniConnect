@@ -48,12 +48,12 @@ function Signup() {
 
   const [verifiedData, setVerifiedData] = useState<{ name?: string } | null>(null)
 
-  const handleVerifyChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleVerifyChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setVerifyForm({ ...verifyForm, [e.target.name]: e.target.value })
     setError('')
   }
 
-  const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setProfileForm({ ...profileForm, [e.target.name]: e.target.value })
     setError('')
   }

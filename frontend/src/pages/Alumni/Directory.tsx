@@ -1,8 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Search, MapPin, Briefcase, Mail } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Briefcase, Mail } from 'lucide-react';
+
+interface Alumni {
+  id: string;
+  name: string;
+  department: string;
+  passout_year: number;
+  current_company?: string;
+  current_position?: string;
+  email: string;
+}
 
 export default function AlumniDirectory() {
-  const [alumni, setAlumni] = useState([]);
+  const [alumni, setAlumni] = useState<Alumni[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('');

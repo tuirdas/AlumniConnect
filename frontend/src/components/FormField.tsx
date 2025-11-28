@@ -17,8 +17,6 @@ interface FormFieldProps {
   rows?: number
 }
 
-type FormChangeEvent = React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
-
 function FormField({
   label,
   name,
