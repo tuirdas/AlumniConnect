@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Search, Briefcase, Mail, Building2, Loader2, MapPin, LinkedIn, ChevronDown } from 'lucide-react'
+import { Search, Briefcase, Mail, Building2, Loader2, MapPin, Share2, ChevronDown } from 'lucide-react'
 import api from '../services/api'
 
 interface Alumni {
@@ -262,7 +262,7 @@ function Alumni() {
                         </a>
                       )}
                       <button className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white transition-colors" style={{ backgroundColor: PRIMARY_COLOR }}>
-                        <LinkedIn size={16} />
+                        <Share2 size={16} />
                         <span className="text-sm font-medium">Connect</span>
                       </button>
                     </div>
