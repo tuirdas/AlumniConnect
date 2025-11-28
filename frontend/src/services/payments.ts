@@ -67,6 +67,11 @@ export const openRazorpayCheckout = (
   onSuccess: (response: RazorpayResponse) => void,
   onDismiss?: () => void
 ) => {
+  if (!window.Razorpay) {
+    alert('Razorpay library not loaded. Please refresh the page and try again.')
+    return
+  }
+
   const purposeDescriptions = {
     membership: 'Alumni Portal Membership',
     event: 'Event Registration',
@@ -94,6 +99,11 @@ export const openRazorpayCheckout = (
     }
   }
 
-  const rzp = new window.Razorpay(options)
-  rzp.open()
+  try {
+    const rzp = new window.Razorpay(options)
+    rzp.open()
+  } catch (error) {
+    console.error('Error opening Razorpay checkout:', error)
+    alert('Failed to open payment dialog. Please try again.')
+  }
 }
