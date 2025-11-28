@@ -58,7 +58,7 @@ export default function Donate() {
 
   const fetchImpactStats = async () => {
     try {
-      const response = await api.get('/api/admin/donation-stats')
+      const response = await api.get('/api/admin/content/sections/donationimpact')
       setImpactStats(response.data)
     } catch (error) {
       console.error('Failed to fetch stats:', error)

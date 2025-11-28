@@ -49,6 +49,11 @@ function ContentManager() {
       stat2_text: '', 
       stat3_number: '', 
       stat3_text: '' 
+    },
+    donationimpact: {
+      total_donated: '',
+      scholarships_awarded: '',
+      events_organized: ''
     }
   })
 
@@ -73,6 +78,7 @@ function ContentManager() {
       const newsSection = await api.get('/api/admin/content/sections/news')
       const eventsSection = await api.get('/api/admin/content/sections/events')
       const aboutSectionData = await api.get('/api/admin/content/sections/aboutsection')
+      const donationimpactSection = await api.get('/api/admin/content/sections/donationimpact')
       
       setSections({
         about: aboutSection.data,
@@ -81,7 +87,8 @@ function ContentManager() {
         announcements: announcementsSection.data,
         news: newsSection.data,
         events: eventsSection.data,
-        aboutsection: aboutSectionData.data
+        aboutsection: aboutSectionData.data,
+        donationimpact: donationimpactSection.data
       })
 
       const galleryData = await api.get('/api/admin/content/gallery')
@@ -434,6 +441,36 @@ function ContentManager() {
                     <span>Upload Image</span>
                   </div>
                 </label>
+              </div>
+              <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                Save
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Donation Impact Stats */}
+        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <button
+            onClick={() => toggleSection('donationimpact')}
+            className="w-full px-6 py-4 bg-gray-50 hover:bg-gray-100 transition flex items-center gap-3"
+          >
+            <SectionHeader title="💝 Impact of Donations" isOpen={expandedSections.has('donationimpact')} />
+          </button>
+          {expandedSections.has('donationimpact') && (
+            <form onSubmit={(e) => handleSaveSection(e, 'donationimpact')} className="p-6 border-t border-gray-200 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Total Donated (in ₹)</label>
+                <input type="number" placeholder="e.g., 5000000" value={(sections.donationimpact as any).total_donated} onChange={(e) => setSections({ ...sections, donationimpact: { ...(sections.donationimpact as any), total_donated: e.target.value } })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Scholarships Awarded</label>
+                <input type="number" placeholder="e.g., 500" value={(sections.donationimpact as any).scholarships_awarded} onChange={(e) => setSections({ ...sections, donationimpact: { ...(sections.donationimpact as any), scholarships_awarded: e.target.value } })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Events Organized</label>
+                <input type="number" placeholder="e.g., 100" value={(sections.donationimpact as any).events_organized} onChange={(e) => setSections({ ...sections, donationimpact: { ...(sections.donationimpact as any), events_organized: e.target.value } })} className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" />
               </div>
               <button type="submit" disabled={saving} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}

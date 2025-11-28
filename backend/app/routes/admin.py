@@ -557,6 +557,48 @@ async def delete_gallery_item(item_id: str, admin: dict = Depends(get_current_ad
     return {"success": True, "message": "Gallery item deleted"}
 
 
+@router.get("/content/sections/{section_name}")
+async def get_content_section(section_name: str):
+    """Get content section - public endpoint"""
+    db = get_database()
+    try:
+        section = await db.content_sections.find_one({"section_name": section_name})
+        if not section:
+            if section_name == "donationimpact":
+                return {
+                    "total_donated": 5000000,
+                    "scholarships_awarded": 500,
+                    "events_organized": 100
+                }
+            return {}
+        
+        data = section.copy()
+        data.pop("_id", None)
+        data.pop("section_name", None)
+        return data
+    except Exception as e:
+        print(f"Error fetching section {section_name}: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch section")
+
+
+@router.post("/content/sections")
+async def save_content_section(data: dict, admin: dict = Depends(get_current_admin)):
+    """Save content section"""
+    db = get_database()
+    section_name = data.get("section_name")
+    try:
+        section_data = {k: v for k, v in data.items() if k != "section_name"}
+        await db.content_sections.update_one(
+            {"section_name": section_name},
+            {"$set": {**section_data, "updated_at": datetime.utcnow()}},
+            upsert=True
+        )
+        return {"success": True, "message": f"{section_name} saved successfully"}
+    except Exception as e:
+        print(f"Error saving section: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save section")
+
+
 @router.get("/donations-report")
 async def get_donations_report(admin: dict = Depends(get_current_admin)):
     db = get_database()
