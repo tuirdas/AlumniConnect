@@ -560,12 +560,12 @@ async def delete_gallery_item(item_id: str, admin: dict = Depends(get_current_ad
 @router.get("/donations-report")
 async def get_donations_report(admin: dict = Depends(get_current_admin)):
     db = get_database()
-    donations = await db.payments.find({"purpose": "donation", "status": "captured"}).to_list(length=500)
+    donations = await db.donations.find({"status": "completed"}).to_list(length=500)
     total_donations = len(donations)
     total_amount = sum(d["amount"] for d in donations) if donations else 0
     
-    recent = await db.payments.find(
-        {"purpose": "donation", "status": "captured"}
+    recent = await db.donations.find(
+        {"status": "completed"}
     ).sort("created_at", -1).limit(20).to_list(length=20)
     
     return {
@@ -573,7 +573,7 @@ async def get_donations_report(admin: dict = Depends(get_current_admin)):
         "total_amount": total_amount / 100,
         "recent_donations": [{
             "_id": str(d["_id"]),
-            "donor_name": d.get("user_name", "Anonymous"),
+            "donor_name": "Donor",
             "amount": d["amount"],
             "created_at": d["created_at"]
         } for d in recent]
