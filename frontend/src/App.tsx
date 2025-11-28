@@ -19,8 +19,9 @@ import ManageJobs from './pages/Admin/ManageJobs'
 import Announcements from './pages/Admin/Announcements'
 import HomepageContent from './pages/Admin/HomepageContent'
 import Gallery from './pages/Admin/Gallery'
-import Donations from './pages/Admin/Donations'
+import DonationsAdmin from './pages/Admin/Donations'
 import MassEmails from './pages/Admin/MassEmails'
+import Donate from './pages/Donate'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import { getStoredUser, getStoredToken, clearAuth } from './services/auth'
@@ -128,7 +129,8 @@ function App() {
             <Route path="/admin/announcements" element={isAdmin ? <Announcements /> : <Navigate to="/login" />} />
             <Route path="/admin/homepage" element={isAdmin ? <HomepageContent /> : <Navigate to="/login" />} />
             <Route path="/admin/gallery" element={isAdmin ? <Gallery /> : <Navigate to="/login" />} />
-            <Route path="/admin/donations" element={isAdmin ? <Donations /> : <Navigate to="/login" />} />
+            <Route path="/donate" element={isAuthenticated ? <Donate /> : <Navigate to="/login" />} />
+            <Route path="/admin/donations" element={isAdmin ? <DonationsAdmin /> : <Navigate to="/login" />} />
             <Route path="/admin/emails" element={isAdmin ? <MassEmails /> : <Navigate to="/login" />} />
             
             <Route path="*" element={<Navigate to="/" />} />

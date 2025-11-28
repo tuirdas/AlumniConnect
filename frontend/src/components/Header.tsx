@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../App'
-import { Home, Calendar, Briefcase, User, LogOut, Menu, X } from 'lucide-react'
+import { Home, Calendar, Briefcase, User, LogOut, Menu, X, Heart } from 'lucide-react'
 import { useState } from 'react'
 
 function Header() {
@@ -18,6 +18,7 @@ function Header() {
     { path: '/dashboard', label: 'Dashboard', icon: Home },
     { path: '/events', label: 'Events', icon: Calendar },
     { path: '/jobs', label: 'Jobs', icon: Briefcase },
+    { path: '/donate', label: 'Donate', icon: Heart },
     { path: '/profile', label: 'Profile', icon: User }
   ]
 
