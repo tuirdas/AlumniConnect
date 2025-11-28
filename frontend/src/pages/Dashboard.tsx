@@ -81,7 +81,7 @@ function Dashboard() {
               className="btn-accent whitespace-nowrap"
             >
               <CreditCard className="w-4 h-4" />
-              {paymentLoading ? 'Processing...' : 'Pay Rs. 500'}
+              {paymentLoading ? 'Processing...' : 'Pay Rs. 1000'}
             </button>
           </div>
         </Card>
