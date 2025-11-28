@@ -17,32 +17,39 @@ def get_razorpay_client():
 
 @router.post("/create-order", response_model=CreateOrderResponse)
 async def create_order(request: CreateOrderRequest, user: dict = Depends(get_current_user)):
-    client = get_razorpay_client()
-    
-    if not client:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Payment service not configured. Please set Razorpay credentials."
-        )
-    
-    if request.purpose == "membership":
-        amount = settings.MEMBERSHIP_AMOUNT
-    else:
-        amount = request.amount
-        if amount <= 0:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid payment amount"
-            )
-    
     try:
+        client = get_razorpay_client()
+        
+        if not client:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Payment service not configured. Please set Razorpay credentials."
+            )
+        
+        if request.purpose == "membership":
+            amount = settings.MEMBERSHIP_AMOUNT
+        else:
+            amount = request.amount
+            if amount <= 0:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Invalid payment amount"
+                )
+        
+        user_id = str(user.get('_id', ''))
+        if not user_id:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="User ID not found in token"
+            )
+        
         order_data = {
             "amount": amount,
             "currency": "INR",
-            "receipt": f"{request.purpose}_{str(user['_id'])}",
+            "receipt": f"{request.purpose}_{user_id}",
             "notes": {
                 "purpose": request.purpose,
-                "user_id": str(user["_id"]),
+                "user_id": user_id,
                 **(request.metadata or {})
             }
         }
@@ -51,7 +58,7 @@ async def create_order(request: CreateOrderRequest, user: dict = Depends(get_cur
         
         try:
             await create_payment_record({
-                "user_id": str(user["_id"]),
+                "user_id": user_id,
                 "order_id": order["id"],
                 "amount": amount,
                 "purpose": request.purpose,
@@ -60,7 +67,7 @@ async def create_order(request: CreateOrderRequest, user: dict = Depends(get_cur
                 "raw": order
             })
         except Exception as db_error:
-            print(f"Warning: Could not save payment record to database: {str(db_error)}")
+            print(f"⚠️ Warning: Could not save payment record to database: {str(db_error)}")
         
         return CreateOrderResponse(
             order_id=order["id"],
@@ -68,18 +75,18 @@ async def create_order(request: CreateOrderRequest, user: dict = Depends(get_cur
             currency=order["currency"],
             key_id=settings.RZP_KEY_ID
         )
+        
+    except HTTPException:
+        raise
     except razorpay.errors.BadRequestError as e:
+        print(f"❌ Razorpay BadRequest: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid payment request: {str(e)}"
         )
     except Exception as e:
         error_msg = str(e)
-        if "Connection refused" in error_msg or "localhost" in error_msg:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Database connection error. Please ensure MongoDB is running on localhost:27017"
-            )
+        print(f"❌ Payment Error: {type(e).__name__}: {error_msg}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to create payment order: {error_msg}"
