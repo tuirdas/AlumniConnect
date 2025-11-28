@@ -6,6 +6,8 @@ from ..core.settings import settings
 from ..db import get_database
 from bson import ObjectId
 import razorpay
+import hmac
+import hashlib
 from datetime import datetime
 
 router = APIRouter(prefix="/api/donations", tags=["Donations"])
@@ -104,16 +106,13 @@ async def verify_donation(request: VerifyPaymentRequest, user: dict = Depends(ge
         expected_signature = request.razorpay_signature
         data_to_verify = f"{request.razorpay_order_id}|{request.razorpay_payment_id}"
         
-        computed_signature = razorpay.utils.verify_payment_signature(
-            {
-                "razorpay_order_id": request.razorpay_order_id,
-                "razorpay_payment_id": request.razorpay_payment_id,
-                "razorpay_signature": request.razorpay_signature
-            },
-            settings.RZP_KEY_SECRET
-        )
+        computed_signature = hmac.new(
+            settings.RZP_KEY_SECRET.encode(),
+            data_to_verify.encode(),
+            hashlib.sha256
+        ).hexdigest()
         
-        if not computed_signature:
+        if computed_signature != expected_signature:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid payment signature"

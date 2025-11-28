@@ -14,14 +14,14 @@ def event_to_response(event: dict) -> EventResponse:
     return EventResponse(
         id=str(event["_id"]),
         title=event["title"],
-        department=event["department"],
+        department=event.get("department", "All"),
         description=event["description"],
         event_date=event["event_date"],
-        location=event["location"],
-        is_paid=event["is_paid"],
-        fee_amount=event["fee_amount"],
+        location=event.get("location", "TBD"),
+        is_paid=event.get("is_paid", False),
+        fee_amount=event.get("fee_amount", 0),
         created_by=str(event["created_by"]),
-        approved=event["approved"],
+        approved=event.get("approved", False),
         attendees_count=len(event.get("attendees", [])),
         created_at=event["created_at"]
     )

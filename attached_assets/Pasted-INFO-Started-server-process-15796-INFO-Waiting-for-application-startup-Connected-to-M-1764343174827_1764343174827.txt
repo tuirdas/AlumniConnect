@@ -1,0 +1,159 @@
+INFO:     Started server process [15796]
+INFO:     Waiting for application startup.
+Connected to MongoDB: alumni
+INFO:     Application startup complete.
+INFO:     127.0.0.1:52331 - "OPTIONS /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57138 - "OPTIONS /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60352 - "GET /api/admin/donation-stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60352 - "GET /api/admin/donation-stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57138 - "GET /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57138 - "GET /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61475 - "OPTIONS /api/donations/create-order HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61475 - "POST /api/donations/create-order HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53766 - "OPTIONS /api/donations/verify HTTP/1.1" 200 OK
+❌ Error verifying donation: module 'razorpay' has no attribute 'utils'
+INFO:     127.0.0.1:53766 - "POST /api/donations/verify HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:51874 - "GET /api/admin/donation-stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54874 - "GET /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54874 - "GET /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /api/admin/donation-stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54874 - "OPTIONS /api/jobs/my/postings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59540 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "OPTIONS /api/jobs/my/postings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59540 - "GET /api/jobs/my/postings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59540 - "GET /api/jobs/my/postings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59540 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51874 - "GET /api/events HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\cors.py", line 146, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 72, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\routing.py", line 299, in app
+    raise e
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dependant=dependant, values=values, is_coroutine=is_coroutine
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\routing.py", line 191, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\backend\app\routes\events.py", line 33, in list_events
+    return [event_to_response(e) for e in events]
+            ~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\backend\app\routes\events.py", line 20, in event_to_response
+    location=event["location"],
+             ~~~~~^^^^^^^^^^^^
+KeyError: 'location'
+INFO:     127.0.0.1:59540 - "GET /api/events HTTP/1.1" 500 Internal Server Error
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\protocols\http\httptools_impl.py", line 419, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.scope, self.receive, self.send
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\cors.py", line 91, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\cors.py", line 146, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\middleware\exceptions.py", line 62, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 762, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 782, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\starlette\routing.py", line 72, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\routing.py", line 299, in app
+    raise e
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\routing.py", line 294, in app
+    raw_response = await run_endpoint_function(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dependant=dependant, values=values, is_coroutine=is_coroutine
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\routing.py", line 191, in run_endpoint_function
+    return await dependant.call(**values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\backend\app\routes\events.py", line 33, in list_events
+    return [event_to_response(e) for e in events]
+            ~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\backend\app\routes\events.py", line 20, in event_to_response
+    location=event["location"],
+             ~~~~~^^^^^^^^^^^^
+KeyError: 'location'
