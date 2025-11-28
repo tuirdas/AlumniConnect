@@ -366,10 +366,13 @@ async def list_all_events(admin: dict = Depends(get_current_admin)):
         "title": e["title"],
         "description": e["description"],
         "event_date": e["event_date"],
+        "location": e.get("location", "TBD"),
         "department": e["department"],
         "is_paid": e.get("is_paid", False),
         "fee_amount": e.get("fee_amount", 0),
-        "approved": e.get("approved", False)
+        "approved": e.get("approved", False),
+        "image": e.get("image"),
+        "attendees_count": len(e.get("attendees", []))
     } for e in events]
 
 
@@ -380,12 +383,15 @@ async def create_event(event: dict, admin: dict = Depends(get_current_admin)):
         "title": event.get("title"),
         "description": event.get("description"),
         "event_date": event.get("event_date"),
+        "location": event.get("location", "TBD"),
         "department": event.get("department", "All"),
         "is_paid": event.get("is_paid", False),
         "fee_amount": event.get("fee_amount", 0),
+        "image": event.get("image"),
         "approved": True,
         "created_by": "admin",
-        "created_at": datetime.utcnow()
+        "created_at": datetime.utcnow(),
+        "attendees": []
     }
     result = await db.events.insert_one(event_doc)
     return {"success": True, "id": str(result.inserted_id)}
