@@ -23,6 +23,7 @@ function Landing() {
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([])
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [galleryImages, setGalleryImages] = useState<string[]>([])
+  const [heroImage, setHeroImage] = useState<string | null>(null)
   const [loadingEvents, setLoadingEvents] = useState(true)
 
   useEffect(() => {
@@ -34,6 +35,7 @@ function Landing() {
       const eventsRes = await api.get('/api/events').catch(() => ({ data: [] }))
       const announcementsRes = await api.get('/api/announcements').catch(() => ({ data: [] }))
       const galleryRes = await api.get('/api/admin/content/gallery').catch(() => ({ data: { images: [] } }))
+      const homepageRes = await api.get('/api/admin/content/homepage').catch(() => ({ data: {} }))
       
       const eventsList = Array.isArray(eventsRes.data) ? eventsRes.data : []
       const announcementsList = Array.isArray(announcementsRes.data) ? announcementsRes.data : []
@@ -47,6 +49,7 @@ function Landing() {
         'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=400&fit=crop',
         'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
       ])
+      setHeroImage(homepageRes.data.hero_image || null)
     } catch (error) {
       console.error('Failed to fetch data:', error)
       setUpcomingEvents([])
@@ -57,6 +60,7 @@ function Landing() {
         'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=400&fit=crop',
         'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
       ])
+      setHeroImage(null)
     } finally {
       setLoadingEvents(false)
     }
@@ -139,8 +143,18 @@ function Landing() {
       </header>
 
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-primary to-blue-800 text-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section 
+        className="text-white py-20 relative"
+        style={heroImage ? {
+          backgroundImage: `url('${heroImage}')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        } : {
+          background: 'linear-gradient(to bottom right, #0F4C81, #1e3a8a)'
+        }}
+      >
+        {heroImage && <div className="absolute inset-0 bg-gradient-to-br from-primary/70 to-blue-800/70"></div>}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-3xl">
             <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
               Your Alumni Network Awaits
