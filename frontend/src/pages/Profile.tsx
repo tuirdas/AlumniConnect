@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../App'
 import api from '../services/api'
-import Header from '../components/Header'
-import Footer from '../components/Footer'
 import { Loader2, AlertCircle, CheckCircle, Lock, Upload, Trash2, Plus, Award } from 'lucide-react'
 import Badge from '../components/Badge'
 
@@ -181,8 +179,6 @@ function Profile() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <Header />
-
       <div className="flex-grow container mx-auto px-4 py-8 max-w-4xl">
         <h1 className="text-3xl font-bold text-gray-900 mb-8">My Profile</h1>
 
@@ -489,8 +485,6 @@ function Profile() {
           </div>
         </div>
       </div>
-
-      <Footer />
     </div>
   )
 }
