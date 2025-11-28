@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
+import os
 from .db import connect_to_mongo, close_mongo_connection
 from .routes import auth, payments, webhooks, events, jobs, admin
 
@@ -35,6 +37,16 @@ app.include_router(jobs.router)
 app.include_router(admin.router)
 
 
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
+
+
+@app.get("/api/health")
+async def api_health():
+    return {"status": "ok"}
+
+
 @app.get("/")
 async def root():
     return {
@@ -44,6 +56,6 @@ async def root():
     }
 
 
-@app.get("/health")
-async def health_check():
-    return {"status": "healthy"}
+frontend_dist = os.path.join(os.path.dirname(__file__), "../../frontend/dist")
+if os.path.exists(frontend_dist):
+    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
