@@ -6,7 +6,7 @@ import Card from '../../components/Card'
 import Badge from '../../components/Badge'
 import { 
   Users, CreditCard, Calendar, Briefcase, 
-  Check, X, Loader2, LogOut, RefreshCw 
+  Check, X, Loader2, LogOut, RefreshCw, Upload 
 } from 'lucide-react'
 
 interface DashboardStats {
@@ -194,7 +194,7 @@ function AdminDashboard() {
           </Card>
         </div>
 
-        <div className="mb-6">
+        <div className="mb-6 flex flex-wrap gap-3">
           <button
             onClick={handleUpgradeStudents}
             disabled={actionLoading === 'upgrade'}
@@ -206,6 +206,13 @@ function AdminDashboard() {
               <RefreshCw className="w-4 h-4" />
             )}
             Upgrade Eligible Students to Alumni
+          </button>
+          <button
+            onClick={() => navigate('/admin/student-upload')}
+            className="btn-outline"
+          >
+            <Upload className="w-4 h-4" />
+            Upload Student Data
           </button>
         </div>
 

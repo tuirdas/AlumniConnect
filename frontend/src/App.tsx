@@ -11,6 +11,7 @@ import JobCreate from './pages/JobCreate'
 import Profile from './pages/Profile'
 import AdminLogin from './pages/Admin/AdminLogin'
 import AdminDashboard from './pages/Admin/AdminDashboard'
+import StudentDataUpload from './pages/Admin/StudentDataUpload'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import { getStoredUser, getStoredToken, clearAuth } from './services/auth'
@@ -111,6 +112,7 @@ function App() {
             
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/admin/login" />} />
+            <Route path="/admin/student-upload" element={isAdmin ? <StudentDataUpload /> : <Navigate to="/admin/login" />} />
             
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>

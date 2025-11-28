@@ -194,3 +194,101 @@ async def run_upgrade_students(admin: dict = Depends(get_current_admin)):
         "success": True,
         "message": f"Upgraded {upgraded_count} students to alumni status"
     }
+
+
+@router.post("/uploadstudentdata")
+async def upload_student_data(file: UploadFile = File(...), overwrite: bool = True, admin: dict = Depends(get_current_admin)):
+    """Upload student master data from CSV/XLSX/JSON file"""
+    allowed_extensions = {'.csv', '.xlsx', '.xls', '.svs', '.json'}
+    file_ext = '.' + file.filename.split('.')[-1].lower() if '.' in file.filename else ''
+    
+    if file_ext not in allowed_extensions:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"File type not supported. Allowed: {', '.join(allowed_extensions)}"
+        )
+    
+    try:
+        content = await file.read()
+        db = get_database()
+        errors = []
+        records = []
+        
+        if file_ext in {'.csv', '.svs'}:
+            text_content = content.decode('utf-8')
+            reader = csv.DictReader(io.StringIO(text_content))
+            records = list(reader)
+        elif file_ext in {'.xlsx', '.xls'}:
+            df = pd.read_excel(io.BytesIO(content))
+            records = df.to_dict('records')
+        elif file_ext == '.json':
+            records = json.loads(content.decode('utf-8'))
+        
+        required_columns = {'registration_number', 'name', 'department', 'passout_year'}
+        if records and isinstance(records[0], dict):
+            missing = required_columns - set(records[0].keys())
+            if missing:
+                return {
+                    "status": "error",
+                    "errors": [f"Missing columns: {', '.join(missing)}"]
+                }
+        
+        valid_records = []
+        duplicate_count = 0
+        allowed_departments = {'CSE', 'ECE', 'ME', 'EE', 'CE', 'BT'}
+        
+        for idx, record in enumerate(records, 1):
+            try:
+                reg_num = str(record.get('registration_number', '')).strip()
+                name = str(record.get('name', '')).strip()
+                dept = str(record.get('department', '')).strip().upper()
+                year = int(record.get('passout_year', 0))
+                
+                if not all([reg_num, name, dept, year]):
+                    errors.append(f"Row {idx}: Missing required fields")
+                    continue
+                
+                if dept not in allowed_departments:
+                    errors.append(f"Row {idx}: Invalid department '{dept}'")
+                    continue
+                
+                if year < 2000 or year > 2050:
+                    errors.append(f"Row {idx}: Invalid passout year '{year}'")
+                    continue
+                
+                valid_records.append({
+                    "registration_number": reg_num,
+                    "name": name,
+                    "department": dept,
+                    "passout_year": year,
+                    "status": "active",
+                    "created_at": datetime.utcnow()
+                })
+            except Exception as e:
+                errors.append(f"Row {idx}: {str(e)}")
+        
+        if overwrite:
+            await db.student_master.delete_many({})
+        
+        imported_count = 0
+        for record in valid_records:
+            existing = await db.student_master.find_one({
+                "registration_number": record["registration_number"]
+            })
+            if existing:
+                duplicate_count += 1
+            else:
+                await db.student_master.insert_one(record)
+                imported_count += 1
+        
+        return {
+            "status": "success",
+            "records_imported": imported_count,
+            "duplicates_skipped": duplicate_count,
+            "errors": errors
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "errors": [f"File processing error: {str(e)}"]
+        }
