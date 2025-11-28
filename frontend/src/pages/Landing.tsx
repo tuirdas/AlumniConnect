@@ -33,6 +33,11 @@ function Landing() {
   const [eventsImage, setEventsImage] = useState<string | null>(null)
   const [eventsTitle, setEventsTitle] = useState<string>('')
   const [eventsDate, setEventsDate] = useState<string>('')
+  const [aboutTitle, setAboutTitle] = useState('About Our Alumni Association')
+  const [aboutDesc, setAboutDesc] = useState('Our alumni network represents thousands of successful graduates making an impact across industries. We\'re dedicated to fostering lifelong connections and supporting career growth.')
+  const [stat1, setStat1] = useState({ num: '5000+', text: 'Active Alumni Members Worldwide' })
+  const [stat2, setStat2] = useState({ num: '50+', text: 'Companies Hiring Through Our Portal' })
+  const [stat3, setStat3] = useState({ num: '100+', text: 'Events Organized Annually' })
   const [loadingEvents, setLoadingEvents] = useState(true)
 
   useEffect(() => {
@@ -48,6 +53,7 @@ function Landing() {
       const annRes = await api.get('/api/admin/content/sections/announcements').catch(() => ({ data: {} }))
       const newsRes = await api.get('/api/admin/content/sections/news').catch(() => ({ data: {} }))
       const evtsRes = await api.get('/api/admin/content/sections/events').catch(() => ({ data: {} }))
+      const aboutSectionRes = await api.get('/api/admin/content/sections/aboutsection').catch(() => ({ data: {} }))
       
       const eventsList = Array.isArray(eventsRes.data) ? eventsRes.data : []
       const announcementsList = Array.isArray(announcementsRes.data) ? announcementsRes.data : []
@@ -71,6 +77,11 @@ function Landing() {
       setEventsImage(evtsRes.data.image || null)
       setEventsTitle(evtsRes.data.title || 'Upcoming Events')
       setEventsDate(evtsRes.data.date || '')
+      setAboutTitle(aboutSectionRes.data.title || 'About Our Alumni Association')
+      setAboutDesc(aboutSectionRes.data.description || 'Our alumni network represents thousands of successful graduates making an impact across industries. We\'re dedicated to fostering lifelong connections and supporting career growth.')
+      setStat1({ num: aboutSectionRes.data.stat1_number || '5000+', text: aboutSectionRes.data.stat1_text || 'Active Alumni Members Worldwide' })
+      setStat2({ num: aboutSectionRes.data.stat2_number || '50+', text: aboutSectionRes.data.stat2_text || 'Companies Hiring Through Our Portal' })
+      setStat3({ num: aboutSectionRes.data.stat3_number || '100+', text: aboutSectionRes.data.stat3_text || 'Events Organized Annually' })
     } catch (error) {
       console.error('Failed to fetch data:', error)
       setUpcomingEvents([])
@@ -91,6 +102,11 @@ function Landing() {
       setEventsImage(null)
       setEventsTitle('Upcoming Events')
       setEventsDate('')
+      setAboutTitle('About Our Alumni Association')
+      setAboutDesc('Our alumni network represents thousands of successful graduates making an impact across industries. We\'re dedicated to fostering lifelong connections and supporting career growth.')
+      setStat1({ num: '5000+', text: 'Active Alumni Members Worldwide' })
+      setStat2({ num: '50+', text: 'Companies Hiring Through Our Portal' })
+      setStat3({ num: '100+', text: 'Events Organized Annually' })
     } finally {
       setLoadingEvents(false)
     }
@@ -209,24 +225,24 @@ function Landing() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              About Our Alumni Association
+              {aboutTitle}
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-              Our alumni network represents thousands of successful graduates making an impact across industries. We're dedicated to fostering lifelong connections and supporting career growth.
+              {aboutDesc}
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-primary">
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">5000+</h3>
-              <p className="text-gray-600">Active Alumni Members Worldwide</p>
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">{stat1.num}</h3>
+              <p className="text-gray-600">{stat1.text}</p>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-accent">
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">50+</h3>
-              <p className="text-gray-600">Companies Hiring Through Our Portal</p>
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">{stat2.num}</h3>
+              <p className="text-gray-600">{stat2.text}</p>
             </div>
             <div className="bg-white rounded-2xl p-8 shadow-lg border-l-4 border-success">
-              <h3 className="text-2xl font-bold text-gray-900 mb-3">100+</h3>
-              <p className="text-gray-600">Events Organized Annually</p>
+              <h3 className="text-2xl font-bold text-gray-900 mb-3">{stat3.num}</h3>
+              <p className="text-gray-600">{stat3.text}</p>
             </div>
           </div>
         </div>

@@ -37,7 +37,17 @@ function ContentManager() {
     features: { title: '', content: '', image: null },
     announcements: { title: '', date: '', image: null },
     news: { title: '', date: '', image: null },
-    events: { title: '', date: '', image: null }
+    events: { title: '', date: '', image: null },
+    aboutsection: { 
+      title: '', 
+      description: '', 
+      stat1_number: '', 
+      stat1_text: '', 
+      stat2_number: '', 
+      stat2_text: '', 
+      stat3_number: '', 
+      stat3_text: '' 
+    }
   })
 
   const [gallery, setGallery] = useState<GalleryData>({
@@ -60,6 +70,7 @@ function ContentManager() {
       const announcementsSection = await api.get('/api/admin/content/sections/announcements')
       const newsSection = await api.get('/api/admin/content/sections/news')
       const eventsSection = await api.get('/api/admin/content/sections/events')
+      const aboutSectionData = await api.get('/api/admin/content/sections/aboutsection')
       
       setSections({
         about: aboutSection.data,
@@ -67,7 +78,8 @@ function ContentManager() {
         features: featuresSection.data,
         announcements: announcementsSection.data,
         news: newsSection.data,
-        events: eventsSection.data
+        events: eventsSection.data,
+        aboutsection: aboutSectionData.data
       })
 
       const galleryData = await api.get('/api/admin/content/gallery')
@@ -229,6 +241,16 @@ function ContentManager() {
           }`}
         >
           About Section
+        </button>
+        <button
+          onClick={() => setActiveTab('aboutstats')}
+          className={`px-6 py-3 font-medium border-b-2 transition ${
+            activeTab === 'aboutstats'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          About Stats
         </button>
         <button
           onClick={() => setActiveTab('contact')}
