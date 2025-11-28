@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Optional
 from ..models import AlumniDirectoryResponse
-from ..db import get_db
-from ..core.security import get_current_user
+from ..db import get_database
+from ..deps import get_current_user
 
 router = APIRouter(prefix="/api/alumni", tags=["alumni"])
 
@@ -14,10 +14,10 @@ async def get_alumni_directory(
     search: Optional[str] = None,
     skip: int = 0,
     limit: int = 50,
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get alumni directory with filters"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
@@ -54,10 +54,10 @@ async def get_alumni_directory(
 
 @router.get("/stats")
 async def get_alumni_stats(
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get alumni statistics"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 

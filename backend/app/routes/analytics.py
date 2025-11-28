@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from datetime import datetime, timedelta
-from ..db import get_db
-from ..core.security import get_current_user, verify_admin
+from ..db import get_database
+from ..deps import get_current_user
 from bson import ObjectId
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
@@ -9,14 +9,15 @@ router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
 @router.get("/dashboard")
 async def get_analytics_dashboard(
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get analytics dashboard (admin only)"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
-    verify_admin(current_user)
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     total_alumni = await db.users.count_documents({"role": "alumni"})
     active_members = await db.users.count_documents({"role": "alumni", "membership_status": "active"})
@@ -72,14 +73,15 @@ async def get_analytics_dashboard(
 
 @router.get("/members")
 async def get_membership_analytics(
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get membership analytics"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
-    verify_admin(current_user)
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
     total_payments = await db.payments.count_documents({"status": "completed"})
     successful_payments = await db.payments.count_documents({"status": "completed"})

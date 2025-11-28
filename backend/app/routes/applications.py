@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from datetime import datetime
 from ..models import JobApplicationResponse
-from ..db import get_db
-from ..core.security import get_current_user
+from ..db import get_database
+from ..deps import get_current_user
 from bson import ObjectId
 
 router = APIRouter(prefix="/api/applications", tags=["applications"])
@@ -12,10 +12,10 @@ router = APIRouter(prefix="/api/applications", tags=["applications"])
 async def apply_for_job(
     job_id: str,
     cover_letter: str = "",
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Apply for a job"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
@@ -23,14 +23,13 @@ async def apply_for_job(
         raise HTTPException(status_code=400, detail="Invalid job ID")
 
     # Check if user has membership
-    user = await db.users.find_one({"_id": ObjectId(current_user["id"])})
-    if not user or user.get("membership_status") != "active":
+    if current_user.get("membership_status") != "active":
         raise HTTPException(status_code=403, detail="Membership required to apply for jobs")
 
     # Check if already applied
     existing = await db.job_applications.find_one({
         "job_id": job_id,
-        "user_id": current_user["id"]
+        "user_id": str(current_user["_id"])
     })
     if existing:
         raise HTTPException(status_code=400, detail="Already applied for this job")
@@ -38,7 +37,7 @@ async def apply_for_job(
     # Create application
     application = {
         "job_id": job_id,
-        "user_id": current_user["id"],
+        "user_id": str(current_user["_id"]),
         "user_name": current_user["name"],
         "user_email": current_user["email"],
         "cover_letter": cover_letter,
@@ -51,7 +50,7 @@ async def apply_for_job(
     return JobApplicationResponse(
         id=str(result.inserted_id),
         job_id=job_id,
-        user_id=current_user["id"],
+        user_id=str(current_user["_id"]),
         user_name=current_user["name"],
         user_email=current_user["email"],
         resume_url=None,
@@ -63,15 +62,15 @@ async def apply_for_job(
 
 @router.get("/my-applications", response_model=list[JobApplicationResponse])
 async def get_my_applications(
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get user's job applications"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     applications = await db.job_applications.find({
-        "user_id": current_user["id"]
+        "user_id": str(current_user["_id"])
     }).sort("applied_at", -1).to_list(None)
 
     return [
@@ -93,16 +92,16 @@ async def get_my_applications(
 @router.get("/job/{job_id}/applicants")
 async def get_job_applicants(
     job_id: str,
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get applicants for a job (job poster only)"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     # Check if current user is job poster
     job = await db.jobs.find_one({"_id": ObjectId(job_id)})
-    if not job or job["created_by"] != current_user["id"]:
+    if not job or job["created_by"] != str(current_user["_id"]):
         raise HTTPException(status_code=403, detail="Not authorized")
 
     applications = await db.job_applications.find({
@@ -126,10 +125,10 @@ async def get_job_applicants(
 async def update_application_status(
     application_id: str,
     new_status: str,
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Update application status (employer only)"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
@@ -144,7 +143,7 @@ async def update_application_status(
         raise HTTPException(status_code=404, detail="Application not found")
 
     job = await db.jobs.find_one({"_id": ObjectId(app["job_id"])})
-    if job["created_by"] != current_user["id"]:
+    if job["created_by"] != str(current_user["_id"]):
         raise HTTPException(status_code=403, detail="Not authorized")
 
     await db.job_applications.update_one(

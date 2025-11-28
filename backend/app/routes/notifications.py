@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from datetime import datetime
 from ..models import NotificationResponse, Notification
-from ..db import get_db
-from ..core.security import get_current_user
+from ..db import get_database
+from ..deps import get_current_user
 from bson import ObjectId
 
 router = APIRouter(prefix="/api/notifications", tags=["notifications"])
@@ -13,14 +13,14 @@ async def get_notifications(
     skip: int = 0,
     limit: int = 50,
     unread_only: bool = False,
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get user notifications"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
-    query = {"user_id": current_user["id"]}
+    query = {"user_id": str(current_user["_id"])}
     if unread_only:
         query["read"] = False
 
@@ -42,10 +42,10 @@ async def get_notifications(
 @router.put("/{notification_id}/read")
 async def mark_as_read(
     notification_id: str,
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Mark notification as read"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
@@ -53,7 +53,7 @@ async def mark_as_read(
         raise HTTPException(status_code=400, detail="Invalid notification ID")
 
     result = await db.notifications.update_one(
-        {"_id": ObjectId(notification_id), "user_id": current_user["id"]},
+        {"_id": ObjectId(notification_id), "user_id": str(current_user["_id"])},
         {"$set": {"read": True}}
     )
 
@@ -65,15 +65,15 @@ async def mark_as_read(
 
 @router.get("/unread-count")
 async def get_unread_count(
-    current_user = Depends(get_current_user),
-    db = Depends(get_db)
+    current_user = Depends(get_current_user)
 ):
     """Get count of unread notifications"""
+    db = get_database()
     if not db:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
     count = await db.notifications.count_documents({
-        "user_id": current_user["id"],
+        "user_id": str(current_user["_id"]),
         "read": False
     })
 
