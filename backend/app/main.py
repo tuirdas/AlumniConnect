@@ -1,69 +1,49 @@
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from contextlib import asynccontextmanager
-import os
-from .db import connect_to_mongo, close_mongo_connection
-from .routes import auth, payments, webhooks, events, jobs, admin, notifications, alumni, applications, analytics, announcements, donations, donations_admin, profile
+from fastapi import APIRouter, HTTPException, status, Depends
+from typing import Optional
+from ..db import get_database
+from ..deps import get_current_user
 
+router = APIRouter(prefix="/api/faculty", tags=["faculty"])
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    await connect_to_mongo()
-    yield
-    await close_mongo_connection()
+@router.get("")
+async def get_faculty(
+    department: Optional[str] = None,
+    search: Optional[str] = None,
+    current_user = Depends(get_current_user)
+):
+    """Get faculty members with filters"""
+    try:
+        db = get_database()
+        if not db:
+            raise HTTPException(status_code=500, detail="Database unavailable")
 
+        query = {"role": "faculty"}
 
-app = FastAPI(
-    title="Alumni Portal API",
-    description="Backend API for Alumni Portal with student verification, payments, and role-based access",
-    version="1.0.0",
-    lifespan=lifespan
-)
+        if department:
+            query["department"] = department
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+        if search:
+            query["$or"] = [
+                {"name": {"$regex": search, "$options": "i"}},
+                {"email": {"$regex": search, "$options": "i"}}
+            ]
 
-app.include_router(auth.router)
-app.include_router(payments.router)
-app.include_router(webhooks.router)
-app.include_router(events.router)
-app.include_router(jobs.router)
-app.include_router(admin.router)
-app.include_router(announcements.router)
-app.include_router(donations.router)
-app.include_router(donations_admin.router)
-app.include_router(profile.router)
-app.include_router(notifications.router)
-app.include_router(alumni.router)
-app.include_router(applications.router)
-app.include_router(analytics.router)
+        faculty = await db.users.find(query).sort("name", 1).to_list(None)
 
-
-@app.get("/health")
-async def health_check():
-    return {"status": "ok"}
-
-
-@app.get("/api/health")
-async def api_health():
-    return {"status": "ok"}
-
-
-@app.get("/")
-async def root():
-    return {
-        "message": "Alumni Portal API",
-        "version": "1.0.0",
-        "docs": "/docs"
-    }
-
-
-frontend_dist = os.path.join(os.path.dirname(__file__), "../../frontend/dist")
-if os.path.exists(frontend_dist):
-    app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+        return [
+            {
+                "id": str(f["_id"]),
+                "_id": str(f["_id"]),
+                "name": f["name"],
+                "department": f["department"],
+                "email": f["email"],
+                "phone": f.get("phone"),
+                "profile_photo_url": f.get("profile_photo_url"),
+                "professional": f.get("professional"),
+                "designation": f.get("professional", {}).get("designation") if f.get("professional") else None
+            }
+            for f in faculty
+        ]
+    except Exception as e:
+        print(f"❌ Error fetching faculty: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch faculty")

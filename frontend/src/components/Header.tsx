@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../App'
-import { Home, Calendar, Briefcase, User, LogOut, Menu, X, Heart, ChevronDown } from 'lucide-react'
+import { Home, Calendar, Briefcase, LogOut, Menu, X, Heart, ChevronDown, Users } from 'lucide-react'
 import { useState, useRef, useEffect } from 'react'
 import api from '../services/api'
 
@@ -10,8 +10,10 @@ function Header() {
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [communityMenuOpen, setCommunityMenuOpen] = useState(false)
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null)
   const profileMenuRef = useRef<HTMLDivElement>(null)
+  const communityMenuRef = useRef<HTMLDivElement>(null)
 
   const handleLogout = () => {
     logout()
@@ -44,6 +46,9 @@ function Header() {
       if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
         setProfileMenuOpen(false)
       }
+      if (communityMenuRef.current && !communityMenuRef.current.contains(event.target as Node)) {
+        setCommunityMenuOpen(false)
+      }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -53,8 +58,7 @@ function Header() {
     { path: '/dashboard', label: 'Dashboard', icon: Home },
     { path: '/events', label: 'Events', icon: Calendar },
     { path: '/jobs', label: 'Jobs', icon: Briefcase },
-    { path: '/donate', label: 'Donate', icon: Heart },
-    { path: '/profile', label: 'Profile', icon: User }
+    { path: '/donate', label: 'Donate', icon: Heart }
   ]
 
   const isActive = (path: string) => location.pathname === path
@@ -85,6 +89,45 @@ function Header() {
                 {item.label}
               </Link>
             ))}
+            
+            {/* Community Dropdown */}
+            <div className="relative" ref={communityMenuRef}>
+              <button
+                onClick={() => setCommunityMenuOpen(!communityMenuOpen)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  communityMenuOpen ? 'bg-primary-50 text-primary' : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                Community
+                <ChevronDown className={`w-4 h-4 transition-transform ${communityMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+              
+              {communityMenuOpen && (
+                <div className="absolute left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden z-50">
+                  <button
+                    onClick={() => {
+                      navigate('/faculty')
+                      setCommunityMenuOpen(false)
+                    }}
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2"
+                  >
+                    <Users className="w-4 h-4" />
+                    Faculty
+                  </button>
+                  <button
+                    onClick={() => {
+                      navigate('/alumni')
+                      setCommunityMenuOpen(false)
+                    }}
+                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center gap-2 border-t border-gray-100"
+                  >
+                    <Users className="w-4 h-4" />
+                    Alumni
+                  </button>
+                </div>
+              )}
+            </div>
           </nav>
 
           <div className="hidden md:flex items-center gap-4">
