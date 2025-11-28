@@ -180,6 +180,50 @@ async def get_section(section_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
 
+@router.post("/gallery")
+async def update_gallery_images(request: dict, user: dict = Depends(get_current_user)):
+    """Update carousel/gallery images for landing page"""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    db = get_database()
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database unavailable")
+    
+    try:
+        gallery_images = request.get("images", [])
+        await db.content.update_one(
+            {"type": "gallery"},
+            {"$set": {"type": "gallery", "images": gallery_images}},
+            upsert=True
+        )
+        return {"success": True, "message": "Gallery images updated"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
+@router.get("/gallery")
+async def get_gallery_images():
+    """Get carousel/gallery images for landing page"""
+    db = get_database()
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database unavailable")
+    
+    try:
+        content = await db.content.find_one({"type": "gallery"})
+        if not content:
+            # Return default images if none configured
+            return {
+                "images": [
+                    "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop",
+                    "https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=800&h=400&fit=crop",
+                    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=400&fit=crop",
+                    "https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop"
+                ]
+            }
+        return {"images": content.get("images", [])}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+
 @router.get("/all")
 async def get_all_content():
     """Get all managed content"""

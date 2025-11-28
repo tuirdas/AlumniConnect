@@ -11,6 +11,10 @@ interface ContentData {
   hero_image: string | null
 }
 
+interface GalleryData {
+  images: (string | null)[]
+}
+
 function ContentManager() {
   const { user } = useAuth()
   const [loading, setLoading] = useState(true)
@@ -33,6 +37,10 @@ function ContentManager() {
     features: { title: '', content: '', image: null }
   })
 
+  const [gallery, setGallery] = useState<GalleryData>({
+    images: []
+  })
+
   useEffect(() => {
     fetchContent()
   }, [])
@@ -52,6 +60,9 @@ function ContentManager() {
         contact: contactSection.data,
         features: featuresSection.data
       })
+
+      const galleryData = await api.get('/api/admin/content/gallery')
+      setGallery(galleryData.data)
     } catch (err) {
       setError('Failed to load content')
       console.error(err)
@@ -75,6 +86,9 @@ function ContentManager() {
 
       if (activeTab === 'homepage') {
         setContent({ ...content, hero_image: response.data.url })
+      } else if (activeTab === 'gallery') {
+        const newImages = [...gallery.images, response.data.url]
+        setGallery({ images: newImages })
       } else {
         setSections({
           ...sections,
@@ -89,6 +103,11 @@ function ContentManager() {
     } finally {
       setSaving(false)
     }
+  }
+
+  const handleRemoveGalleryImage = (index: number) => {
+    const newImages = gallery.images.filter((_, i) => i !== index)
+    setGallery({ images: newImages })
   }
 
   const handleSaveHomepage = async (e: React.FormEvent) => {
@@ -125,6 +144,29 @@ function ContentManager() {
       setTimeout(() => setSuccess(''), 3000)
     } catch (err) {
       setError('Failed to save section')
+      console.error(err)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleSaveGallery = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSaving(true)
+    setError('')
+
+    try {
+      const filteredImages = gallery.images.filter(img => img !== null && img !== undefined)
+      if (filteredImages.length === 0) {
+        setError('Please add at least one image to the gallery')
+        setSaving(false)
+        return
+      }
+      await api.post('/api/admin/content/gallery', { images: filteredImages })
+      setSuccess('Gallery images saved successfully')
+      setTimeout(() => setSuccess(''), 3000)
+    } catch (err) {
+      setError('Failed to save gallery images')
       console.error(err)
     } finally {
       setSaving(false)
@@ -198,6 +240,16 @@ function ContentManager() {
           }`}
         >
           Features Section
+        </button>
+        <button
+          onClick={() => setActiveTab('gallery')}
+          className={`px-6 py-3 font-medium border-b-2 transition ${
+            activeTab === 'gallery'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-gray-600 hover:text-gray-900'
+          }`}
+        >
+          Gallery (Alumni Moments)
         </button>
       </div>
 
@@ -273,6 +325,56 @@ function ContentManager() {
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Homepage
+          </button>
+        </form>
+      )}
+
+      {/* Gallery Tab */}
+      {activeTab === 'gallery' && (
+        <form onSubmit={handleSaveGallery} className="bg-white rounded-lg shadow p-6 space-y-6">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Carousel Images</h3>
+            <p className="text-gray-600 text-sm mb-4">Add images to the "Alumni Moments" carousel on the landing page</p>
+            
+            {gallery.images.length > 0 && (
+              <div className="mb-6 grid grid-cols-2 md:grid-cols-3 gap-4">
+                {gallery.images.map((image, idx) => (
+                  <div key={idx} className="relative group">
+                    <img src={image || ''} alt={`Gallery ${idx}`} className="w-full h-32 object-cover rounded-lg" />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveGalleryImage(idx)}
+                      className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <label className="block px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-primary transition">
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => handleImageUpload(e, 'gallery')}
+                disabled={saving}
+                className="hidden"
+              />
+              <div className="flex items-center justify-center gap-2 text-gray-600">
+                <Upload className="w-5 h-5" />
+                <span>Add More Images</span>
+              </div>
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+          >
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save Gallery
           </button>
         </form>
       )}

@@ -22,6 +22,7 @@ function Landing() {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([])
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
+  const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [loadingEvents, setLoadingEvents] = useState(true)
 
   useEffect(() => {
@@ -32,27 +33,34 @@ function Landing() {
     try {
       const eventsRes = await api.get('/api/events').catch(() => ({ data: [] }))
       const announcementsRes = await api.get('/api/announcements').catch(() => ({ data: [] }))
+      const galleryRes = await api.get('/api/admin/content/gallery').catch(() => ({ data: { images: [] } }))
       
       const eventsList = Array.isArray(eventsRes.data) ? eventsRes.data : []
       const announcementsList = Array.isArray(announcementsRes.data) ? announcementsRes.data : []
+      const images = Array.isArray(galleryRes.data.images) ? galleryRes.data.images : []
       
       setUpcomingEvents(eventsList.slice(0, 3))
       setAnnouncements(announcementsList.slice(0, 3))
+      setGalleryImages(images.length > 0 ? images : [
+        'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=800&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
+      ])
     } catch (error) {
       console.error('Failed to fetch data:', error)
       setUpcomingEvents([])
       setAnnouncements([])
+      setGalleryImages([
+        'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=800&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=400&fit=crop',
+        'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
+      ])
     } finally {
       setLoadingEvents(false)
     }
   }
-
-  const galleryImages = [
-    'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop',
-    'https://images.unsplash.com/photo-1517457373614-b7152f800fd1?w=800&h=400&fit=crop',
-    'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=400&fit=crop',
-    'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop'
-  ]
 
   const features = [
     {
