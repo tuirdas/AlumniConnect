@@ -49,15 +49,18 @@ async def create_order(request: CreateOrderRequest, user: dict = Depends(get_cur
         
         order = client.order.create(data=order_data)
         
-        await create_payment_record({
-            "user_id": str(user["_id"]),
-            "order_id": order["id"],
-            "amount": amount,
-            "purpose": request.purpose,
-            "status": "created",
-            "metadata": request.metadata or {},
-            "raw": order
-        })
+        try:
+            await create_payment_record({
+                "user_id": str(user["_id"]),
+                "order_id": order["id"],
+                "amount": amount,
+                "purpose": request.purpose,
+                "status": "created",
+                "metadata": request.metadata or {},
+                "raw": order
+            })
+        except Exception as db_error:
+            print(f"Warning: Could not save payment record to database: {str(db_error)}")
         
         return CreateOrderResponse(
             order_id=order["id"],
@@ -65,10 +68,21 @@ async def create_order(request: CreateOrderRequest, user: dict = Depends(get_cur
             currency=order["currency"],
             key_id=settings.RZP_KEY_ID
         )
+    except razorpay.errors.BadRequestError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid payment request: {str(e)}"
+        )
     except Exception as e:
+        error_msg = str(e)
+        if "Connection refused" in error_msg or "localhost" in error_msg:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Database connection error. Please ensure MongoDB is running on localhost:27017"
+            )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create payment order: {str(e)}"
+            detail=f"Failed to create payment order: {error_msg}"
         )
 
 
