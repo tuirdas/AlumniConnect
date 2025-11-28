@@ -57,7 +57,7 @@ function Login() {
             <span className="font-bold text-xl text-gray-900">Alumni Portal</span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
-          <p className="text-gray-600 mt-2">Login to access your alumni account</p>
+          <p className="text-gray-600 mt-2">Login to your Alumni Portal account</p>
         </div>
 
         <div className="card">
@@ -101,12 +101,6 @@ function Login() {
           Don't have an account?{' '}
           <Link to="/signup" className="text-primary hover:underline font-medium">
             Create one here
-          </Link>
-        </p>
-
-        <p className="text-center text-sm text-gray-500 mt-4">
-          <Link to="/admin/login" className="hover:underline">
-            Admin Login
           </Link>
         </p>
       </div>

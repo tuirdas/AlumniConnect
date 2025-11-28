@@ -117,6 +117,42 @@ async def signup(request: SignupRequest):
 
 @router.post("/login", response_model=TokenResponse)
 async def login(request: LoginRequest):
+    from ..core.settings import settings
+    
+    # Check if this is admin login
+    if request.email == settings.ADMIN_EMAIL:
+        if not settings.ADMIN_PASSWORD_HASH:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Admin account not configured"
+            )
+        
+        if not verify_password(request.password, settings.ADMIN_PASSWORD_HASH):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password"
+            )
+        
+        token = create_access_token(data={"sub": "admin", "role": "admin", "email": request.email})
+        
+        return TokenResponse(
+            access_token=token,
+            user=UserResponse(
+                id="admin",
+                name="Administrator",
+                email=settings.ADMIN_EMAIL,
+                role="admin",
+                phone="",
+                department="",
+                dob=None,
+                registration_number="",
+                passout_year=0,
+                membership_status="active",
+                joined_at=datetime.now()
+            )
+        )
+    
+    # Regular user/alumni login
     user = await get_user_by_email(request.email)
     
     if not user:
