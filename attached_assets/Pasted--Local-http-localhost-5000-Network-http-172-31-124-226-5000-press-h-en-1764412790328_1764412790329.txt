@@ -1,0 +1,78 @@
+
+  ➜  Local:   http://localhost:5000/
+  ➜  Network: http://172.31.124.226:5000/
+  ➜  press h + enter to show help
+INFO:     Started server process [13124]
+INFO:     Waiting for application startup.
+10:39:34 AM [vite] Pre-transform error: /home/runner/workspace/frontend/src/App.tsx: Identifier 'ManageEvents' has already been declared. (31:7)
+
+  29 | import FacultyProfile from './pages/FacultyProfile'
+  30 | import ManageAlumni from './pages/Faculty/ManageAlumni'
+> 31 | import ManageEvents from './pages/Faculty/ManageEvents'
+     |        ^
+  32 | import ManageJobs from './pages/Faculty/ManageJobs'
+  33 | import Gallery from './pages/Faculty/Gallery'
+  34 | import Achievements from './pages/Faculty/Achievements'
+10:39:35 AM [vite] Internal server error: /home/runner/workspace/frontend/src/App.tsx: Identifier 'ManageEvents' has already been declared. (31:7)
+
+  29 | import FacultyProfile from './pages/FacultyProfile'
+  30 | import ManageAlumni from './pages/Faculty/ManageAlumni'
+> 31 | import ManageEvents from './pages/Faculty/ManageEvents'
+     |        ^
+  32 | import ManageJobs from './pages/Faculty/ManageJobs'
+  33 | import Gallery from './pages/Faculty/Gallery'
+  34 | import Achievements from './pages/Faculty/Achievements'
+  Plugin: vite:react-babel
+  File: /home/runner/workspace/frontend/src/App.tsx:31:7
+  29 |  import FacultyProfile from './pages/FacultyProfile'
+  30 |  import ManageAlumni from './pages/Faculty/ManageAlumni'
+  31 |  import ManageEvents from './pages/Faculty/ManageEvents'
+     |         ^
+  32 |  import ManageJobs from './pages/Faculty/ManageJobs'
+  33 |  import Gallery from './pages/Faculty/Gallery'
+      at constructor (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:367:19)
+      at TypeScriptParserMixin.raise (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:6624:19)
+      at TypeScriptScopeHandler.checkRedeclarationInScope (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:1646:19)
+      at TypeScriptScopeHandler.declareName (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:1612:12)
+      at TypeScriptScopeHandler.declareName (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:4909:11)
+      at TypeScriptParserMixin.declareNameFromIdentifier (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:7594:16)
+      at TypeScriptParserMixin.checkIdentifier (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:7590:12)
+      at TypeScriptParserMixin.checkLVal (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:7527:12)
+      at TypeScriptParserMixin.finishImportSpecifier (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14342:10)
+      at TypeScriptParserMixin.parseImportSpecifierLocal (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14339:31)
+      at TypeScriptParserMixin.maybeParseDefaultImportSpecifier (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14446:12)
+      at TypeScriptParserMixin.parseImportSpecifiersAndAfter (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14315:29)
+      at TypeScriptParserMixin.parseImport (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14311:17)
+      at TypeScriptParserMixin.parseImport (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:9412:26)
+      at TypeScriptParserMixin.parseStatementContent (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:12952:27)
+      at TypeScriptParserMixin.parseStatementContent (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:9569:18)
+      at TypeScriptParserMixin.parseStatementLike (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:12843:17)
+      at TypeScriptParserMixin.parseModuleItem (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:12820:17)
+      at TypeScriptParserMixin.parseBlockOrModuleBlockBody (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:13392:36)
+      at TypeScriptParserMixin.parseBlockBody (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:13385:10)
+      at TypeScriptParserMixin.parseProgram (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:12698:10)
+      at TypeScriptParserMixin.parseTopLevel (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:12688:25)
+      at TypeScriptParserMixin.parse (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14568:25)
+      at TypeScriptParserMixin.parse (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:10183:18)
+      at parse (/home/runner/workspace/frontend/node_modules/@babel/parser/lib/index.js:14602:38)
+      at parser (/home/runner/workspace/frontend/node_modules/@babel/core/lib/parser/index.js:41:34)
+      at parser.next (<anonymous>)
+      at normalizeFile (/home/runner/workspace/frontend/node_modules/@babel/core/lib/transformation/normalize-file.js:64:37)
+      at normalizeFile.next (<anonymous>)
+      at run (/home/runner/workspace/frontend/node_modules/@babel/core/lib/transformation/index.js:22:50)
+      at run.next (<anonymous>)
+      at transform (/home/runner/workspace/frontend/node_modules/@babel/core/lib/transform.js:22:33)
+      at transform.next (<anonymous>)
+      at step (/home/runner/workspace/frontend/node_modules/gensync/index.js:261:32)
+      at /home/runner/workspace/frontend/node_modules/gensync/index.js:273:13
+      at async.call.result.err.err (/home/runner/workspace/frontend/node_modules/gensync/index.js:223:11)
+      at /home/runner/workspace/frontend/node_modules/gensync/index.js:189:28
+      at /home/runner/workspace/frontend/node_modules/@babel/core/lib/gensync-utils/async.js:67:7
+      at /home/runner/workspace/frontend/node_modules/gensync/index.js:113:33
+      at step (/home/runner/workspace/frontend/node_modules/gensync/index.js:287:14)
+      at /home/runner/workspace/frontend/node_modules/gensync/index.js:273:13
+      at async.call.result.err.err (/home/runner/workspace/frontend/node_modules/gensync/index.js:223:11)
+Connected to MongoDB: alumni
+✅ Connected to MongoDB
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
