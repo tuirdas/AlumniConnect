@@ -1,0 +1,203 @@
+Task: Implement and enforce full production-grade security for the Alumni Portal (React + TypeScript Frontend, FastAPI Backend, MongoDB, Razorpay). All security rules must be strict, consistent, and applied globally.
+
+Do NOT modify existing, fully working features (faculty, SVS upload, event/job modules, etc.).
+Enhance only security and stability of the current system.
+
+Implement the following high-security configurations:
+
+────────────────────────────────────────
+1) Authentication & Authorization Security
+────────────────────────────────────────
+- Implement short-lived JWT access tokens (10–15 min)
+- Implement long-lived refresh tokens (7–15 days)
+- Rotate refresh tokens on every login
+- Add JWT blacklist support (logout invalidation + forced logout)
+- Add IP + user-agent binding to refresh tokens
+- Require re-authentication for sensitive actions:
+  * change password
+  * change email
+  * delete account
+- Limit maximum device sessions per user (e.g., max 3 active refresh tokens)
+- Backend should expose: /auth/refresh, /auth/logout-all, /auth/invalidate-token
+
+────────────────────────────────────────
+2) Password & Account Security
+────────────────────────────────────────
+- Enforce strong password rules:
+  * min 8 chars, 1 uppercase, 1 number, 1 symbol
+- Hash passwords with bcrypt (12+ rounds)
+- Add brute-force protection:
+  * 5 failed login attempts → temporary lock (10 minutes)
+- Add password history (prevent reuse of last 3 passwords)
+- Add secure password-reset flow with:
+  * signed tokens
+  * 15-minute expiry
+  * server-side tracking to prevent reuse
+
+────────────────────────────────────────
+3) Rate Limiting (GLOBAL)
+────────────────────────────────────────
+Integrate slowapi/rate-limiter:
+
+Rate limits:
+- /auth/login → 5 attempts/min
+- /auth/signup → 3 attempts/min
+- /auth/reset-password → 3 attempts/10 min
+- All POST routes → default 30/min
+- All GET routes → default 100/min
+- Payments routes → strict 10/min
+- Admin routes → strict 5/min per IP
+
+Return JSON error: { "error": "Rate limit exceeded" }
+
+────────────────────────────────────────
+4) CORS, CSRF & Headers Security
+────────────────────────────────────────
+- Allow CORS only for frontend domain (Replit/Prod)
+- Disallow all wildcard origins in production
+- Add security headers via FastAPI middleware:
+  * X-Frame-Options: DENY
+  * X-Content-Type-Options: nosniff
+  * Referrer-Policy: strict-origin-when-cross-origin
+  * Content-Security-Policy:
+      default-src 'self';
+      img-src 'self' https://res.cloudinary.com data:;
+      script-src 'self';
+      connect-src 'self' <BACKEND> <FRONTEND>;
+- Enable HTTPS-only cookies for refresh tokens
+- Enable CSRF token for form endpoints (optional but recommended)
+
+────────────────────────────────────────
+5) Database Security (MongoDB)
+────────────────────────────────────────
+- Use environment variables for ALL secrets (never hardcode)
+- Enable TLS/SSL on DB connection
+- Enforce RBAC in MongoDB (read/write permissions only)
+- Sanitize and validate all DB queries to prevent NoSQL injection
+- Protect collections:
+  * student_master
+  * payments
+  * roles
+  * logs
+- Add database-level schema validation where possible
+
+────────────────────────────────────────
+6) API Security & Input Validation
+────────────────────────────────────────
+- Validate all body/query params using Pydantic
+- Strip HTML tags to prevent XSS
+- Prevent mass-assignment vulnerabilities by:
+  * Whitelisting fields allowed to be updated
+- Add request size limits:
+  * JSON Body Max: 1MB
+  * File Upload Max: 5MB per file
+- Disable auto-generation of FastAPI docs in production unless admin token used
+
+────────────────────────────────────────
+7) Payments Security (Razorpay)
+────────────────────────────────────────
+- Verify all payments via:
+  * Signature validation
+  * Webhook secret verification
+- Log all payment events (success, failed, pending)
+- Prevent duplicate payment processing using idempotency keys
+- Enforce backend validation:
+  * amount from backend only
+  * order_id from server only
+- Store Razorpay credentials ONLY in env variables
+
+────────────────────────────────────────
+8) File Upload Security
+────────────────────────────────────────
+- Validate file types:
+  * images: jpg, png, jpeg, webp
+  * documents: pdf only
+- Reject executable or script files
+- Sanitize filenames
+- Use unsigned upload presets
+- Remove all EXIF metadata before storing
+
+────────────────────────────────────────
+9) Logging & Audit System
+────────────────────────────────────────
+Create audit_logs collection to record:
+- login attempts
+- password changes
+- admin actions (create/update/delete faculty)
+- file uploads
+- payment events
+- role changes
+
+Each log must store:
+- timestamp
+- user id
+- IP address
+- user agent
+- action type
+- resource affected
+- status (success/fail)
+
+Add /admin/logs (admin-only) to view logs with filtering.
+
+────────────────────────────────────────
+10) Error Handling & Monitoring
+────────────────────────────────────────
+- Add global try/except in FastAPI middleware
+- Always return safe error messages (never expose stacktrace)
+- Integrate Sentry for:
+  * exception tracking
+  * performance monitoring
+- Add health-check route: /health
+
+────────────────────────────────────────
+11) Frontend Security (React + TS)
+────────────────────────────────────────
+- Sanitize all user input before rendering
+- Use HTTPS-only backend URLs
+- Use axios interceptors to auto-refresh expired tokens
+- Prevent storing JWT in localStorage:
+  * access token → memory only
+  * refresh token → httpOnly secure cookie
+- Escape HTML when rendering discussion posts/comments
+- Disable dangerous React HTML (dangerouslySetInnerHTML)
+
+────────────────────────────────────────
+12) Admin Panel Security
+────────────────────────────────────────
+- Role-based route protection (admin only)
+- Admin actions require:
+  * secondary confirmation dialog
+  * re-authentication (enter password again)
+- Admin cannot edit their own role
+- Enforce least-privilege access for faculty accounts
+- Track all admin activities in audit logs
+
+────────────────────────────────────────
+13) Build & Deployment Security
+────────────────────────────────────────
+- Remove console logs in production
+- Minify + tree-shake frontend build
+- Disable FastAPI debug mode
+- Enforce HTTPS redirection
+- Use environment-based settings:
+  * development
+  * staging
+  * production
+
+────────────────────────────────────────
+14) Security Documentation
+────────────────────────────────────────
+Generate a SECURITY.md file containing:
+- all security rules
+- admin guidelines
+- backup/recovery procedures
+- password reset handling
+- monitoring setup
+- incident response workflow
+
+────────────────────────────────────────
+
+General Requirements:
+- Keep frontend and backend strictly separated into folders
+- Do NOT break existing features
+- All improvements must be modular, clean, and documented

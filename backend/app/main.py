@@ -5,6 +5,7 @@ import os
 from .db import connect_to_mongo, close_mongo_connection
 from .scheduler import start_scheduler, stop_scheduler
 from .monitoring import init_sentry, request_count, request_duration
+from .security_middleware import setup_security_middleware
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 import time
@@ -67,22 +68,16 @@ app = FastAPI(
     title="Alumni Portal API",
     description="API for the Alumni Portal",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url=None if os.getenv("ENVIRONMENT") == "production" else "/docs",
+    redoc_url=None if os.getenv("ENVIRONMENT") == "production" else "/redoc"
 )
+
+# Setup security middleware (CORS, headers, etc.)
+setup_security_middleware(app)
 
 # Rate limiting
 app.state.limiter = limiter
-
-# CORS middleware
-from fastapi.middleware.cors import CORSMiddleware
-cors_origins = os.getenv("CORS_ORIGINS", "*").split(",")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=cors_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Request tracking middleware
 @app.middleware("http")

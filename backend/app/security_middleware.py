@@ -1,0 +1,94 @@
+"""Security middleware: headers, CORS, request validation"""
+from fastapi import Request, Response
+from fastapi.middleware import Middleware
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
+from .core.settings import settings
+import json
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Add security headers to all responses"""
+    
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        
+        # Prevent clickjacking
+        response.headers["X-Frame-Options"] = "DENY"
+        
+        # Prevent MIME sniffing
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        
+        # Referrer policy
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        
+        # CSP - restrict resource loading
+        csp = (
+            "default-src 'self'; "
+            "img-src 'self' https: data:; "
+            "script-src 'self'; "
+            f"connect-src 'self' {settings.BACKEND_URL} {settings.FRONTEND_URL}; "
+            "style-src 'self' 'unsafe-inline'; "
+            "font-src 'self'; "
+            "frame-ancestors 'none';"
+        )
+        response.headers["Content-Security-Policy"] = csp
+        
+        # HTTPS enforcement
+        if settings.ENVIRONMENT == "production":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        
+        return response
+
+
+class RequestValidationMiddleware(BaseHTTPMiddleware):
+    """Validate request sizes and content"""
+    
+    async def dispatch(self, request: Request, call_next):
+        # Check content length
+        content_length = request.headers.get("content-length")
+        if content_length and int(content_length) > 1024 * 1024:  # 1MB
+            return Response(
+                json.dumps({"error": "Request payload too large"}),
+                status_code=413
+            )
+        return await call_next(request)
+
+
+def get_cors_config():
+    """Get CORS configuration based on environment"""
+    if settings.ENVIRONMENT == "production":
+        # Production: restrict to frontend domain only
+        allowed_origins = [settings.FRONTEND_URL]
+    else:
+        # Development: allow localhost
+        allowed_origins = [
+            "http://localhost:3000",
+            "http://localhost:5000",
+            "http://127.0.0.1:3000",
+            "http://127.0.0.1:5000",
+            "http://localhost:8000"
+        ]
+    
+    return {
+        "allow_origins": allowed_origins,
+        "allow_credentials": True,
+        "allow_methods": ["*"],
+        "allow_headers": ["*"],
+    }
+
+
+def setup_security_middleware(app):
+    """Setup all security middleware"""
+    # Add security headers
+    app.add_middleware(SecurityHeadersMiddleware)
+    
+    # Add request validation
+    app.add_middleware(RequestValidationMiddleware)
+    
+    # Add CORS (must be last)
+    cors_config = get_cors_config()
+    app.add_middleware(
+        CORSMiddleware,
+        **cors_config
+    )
