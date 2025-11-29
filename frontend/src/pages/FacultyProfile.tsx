@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Loader2, ArrowLeft, Save, Eye, EyeOff } from 'lucide-react'
+import { Loader2, ArrowLeft, Save, Eye, EyeOff, Upload } from 'lucide-react'
 import { useAuth } from '../App'
 import api from '../services/api'
 import Card from '../components/Card'
@@ -16,7 +16,6 @@ interface FacultyProfile {
   bio?: string
   location?: string
   profile_photo_url?: string
-  joined_at?: string
   professional?: {
     designation?: string
     company?: string
@@ -31,6 +30,8 @@ export default function FacultyProfile() {
   const [success, setSuccess] = useState('')
   const [error, setError] = useState('')
   const [showPasswords, setShowPasswords] = useState(false)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoLoading, setPhotoLoading] = useState(false)
   const [form, setForm] = useState<FacultyProfile>({
     name: '',
     email: '',
@@ -88,6 +89,37 @@ export default function FacultyProfile() {
     setPasswords(prev => ({ ...prev, [name]: value }))
   }
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setPhotoLoading(true)
+    setError('')
+
+    try {
+      const reader = new FileReader()
+      reader.onloadend = async () => {
+        const base64String = reader.result as string
+        
+        // Show preview
+        setPhotoPreview(base64String)
+        
+        // Upload to backend
+        await api.patch('/api/auth/me', {
+          profile_photo_url: base64String
+        })
+        
+        setSuccess('Profile photo updated successfully!')
+        setTimeout(() => setSuccess(''), 3000)
+      }
+      reader.readAsDataURL(file)
+    } catch (err: any) {
+      setError(err.response?.data?.detail || 'Failed to upload photo')
+    } finally {
+      setPhotoLoading(false)
+    }
+  }
+
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -100,7 +132,6 @@ export default function FacultyProfile() {
         phone: form.phone,
         bio: form.bio,
         location: form.location,
-        profile_photo_url: form.profile_photo_url,
         professional: form.professional
       })
       setSuccess('Profile updated successfully!')
@@ -126,15 +157,17 @@ export default function FacultyProfile() {
         throw new Error('New password must be at least 8 characters')
       }
 
-      await api.post('/api/auth/change-password', {
+      const response = await api.post('/api/auth/change-password', {
         old_password: passwords.old_password,
         new_password: passwords.new_password
       })
+      
       setSuccess('Password changed successfully!')
       setPasswords({ old_password: '', new_password: '', confirm_password: '' })
       setTimeout(() => setSuccess(''), 3000)
     } catch (err: any) {
       setError(err.response?.data?.detail || err.message || 'Failed to change password')
+      console.error('Password change error:', err)
     } finally {
       setLoading(false)
     }
@@ -144,12 +177,12 @@ export default function FacultyProfile() {
     <div className="min-h-screen" style={{ backgroundColor: BG_COLOR }}>
       <div className="max-w-4xl mx-auto px-4 py-8">
         <button
-          onClick={() => navigate('/faculty')}
+          onClick={() => navigate('/dashboard')}
           className="flex items-center gap-2 mb-6"
           style={{ color: PRIMARY_COLOR }}
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Faculty Directory
+          Back to Dashboard
         </button>
 
         {success && (
@@ -162,6 +195,37 @@ export default function FacultyProfile() {
             {error}
           </div>
         )}
+
+        {/* Profile Photo Upload */}
+        <Card className="mb-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">Profile Photo</h2>
+          <div className="flex items-center gap-6">
+            <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full overflow-hidden flex items-center justify-center">
+              {photoPreview ? (
+                <img src={photoPreview} alt="Profile" className="w-full h-full object-cover" />
+              ) : form.profile_photo_url ? (
+                <img src={form.profile_photo_url} alt="Profile" className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-white text-3xl font-bold">{user?.name?.charAt(0) || 'F'}</span>
+              )}
+            </div>
+            <div>
+              <label className="flex items-center gap-2 px-4 py-2 rounded-lg text-white font-semibold cursor-pointer hover:opacity-90 transition"
+                style={{ backgroundColor: PRIMARY_COLOR }}>
+                <Upload className="w-4 h-4" />
+                {photoLoading ? 'Uploading...' : 'Upload Photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoUpload}
+                  disabled={photoLoading}
+                  className="hidden"
+                />
+              </label>
+              <p className="text-xs text-gray-500 mt-2">JPG, PNG, GIF (Max 5MB)</p>
+            </div>
+          </div>
+        </Card>
 
         {/* Profile Edit Form */}
         <Card className="mb-6">
@@ -228,21 +292,6 @@ export default function FacultyProfile() {
 
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Profile Photo URL
-                </label>
-                <input
-                  type="url"
-                  name="profile_photo_url"
-                  value={form.profile_photo_url}
-                  onChange={handleChange}
-                  placeholder="https://example.com/photo.jpg"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
-                  style={{ borderColor: PRIMARY_COLOR }}
-                />
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Bio
                 </label>
                 <textarea
@@ -271,7 +320,7 @@ export default function FacultyProfile() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Organization/Company
+                  Organization/Department
                 </label>
                 <input
                   type="text"
@@ -285,14 +334,14 @@ export default function FacultyProfile() {
 
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Industry
+                  Specialization
                 </label>
                 <input
                   type="text"
                   name="professional_industry"
                   value={form.professional?.industry || ''}
                   onChange={handleChange}
-                  placeholder="e.g., Higher Education"
+                  placeholder="e.g., Computer Science"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
                 />
               </div>
@@ -327,48 +376,42 @@ export default function FacultyProfile() {
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Current Password
               </label>
-              <div className="relative">
-                <input
-                  type={showPasswords ? 'text' : 'password'}
-                  name="old_password"
-                  value={passwords.old_password}
-                  onChange={handlePasswordChange}
-                  placeholder="Enter your current password"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
-                />
-              </div>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                name="old_password"
+                value={passwords.old_password}
+                onChange={handlePasswordChange}
+                placeholder="Enter your current password"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
+              />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 New Password
               </label>
-              <div className="relative">
-                <input
-                  type={showPasswords ? 'text' : 'password'}
-                  name="new_password"
-                  value={passwords.new_password}
-                  onChange={handlePasswordChange}
-                  placeholder="Enter new password (min 8 characters)"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
-                />
-              </div>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                name="new_password"
+                value={passwords.new_password}
+                onChange={handlePasswordChange}
+                placeholder="Enter new password (min 8 characters)"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
+              />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Confirm New Password
               </label>
-              <div className="relative">
-                <input
-                  type={showPasswords ? 'text' : 'password'}
-                  name="confirm_password"
-                  value={passwords.confirm_password}
-                  onChange={handlePasswordChange}
-                  placeholder="Confirm new password"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
-                />
-              </div>
+              <input
+                type={showPasswords ? 'text' : 'password'}
+                name="confirm_password"
+                value={passwords.confirm_password}
+                onChange={handlePasswordChange}
+                placeholder="Confirm new password"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
+              />
             </div>
 
             <button

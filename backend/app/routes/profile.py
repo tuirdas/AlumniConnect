@@ -28,14 +28,14 @@ async def get_profile(user: dict = Depends(get_current_user)):
         return ProfileResponse(
             id=str(profile["_id"]),
             name=profile["name"],
-            dob=profile["dob"],
+            dob=profile.get("dob", "2000-01-01"),
             email=profile["email"],
-            phone=profile["phone"],
-            registration_number=profile["registration_number"],
-            passout_year=profile["passout_year"],
-            department=profile["department"],
-            role=profile["role"],
-            membership_status=profile["membership_status"],
+            phone=profile.get("phone", ""),
+            registration_number=profile.get("registration_number", ""),
+            passout_year=profile.get("passout_year", 0),
+            department=profile.get("department", ""),
+            role=profile.get("role", "student"),
+            membership_status=profile.get("membership_status", "unpaid"),
             profile_photo_url=profile.get("profile_photo_url"),
             resume_url=profile.get("resume_url"),
             guardian_name=profile.get("guardian_name"),
@@ -49,7 +49,7 @@ async def get_profile(user: dict = Depends(get_current_user)):
             social_media=profile.get("social_media"),
             professional=profile.get("professional"),
             achievements=profile.get("achievements", []),
-            joined_at=profile["joined_at"]
+            joined_at=profile.get("joined_at", datetime.utcnow())
         )
     except Exception as e:
         print(f"❌ Error fetching profile: {str(e)}")

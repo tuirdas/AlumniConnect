@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { BarChart3, Users, FileText, Trophy, Loader2 } from 'lucide-react'
+import { BarChart3, Users, FileText, Trophy, Loader2, Settings } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 
 interface DashboardStats {
@@ -33,6 +34,7 @@ function StatsCard({ icon: Icon, label, value, accent }: any) {
 }
 
 export default function FacultyDashboard() {
+  const navigate = useNavigate()
   const [data, setData] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -102,10 +104,10 @@ export default function FacultyDashboard() {
               <Users size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">View Alumni</p>
             </a>
-            <a href="/faculty/settings" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
-              <BarChart3 size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
-              <p className="font-medium text-sm">Settings</p>
-            </a>
+            <button onClick={() => navigate('/faculty-profile')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors w-full">
+              <Settings size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">My Profile</p>
+            </button>
           </div>
         </div>
       </div>
