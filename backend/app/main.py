@@ -37,9 +37,9 @@ faculty_routes = [
     'faculty_admin', 'faculty_dashboard', 'faculty_events', 'faculty_jobs',
     'faculty_announcements', 'faculty_activity', 'faculty_newsletters', 
     'faculty_achievements', 'faculty_communication', 'faculty_analytics_advanced',
-    'department_notices', 'discussion', 'student_events', 'admin_faculty',
+    'faculty_gallery', 'department_notices', 'discussion', 'student_events', 'admin_faculty',
     'alumni_achievements', 'payments_reconciliation', 'audit_logs', 
-    'discussion_moderation', 'analytics_advanced'
+    'discussion_moderation', 'analytics_advanced', 'api_aliases'
 ]
 
 # Import all modules

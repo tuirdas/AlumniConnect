@@ -93,6 +93,7 @@ class AlumniUpdateRequest(BaseModel):
 
 @router.get("/alumni")
 async def get_faculty_alumni(
+    department: Optional[str] = None,
     current_user: dict = Depends(get_faculty_user)
 ):
     """Get alumni for faculty's department"""
@@ -100,11 +101,11 @@ async def get_faculty_alumni(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
     
-    department = current_user.get("department")
-    if not department:
+    dept = department or current_user.get("department")
+    if not dept:
         return []
     
-    alumni = await db.users.find({"department": department, "role": "alumni"}).sort("name", 1).to_list(None)
+    alumni = await db.users.find({"department": dept, "role": "alumni"}).sort("name", 1).to_list(None)
     
     return [
         {
