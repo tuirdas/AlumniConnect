@@ -12,6 +12,10 @@ packages = ["cargo", "freetype", "glibcLocales", "lcms2", "libiconv", "libimageq
 VITE_BACKEND_URL = "https://d57e7da3-b173-4b25-8fe6-bd25d505025f-00-1ih2anel1vbe0.picard.replit.dev"
 BACKEND_URL = "https://d57e7da3-b173-4b25-8fe6-bd25d505025f-00-1ih2anel1vbe0.picard.replit.dev"
 
+[userenv.shared]
+ADMIN_EMAIL = "admin@alumni.com"
+ADMIN_PASSWORD_HASH = "$2b$12$SlLKqT6CjvYtVWDEHkVSXuVjV1MBxFxqcr8K2WrH8q4QkqJ5A0QQu"
+
 [workflows]
 runButton = "Project"
 
@@ -47,6 +51,10 @@ externalPort = 8000
 [[ports]]
 localPort = 33315
 externalPort = 3000
+
+[[ports]]
+localPort = 39689
+externalPort = 3001
 
 [deployment]
 deploymentTarget = "autoscale"
