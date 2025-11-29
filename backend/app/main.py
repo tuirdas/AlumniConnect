@@ -4,14 +4,39 @@ from contextlib import asynccontextmanager
 import os
 from .db import connect_to_mongo, close_mongo_connection
 
-# Import all routes
-from .routes import (
-    auth, payments, webhooks, events, jobs, admin, notifications, 
-    alumni, applications, analytics, announcements, donations, 
-    donations_admin, profile, faculty, content, faculty_admin, 
-    faculty_dashboard, faculty_events, faculty_jobs, faculty_announcements,
-    faculty_activity, faculty_newsletters, faculty_achievements
-)
+# Import route modules - with fallback for missing modules
+import importlib
+import sys
+
+def safe_import(module_name):
+    """Safely import route modules, skip if not found"""
+    try:
+        return importlib.import_module(f".routes.{module_name}", package="app")
+    except ImportError:
+        print(f"⚠️  Warning: {module_name} module not found")
+        return None
+
+# Core routes (should always exist)
+core_routes = [
+    'auth', 'payments', 'webhooks', 'events', 'jobs', 'admin', 
+    'notifications', 'alumni', 'applications', 'analytics', 
+    'announcements', 'donations', 'donations_admin', 'profile', 
+    'faculty', 'content'
+]
+
+# Faculty routes (may or may not exist)
+faculty_routes = [
+    'faculty_admin', 'faculty_dashboard', 'faculty_events', 'faculty_jobs',
+    'faculty_announcements', 'faculty_activity', 'faculty_newsletters', 
+    'faculty_achievements'
+]
+
+# Import all modules
+routes = {}
+for route_name in core_routes + faculty_routes:
+    module = safe_import(route_name)
+    if module:
+        routes[route_name] = module
 
 
 @asynccontextmanager
@@ -48,30 +73,10 @@ if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
 # Include routers
-app.include_router(auth.router)
-app.include_router(payments.router)
-app.include_router(webhooks.router)
-app.include_router(events.router)
-app.include_router(jobs.router)
-app.include_router(admin.router)
-app.include_router(announcements.router)
-app.include_router(donations.router)
-app.include_router(donations_admin.router)
-app.include_router(profile.router)
-app.include_router(faculty.router)
-app.include_router(faculty_admin.router)
-app.include_router(faculty_dashboard.router)
-app.include_router(faculty_events.router)
-app.include_router(faculty_jobs.router)
-app.include_router(faculty_announcements.router)
-app.include_router(faculty_activity.router)
-app.include_router(faculty_newsletters.router)
-app.include_router(faculty_achievements.router)
-app.include_router(notifications.router)
-app.include_router(alumni.router)
-app.include_router(applications.router)
-app.include_router(analytics.router)
-app.include_router(content.router)
+for route_name, module in routes.items():
+    if module and hasattr(module, 'router'):
+        app.include_router(module.router)
+        print(f"✅ Loaded route: {route_name}")
 
 
 @app.get("/")
