@@ -157,7 +157,7 @@ export default function FacultyProfile() {
         throw new Error('New password must be at least 8 characters')
       }
 
-      const response = await api.post('/api/auth/change-password', {
+      await api.post('/api/auth/change-password', {
         old_password: passwords.old_password,
         new_password: passwords.new_password
       })

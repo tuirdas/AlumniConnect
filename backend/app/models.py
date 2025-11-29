@@ -95,14 +95,28 @@ class Achievement(BaseModel):
 class ProfileResponse(BaseModel):
     id: str
     name: str
-    dob: date
+    dob: Optional[date] = None
     email: str
-    phone: str
-    registration_number: str
-    passout_year: int
-    department: str
-    role: str
-    membership_status: str
+    phone: Optional[str] = None
+    registration_number: Optional[str] = None
+    passout_year: Optional[int] = None
+    department: Optional[str] = None
+    role: Optional[str] = None
+    membership_status: Optional[str] = None
+    profile_photo_url: Optional[str] = None
+    resume_url: Optional[str] = None
+    guardian_name: Optional[str] = None
+    nationality: Optional[str] = None
+    gender: Optional[str] = None
+    marital_status: Optional[str] = None
+    employment_status: Optional[str] = None
+    employer_name: Optional[str] = None
+    highest_qualification: Optional[str] = None
+    address: Optional[str] = None
+    social_media: Optional[dict] = None
+    professional: Optional[dict] = None
+    achievements: Optional[List[dict]] = None
+    joined_at: Optional[datetime] = None
     profile_photo_url: Optional[str] = None
     professional: Optional[dict] = None
     achievements: List[dict] = []

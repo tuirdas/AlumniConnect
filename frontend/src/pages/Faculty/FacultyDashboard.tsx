@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BarChart3, Users, FileText, Trophy, Loader2, Settings } from 'lucide-react'
+import { Users, FileText, Trophy, Loader2, Settings } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 
