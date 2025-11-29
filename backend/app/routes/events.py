@@ -31,6 +31,12 @@ def event_to_response(event: dict) -> EventResponse:
 
 @router.get("", response_model=List[EventResponse])
 async def list_events(user: dict = Depends(get_current_user)):
+    # Faculty bypass membership checks
+    is_faculty = user.get("role") == "faculty"
+    if is_faculty:
+        events = await get_events(approved_only=True)
+        return [event_to_response(e) for e in events]
+    
     events = await get_events(approved_only=True)
     return [event_to_response(e) for e in events]
 
