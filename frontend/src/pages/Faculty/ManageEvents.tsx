@@ -422,67 +422,102 @@ export default function ManageEvents() {
         ) : (
           <div className="space-y-4">
             {getFilteredEvents().map((event) => {
-              const status = event.status || 'pending'
-              const eventDate = event.event_date ? new Date(event.event_date).toLocaleDateString() : 'TBD'
+              const eventDate = event.event_date ? new Date(event.event_date) : new Date()
               const description = event.description || ''
               
               return (
-                <div key={event.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold text-gray-900">{event.title}</h3>
-                      <p className="text-sm text-gray-600 mt-1">{description.substring(0, 150)}...</p>
+                <div key={event.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-gray-100">
+                  {/* Image Header */}
+                  <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
+                    {event.image ? (
+                      <img 
+                        src={event.image} 
+                        alt={event.title} 
+                        className="w-full h-full object-cover" 
+                      />
+                    ) : (
+                      <div className="text-center">
+                        <Calendar className="w-12 h-12 text-gray-300 mx-auto" />
+                        <p className="text-gray-400 text-sm mt-2">No image</p>
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    
+                    {/* Status Badge */}
+                    <div className="absolute top-3 left-3 flex gap-2">
+                      <div className={`${event.approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} text-white/90 px-3 py-1 rounded-full text-xs font-semibold`}>
+                        {event.approved ? '✓ Approved' : '⏳ Pending'}
+                      </div>
                     </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ml-4 ${
-                      status === 'approved' 
-                        ? 'bg-green-100 text-green-800'
-                        : status === 'pending'
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-red-100 text-red-800'
-                    }`}>
-                      {status.charAt(0).toUpperCase() + status.slice(1)}
-                    </span>
+
+                    {/* Event Type */}
+                    <div className="absolute top-3 right-3 flex gap-2">
+                      <div className={`${event.event_type === 'Online' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'} px-3 py-1 rounded-full text-xs font-semibold`}>
+                        {event.event_type || 'Offline'}
+                      </div>
+                    </div>
+
+                    {/* Date Overlay */}
+                    <div className="absolute bottom-3 left-4 text-white">
+                      <p className="text-2xl font-bold leading-none">{eventDate.getDate()}</p>
+                      <p className="text-xs uppercase tracking-wider font-medium opacity-90">
+                        {eventDate.toLocaleString('default', { month: 'short' })}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                    <div>📍 {event.location || 'TBD'}</div>
-                    <div>🕐 {eventDate}</div>
-                    <div>🎯 {event.event_type || 'Offline'}</div>
-                    {event.is_paid && <div>💰 ₹{event.fee_amount || 0}</div>}
-                  </div>
+                  {/* Content */}
+                  <div className="p-5">
+                    <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2">{event.title}</h3>
+                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{description}</p>
+                    
+                    <div className="space-y-2 text-sm text-gray-600 mb-4">
+                      <div className="flex items-center gap-2">
+                        <MapPin size={14} className="text-gray-400" />
+                        <span className="truncate">{event.location || 'TBD'}</span>
+                      </div>
+                      {event.is_paid && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-400">💰</span>
+                          <span>₹{event.fee_amount || 0}</span>
+                        </div>
+                      )}
+                    </div>
 
-                  <div className="flex gap-2">
-                    {status !== 'approved' && (
-                      <>
+                    {/* Action Buttons */}
+                    <div className="flex gap-2 pt-2">
+                      {!event.approved && (
+                        <>
+                          <button
+                            onClick={() => handleApprove(event.id)}
+                            className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                            style={{ backgroundColor: '#16A34A' }}
+                          >
+                            <CheckCircle size={16} />
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleReject(event.id)}
+                            className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                            style={{ backgroundColor: '#DC2626' }}
+                          >
+                            <XCircle size={16} />
+                            Reject
+                          </button>
+                        </>
+                      )}
+                      {event.created_by === user?.id && (
                         <button
-                          onClick={() => handleApprove(event.id)}
-                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
-                          style={{ backgroundColor: '#16A34A' }}
-                        >
-                          <CheckCircle size={16} />
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => handleReject(event.id)}
-                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                          onClick={() => handleDelete(event.id)}
+                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors hover:opacity-80"
                           style={{ backgroundColor: '#DC2626' }}
+                          title="Delete this event"
                         >
-                          <XCircle size={16} />
-                          Reject
+                          <Trash2 size={16} />
+                          Delete
                         </button>
-                      </>
-                    )}
-                    {event.created_by === user?.id && (
-                      <button
-                        onClick={() => handleDelete(event.id)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors hover:opacity-80"
-                        style={{ backgroundColor: '#DC2626' }}
-                        title="Delete this event"
-                      >
-                        <Trash2 size={16} />
-                        Delete
-                      </button>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               )
