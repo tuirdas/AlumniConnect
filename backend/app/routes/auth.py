@@ -25,6 +25,10 @@ def user_to_response(user: dict) -> UserResponse:
     else:
         dob_value = date.today()
     
+    # Faculty users don't have membership status
+    is_faculty = user.get("role") == "faculty"
+    membership = None if is_faculty else user.get("membership_status", "unpaid")
+    
     return UserResponse(
         id=str(user["_id"]),
         name=user["name"],
@@ -35,7 +39,7 @@ def user_to_response(user: dict) -> UserResponse:
         registration_number=user.get("registration_number", ""),
         passout_year=user.get("passout_year", 0),
         role=user["role"],
-        membership_status=user.get("membership_status", "unpaid"),
+        membership_status=membership,
         joined_at=user.get("joined_at", datetime.utcnow()),
         upgraded_to_alumni_at=user.get("upgraded_to_alumni_at")
     )

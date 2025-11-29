@@ -23,7 +23,8 @@ async def apply_for_job(
         raise HTTPException(status_code=400, detail="Invalid job ID")
 
     # Check if user has membership
-    if current_user.get("membership_status") != "active":
+    is_faculty = current_user.get("role") == "faculty"
+    if not is_faculty and current_user.get("membership_status") != "active":
         raise HTTPException(status_code=403, detail="Membership required to apply for jobs")
 
     # Check if already applied

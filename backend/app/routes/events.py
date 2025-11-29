@@ -102,7 +102,8 @@ async def register_event(
             )
     
     if event["is_paid"]:
-        if user.get("membership_status") != "active" and user.get("role") != "admin":
+        is_faculty = user.get("role") == "faculty"
+        if not is_faculty and user.get("membership_status") != "active" and user.get("role") != "admin":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Active membership required to register for paid events"
