@@ -54,14 +54,14 @@ class AdminLoginRequest(BaseModel):
 class UserResponse(BaseModel):
     id: str
     name: str
-    dob: date
+    dob: Optional[date] = None
     department: str
-    phone: str
+    phone: Optional[str] = None
     email: str
-    registration_number: str
-    passout_year: int
-    role: Literal["student", "alumni", "admin"]
-    membership_status: Literal["unpaid", "active"]
+    registration_number: Optional[str] = None
+    passout_year: Optional[int] = None
+    role: Literal["student", "alumni", "admin", "faculty"]
+    membership_status: Optional[Literal["unpaid", "active"]] = None
     joined_at: datetime
     upgraded_to_alumni_at: Optional[datetime] = None
 

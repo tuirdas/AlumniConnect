@@ -95,3 +95,12 @@ async def get_alumni_with_membership(user: dict = Depends(get_current_user)):
         )
     
     return user
+
+
+async def get_faculty_user(user: dict = Depends(get_current_user)):
+    if user.get("role") != "faculty":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Faculty access required"
+        )
+    return user
