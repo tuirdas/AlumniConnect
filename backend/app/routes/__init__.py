@@ -1,1 +1,23 @@
-# Routes module
+# Routes initialization
+from . import auth
+from . import payments
+from . import webhooks
+from . import events
+from . import jobs
+from . import admin
+from . import notifications
+from . import alumni
+from . import applications
+from . import analytics
+from . import announcements
+from . import donations
+from . import donations_admin
+from . import profile
+from . import faculty
+from . import content
+from . import faculty_admin
+from . import faculty_dashboard
+from . import faculty_events
+from . import faculty_jobs
+from . import faculty_announcements
+from . import faculty_activity
