@@ -60,22 +60,21 @@ export default function ManageEvents() {
   }
 
   const getFilteredEvents = () => {
-    console.log('Current user ID:', user?.id)
-    console.log('Tab:', tab)
-    console.log('Total events:', events.length)
-    console.log('Events:', events.map(e => ({ id: e.id, title: e.title, status: e.status, created_by: e.created_by })))
+    if (events.length > 0) {
+      console.log('First event full data:', events[0])
+    }
     
     if (tab === "all") {
-      const filtered = events.filter(e => e.status === "approved")
-      console.log('All approved events:', filtered.length)
+      // All approved events from the system
+      const filtered = events.filter(e => e.approved === true)
       return filtered
     } else if (tab === "pending") {
-      const filtered = events.filter(e => e.status === "pending")
-      console.log('Pending events:', filtered.length)
+      // Events waiting for approval (not approved yet)
+      const filtered = events.filter(e => e.approved !== true)
       return filtered
     } else {
+      // Events created by current faculty member
       const filtered = events.filter(e => String(e.created_by) === String(user?.id))
-      console.log('My events (created_by match):', filtered.length)
       return filtered
     }
   }
