@@ -163,9 +163,13 @@ async def approve_event(
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
     
-    # Faculty can approve events from their department or created by alumni/students in their dept
+    # Faculty can only approve events from their department that are pending
     if event.get("department") != current_user.get("department"):
         raise HTTPException(status_code=403, detail="Can only approve events in your department")
+    
+    # Only approve if pending
+    if event.get("status") == "approved":
+        return {"message": "Event already approved"}
     
     await db.events.update_one(
         {"_id": ObjectId(event_id)},

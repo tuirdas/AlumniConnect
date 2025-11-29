@@ -24,7 +24,7 @@ export default function ManageEvents() {
   const { user } = useAuth()
   const [events, setEvents] = useState<Event[]>([])
   const [loading, setLoading] = useState(true)
-  const [statusFilter, setStatusFilter] = useState<string>("")
+  const [tab, setTab] = useState<"all" | "pending" | "approved">("all")
   const [showForm, setShowForm] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -44,18 +44,27 @@ export default function ManageEvents() {
 
   useEffect(() => {
     fetchEvents()
-  }, [statusFilter])
+  }, [])
 
   const fetchEvents = async () => {
     try {
       setLoading(true)
-      // Fetch ALL events (not filtered by department)
       const response = await api.get('/api/events')
       setEvents(response.data)
     } catch (err) {
       console.error('Error fetching events:', err)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const getFilteredEvents = () => {
+    if (tab === "all") {
+      return events.filter(e => e.status === "approved")
+    } else if (tab === "pending") {
+      return events.filter(e => e.status === "pending")
+    } else {
+      return events.filter(e => e.status === "approved" && e.created_by === user?.id)
     }
   }
 
