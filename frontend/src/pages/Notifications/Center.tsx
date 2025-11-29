@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../App'
 import { Trash2, Check } from 'lucide-react'
 
+// Global notification center for all users
+
 export default function NotificationCenter() {
-  const { user, token } = useAuth()
+  const { token } = useAuth()
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
   

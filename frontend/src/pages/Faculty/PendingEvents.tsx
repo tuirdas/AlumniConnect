@@ -3,8 +3,10 @@ import { useAuth } from '../../App'
 import DataTable from '../../components/DataTable'
 import { CheckCircle, XCircle } from 'lucide-react'
 
+// Faculty-only page for approving pending events
+
 export default function PendingEvents() {
-  const { user, token } = useAuth()
+  const { token } = useAuth()
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useAuth } from '../../App'
 import { Lock, LogOut } from 'lucide-react'
 
+// Security settings page for password management and session control
+
 export default function SecuritySettings() {
-  const { user, token } = useAuth()
+  const { token } = useAuth()
   const [oldPassword, setOldPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
