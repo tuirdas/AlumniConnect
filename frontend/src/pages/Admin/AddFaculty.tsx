@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Loader2, ArrowLeft } from 'lucide-react'
+import { Loader2, ArrowLeft, Copy, Check } from 'lucide-react'
 import AdminLayout from '../../components/AdminLayout'
 import api from '../../services/api'
 import Card from '../../components/Card'
@@ -18,6 +18,7 @@ export default function AddFaculty() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [tempPassword, setTempPassword] = useState('')
+  const [copied, setCopied] = useState(false)
   const [form, setForm] = useState<FacultyForm>({
     name: '',
     email: '',
@@ -43,6 +44,16 @@ export default function AddFaculty() {
     setForm(prev => ({ ...prev, [name]: value }))
   }
 
+  const copyToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(tempPassword)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy:', err)
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -65,10 +76,10 @@ export default function AddFaculty() {
       setSuccess(true)
       setForm({ name: '', email: '', department: '', phone: '' })
 
-      // Auto-navigate after 3 seconds
+      // Auto-navigate after 30 seconds (gives admin time to copy password)
       setTimeout(() => {
         navigate('/admin/dashboard')
-      }, 3000)
+      }, 30000)
     } catch (err: any) {
       setError(err.response?.data?.detail || err.message || 'Failed to add faculty')
     } finally {
@@ -102,13 +113,33 @@ export default function AddFaculty() {
                 </div>
                 <div>
                   <p className="text-sm text-green-700 mb-2">Temporary Password:</p>
-                  <div className="bg-white p-3 rounded border border-green-300 font-mono text-sm break-all">
-                    {tempPassword}
+                  <div className="flex gap-2">
+                    <div className="flex-1 bg-white p-3 rounded border border-green-300 font-mono text-sm break-all">
+                      {tempPassword}
+                    </div>
+                    <button
+                      onClick={copyToClipboard}
+                      className="px-4 py-3 bg-green-600 text-white rounded hover:bg-green-700 transition-colors flex items-center gap-2"
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="w-4 h-4" />
+                          Copied!
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" />
+                          Copy
+                        </>
+                      )}
+                    </button>
                   </div>
                   <p className="text-xs text-green-600 mt-2">Share this password with the faculty member. They should change it on first login.</p>
                 </div>
               </div>
-              <p className="text-sm text-green-700 mt-4">Redirecting to dashboard...</p>
+              <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                <p className="text-sm text-blue-900"><strong>Auto-redirecting in 30 seconds...</strong> Use this time to copy and securely share the password with the faculty member.</p>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">

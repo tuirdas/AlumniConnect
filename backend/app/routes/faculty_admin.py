@@ -44,7 +44,11 @@ async def create_faculty(
     
     # Create faculty user
     import secrets
+    import time
     temp_password = secrets.token_urlsafe(12)
+    
+    # Generate unique registration number for faculty (FACULTY_TIMESTAMP)
+    unique_faculty_id = f"FACULTY_{int(time.time() * 1000)}"
     
     faculty_user = {
         "name": request.name,
@@ -53,6 +57,7 @@ async def create_faculty(
         "phone": request.phone or "",
         "password_hash": get_password_hash(temp_password),
         "role": "faculty",
+        "registration_number": unique_faculty_id,
         "created_at": datetime.utcnow(),
         "is_blocked": False
     }
