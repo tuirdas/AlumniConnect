@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { Loader2, TrendingUp, Users, Briefcase, FileText } from 'lucide-react'
 import api from '../../services/api'
 import Card from '../../components/Card'
@@ -174,12 +174,12 @@ export default function Analytics() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, value }) => `${name}: ${value}`}
+                  label={({ name, value }: { name: string; value: number }) => `${name}: ${value}`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {eventData.map((entry, index) => (
+                  {eventData.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={CHART_COLORS[index]} />
                   ))}
                 </Pie>
@@ -200,12 +200,12 @@ export default function Analytics() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, value }) => `${name}: ${value}`}
+                  label={({ name, value }: { name: string; value: number }) => `${name}: ${value}`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {jobData.map((entry, index) => (
+                  {jobData.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={CHART_COLORS[index]} />
                   ))}
                 </Pie>
@@ -226,12 +226,12 @@ export default function Analytics() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, value }) => `${name}: ${value}`}
+                  label={({ name, value }: { name: string; value: number }) => `${name}: ${value}`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
                 >
-                  {alumniData.map((entry, index) => (
+                  {alumniData.map((_entry, index) => (
                     <Cell key={`cell-${index}`} fill={['#16A34A', '#DC2626'][index]} />
                   ))}
                 </Pie>
