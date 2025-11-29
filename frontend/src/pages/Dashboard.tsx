@@ -13,6 +13,7 @@ function Dashboard() {
   if (!user) return null
 
   const isStudent = user.role === 'student'
+  const isFaculty = user.role === 'faculty'
   const isPaidMember = user.membership_status === 'active'
 
   const handlePayMembership = async () => {
@@ -63,7 +64,7 @@ function Dashboard() {
         </p>
       </div>
 
-      {!isPaidMember && (
+      {!isFaculty && !isPaidMember && (
         <Card className="mb-8 border-accent bg-accent-50">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
@@ -87,7 +88,7 @@ function Dashboard() {
         </Card>
       )}
 
-      <div className="grid md:grid-cols-3 gap-6 mb-8">
+      <div className={`grid gap-6 mb-8 ${isFaculty ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
         <Card className="bg-primary-50 border-primary-100">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
@@ -100,31 +101,35 @@ function Dashboard() {
           </div>
         </Card>
 
-        <Card className={isPaidMember ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}>
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${isPaidMember ? 'bg-success' : 'bg-danger'}`}>
-              <CreditCard className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <p className={`text-sm ${isPaidMember ? 'text-green-600' : 'text-red-600'}`}>Membership</p>
-              <p className={`text-xl font-bold capitalize ${isPaidMember ? 'text-success' : 'text-danger'}`}>
-                {user.membership_status}
-              </p>
-            </div>
-          </div>
-        </Card>
+        {!isFaculty && (
+          <>
+            <Card className={isPaidMember ? 'bg-green-50 border-green-100' : 'bg-red-50 border-red-100'}>
+              <div className="flex items-center gap-4">
+                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${isPaidMember ? 'bg-success' : 'bg-danger'}`}>
+                  <CreditCard className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className={`text-sm ${isPaidMember ? 'text-green-600' : 'text-red-600'}`}>Membership</p>
+                  <p className={`text-xl font-bold capitalize ${isPaidMember ? 'text-success' : 'text-danger'}`}>
+                    {user.membership_status}
+                  </p>
+                </div>
+              </div>
+            </Card>
 
-        <Card className="bg-accent-50 border-accent-100">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <p className="text-sm text-accent-600">Batch</p>
-              <p className="text-xl font-bold text-accent">{user.passout_year}</p>
-            </div>
-          </div>
-        </Card>
+            <Card className="bg-accent-50 border-accent-100">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
+                  <Calendar className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm text-accent-600">Batch</p>
+                  <p className="text-xl font-bold text-accent">{user.passout_year}</p>
+                </div>
+              </div>
+            </Card>
+          </>
+        )}
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">

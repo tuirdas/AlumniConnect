@@ -27,6 +27,12 @@ import AddAlumni from './pages/Admin/AddAlumni'
 import FacultyDirectory from './pages/FacultyDirectory'
 import FacultyDetails from './pages/FacultyDetails'
 import FacultyProfile from './pages/FacultyProfile'
+import ManageAlumni from './pages/Faculty/ManageAlumni'
+import ManageEvents from './pages/Faculty/ManageEvents'
+import ManageJobs from './pages/Faculty/ManageJobs'
+import Gallery from './pages/Faculty/Gallery'
+import Achievements from './pages/Faculty/Achievements'
+import Newsletter from './pages/Faculty/Newsletter'
 import Donate from './pages/Donate'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -128,6 +134,12 @@ function App() {
             <Route path="/faculty" element={isAuthenticated ? <FacultyDirectory /> : <Navigate to="/login" />} />
             <Route path="/faculty/:id" element={isAuthenticated ? <FacultyDetails /> : <Navigate to="/login" />} />
             <Route path="/faculty-profile" element={isAuthenticated && user?.role === 'faculty' ? <FacultyProfile /> : <Navigate to="/login" />} />
+            <Route path="/faculty/alumni" element={isAuthenticated && user?.role === 'faculty' ? <ManageAlumni /> : <Navigate to="/login" />} />
+            <Route path="/faculty/events" element={isAuthenticated && user?.role === 'faculty' ? <ManageEvents /> : <Navigate to="/login" />} />
+            <Route path="/faculty/jobs" element={isAuthenticated && user?.role === 'faculty' ? <ManageJobs /> : <Navigate to="/login" />} />
+            <Route path="/faculty/gallery" element={isAuthenticated && user?.role === 'faculty' ? <Gallery /> : <Navigate to="/login" />} />
+            <Route path="/faculty/achievements" element={isAuthenticated && user?.role === 'faculty' ? <Achievements /> : <Navigate to="/login" />} />
+            <Route path="/faculty/newsletter" element={isAuthenticated && user?.role === 'faculty' ? <Newsletter /> : <Navigate to="/login" />} />
             <Route path="/alumni" element={isAuthenticated ? <Alumni /> : <Navigate to="/login" />} />
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />
