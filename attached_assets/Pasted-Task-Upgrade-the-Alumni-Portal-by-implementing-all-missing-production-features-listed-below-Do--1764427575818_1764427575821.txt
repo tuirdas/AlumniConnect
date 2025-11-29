@@ -1,0 +1,86 @@
+Task: Upgrade the Alumni Portal by implementing all missing production features listed below.
+
+Do NOT modify or touch the already implemented modules such as:
+- Student dataset upload (CSV/XLSX/JSON/SVS)
+- Faculty role pages and functionality
+- All 31 existing routes
+- Existing event/job/newsletter/achievement modules
+
+Implement the following missing items:
+
+1) Automatic Student → Alumni Upgrade
+- Add APScheduler (FastAPI Background Scheduler)
+- Run daily at midnight
+- Convert 4th-year verified students into alumni after passout year
+- Send email + in-app notification
+- Add admin endpoint: POST /api/admin/run-upgrade-job
+
+2) Persistent File Storage
+- Integrate Cloudinary storage for:
+  * profile photos
+  * event banners
+  * gallery images
+  * newsletters
+  * department notices
+- Return secure URLs to frontend
+
+3) Razorpay Payment Reconciliation
+- Implement webhook retry handler
+- Add logs collection: payment_logs
+- Add admin endpoint: GET /api/admin/payments/reconcile
+- Dashboard section showing:
+  * failed webhooks
+  * pending verifications
+  * mismatched records
+
+4) Email System Enhancements
+- Add unsubscribe link for newsletters
+- Add email logs collection
+- Add HTML templates and plain text fallback
+- Add batch sending (limit 50 per cycle)
+- Add department-based email target selection
+
+5) Discussion Moderation Improvements
+- Add soft-delete and restore
+- Add moderator log collection
+- Add report system: POST /api/discussion/report
+- Auto-lock posts after X days of inactivity
+
+6) Security Enhancements
+- Add rate limiting via slowapi:
+  * login (5/min)
+  * signup (3/min)
+  * password reset (3/min)
+- Add password strength rules
+- Add admin/audit logs (faculty create/update/delete, data upload)
+- Add JWT invalidation on logout
+- Lock down CORS for production only
+
+7) Analytics Enhancements
+- Add event conversion tracking
+- Add job conversion tracking (views → apply → shortlist)
+- Add alumni engagement metrics
+- Add faculty performance analytics (event created, job posted, newsletter published)
+
+8) Testing + CI Pipeline
+- Add GitHub Actions CI:
+  * run pytest
+  * run frontend type-check
+  * run linting for frontend + backend
+- Add backend tests for:
+  * payment flow
+  * event creation
+  * job application
+  * email service
+  * role upgrade scheduler
+
+9) Monitoring + Backup
+- Add Sentry integration
+- Add Prometheus metrics for backend
+- Document MongoDB backup strategy
+
+Ensure:
+- Code in separate files
+- Maintain existing structure
+- Do not break existing working features
+- Use TypeScript for frontend, FastAPI for backend
