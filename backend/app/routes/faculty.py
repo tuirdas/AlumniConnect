@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from typing import Optional
+from typing import Optional, Any
 from ..db import get_database
 from ..deps import get_current_user
 
@@ -19,7 +19,7 @@ async def get_faculty(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
-    and_conditions = [{"role": "faculty"}]
+    and_conditions: list[Any] = [{"role": "faculty"}]
 
     if department:
         and_conditions.append({"department": department})
@@ -32,7 +32,7 @@ async def get_faculty(
             ]
         })
 
-    query = {"$and": and_conditions} if len(and_conditions) > 1 else and_conditions[0]
+    query: dict[str, Any] = {"$and": and_conditions} if len(and_conditions) > 1 else and_conditions[0]
 
     faculty = await db.users.find(query).skip(skip).limit(limit).sort("name", 1).to_list(None)
 
