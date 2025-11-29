@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, Depends
 from datetime import datetime
+from typing import Optional
 from pydantic import BaseModel
 from bson import ObjectId
 from ..db import get_database
-from ..deps import get_admin_user
+from ..deps import get_current_user
 from ..core.security import get_password_hash
 
 router = APIRouter(prefix="/api/admin/faculty", tags=["admin-faculty"])
@@ -16,10 +17,16 @@ class FacultyCreate(BaseModel):
     phone: str = ""
 
 class FacultyUpdate(BaseModel):
-    name: str = None
-    email: str = None
-    department: str = None
-    phone: str = None
+    name: Optional[str] = None
+    email: Optional[str] = None
+    department: Optional[str] = None
+    phone: Optional[str] = None
+
+async def get_admin_user(current_user: dict = Depends(get_current_user)):
+    """Verify admin role"""
+    if current_user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return current_user
 
 @router.get("")
 async def list_faculty(current_user: dict = Depends(get_admin_user)):
