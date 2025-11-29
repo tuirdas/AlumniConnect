@@ -395,53 +395,59 @@ export default function ManageEvents() {
           </div>
         ) : (
           <div className="space-y-4">
-            {events.map((event) => (
-              <div key={event.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
-                <div className="flex justify-between items-start mb-4">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-bold text-gray-900">{event.title}</h3>
-                    <p className="text-sm text-gray-600 mt-1">{event.description.substring(0, 150)}...</p>
+            {events.map((event) => {
+              const status = event.status || 'pending'
+              const eventDate = event.event_date ? new Date(event.event_date).toLocaleDateString() : 'TBD'
+              const description = event.description || ''
+              
+              return (
+                <div key={event.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-bold text-gray-900">{event.title}</h3>
+                      <p className="text-sm text-gray-600 mt-1">{description.substring(0, 150)}...</p>
+                    </div>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ml-4 ${
+                      status === 'approved' 
+                        ? 'bg-green-100 text-green-800'
+                        : status === 'pending'
+                        ? 'bg-yellow-100 text-yellow-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      {status.charAt(0).toUpperCase() + status.slice(1)}
+                    </span>
                   </div>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ml-4 ${
-                    event.status === 'approved' 
-                      ? 'bg-green-100 text-green-800'
-                      : event.status === 'pending'
-                      ? 'bg-yellow-100 text-yellow-800'
-                      : 'bg-red-100 text-red-800'
-                  }`}>
-                    {event.status.charAt(0).toUpperCase() + event.status.slice(1)}
-                  </span>
-                </div>
 
-                <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
-                  <div>📍 {event.location}</div>
-                  <div>🕐 {new Date(event.event_date).toLocaleDateString()}</div>
-                  <div>🎯 {event.event_type}</div>
-                  {event.is_paid && <div>💰 ₹{event.fee_amount}</div>}
-                </div>
-
-                {event.status !== 'approved' && (
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleApprove(event.id)}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
-                      style={{ backgroundColor: '#16A34A' }}
-                    >
-                      <CheckCircle size={16} />
-                      Approve
-                    </button>
-                    <button
-                      onClick={() => handleReject(event.id)}
-                      className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
-                      style={{ backgroundColor: '#DC2626' }}
-                    >
-                      <XCircle size={16} />
-                      Reject
-                    </button>
+                  <div className="grid grid-cols-2 gap-4 text-sm text-gray-600 mb-4">
+                    <div>📍 {event.location || 'TBD'}</div>
+                    <div>🕐 {eventDate}</div>
+                    <div>🎯 {event.event_type || 'Offline'}</div>
+                    {event.is_paid && <div>💰 ₹{event.fee_amount || 0}</div>}
                   </div>
-                )}
-              </div>
-            ))}
+
+                  {status !== 'approved' && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleApprove(event.id)}
+                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                        style={{ backgroundColor: '#16A34A' }}
+                      >
+                        <CheckCircle size={16} />
+                        Approve
+                      </button>
+                      <button
+                        onClick={() => handleReject(event.id)}
+                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                        style={{ backgroundColor: '#DC2626' }}
+                      >
+                        <XCircle size={16} />
+                        Reject
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
       </div>
