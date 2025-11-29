@@ -49,10 +49,8 @@ export default function ManageEvents() {
   const fetchEvents = async () => {
     try {
       setLoading(true)
-      const url = statusFilter 
-        ? `/api/faculty/events?status_filter=${statusFilter}`
-        : '/api/faculty/events'
-      const response = await api.get(url)
+      // Fetch ALL events (not filtered by department)
+      const response = await api.get('/api/events')
       setEvents(response.data)
     } catch (err) {
       console.error('Error fetching events:', err)
@@ -92,7 +90,8 @@ export default function ManageEvents() {
         location: form.location,
         event_type: form.event_type,
         is_paid: form.is_paid,
-        fee_amount: form.is_paid ? form.fee_amount : 0
+        fee_amount: form.is_paid ? form.fee_amount : 0,
+        image: imagePreview || ""
       }
       
       await api.post('/api/faculty/events', eventData)
@@ -194,7 +193,7 @@ export default function ManageEvents() {
                 <label className="block text-sm font-medium text-gray-900 mb-2">Event Image (Optional)</label>
                 <div className="flex gap-4">
                   <div
-                    onClick={() => fileInputRef.current?.click()}
+                    onClick={() => !uploading && fileInputRef.current?.click()}
                     className="w-32 h-32 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center cursor-pointer hover:border-gray-400 transition-colors bg-gray-50"
                   >
                     {imagePreview ? (
@@ -421,7 +420,7 @@ export default function ManageEvents() {
                   {event.is_paid && <div>💰 ₹{event.fee_amount}</div>}
                 </div>
 
-                {event.status === 'pending' && (
+                {event.status !== 'approved' && (
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleApprove(event.id)}

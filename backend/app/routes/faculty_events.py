@@ -17,6 +17,7 @@ class EventCreateRequest(BaseModel):
     event_type: str = "Offline"
     is_paid: bool = False
     fee_amount: int = 0
+    image: Optional[str] = None
 
 
 class EventUpdateRequest(BaseModel):
@@ -86,8 +87,9 @@ async def create_faculty_event(
         "department": department,
         "created_by": ObjectId(str(current_user["_id"])),
         "created_by_role": "faculty",
-        "status": "pending",
-        "approved": False,
+        "status": "approved",
+        "approved": True,
+        "image": request.image or "",
         "attendees": [],
         "created_at": datetime.utcnow()
     }
