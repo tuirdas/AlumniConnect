@@ -17,6 +17,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/admin/dashboard' },
+    { icon: Users, label: 'Add Faculty', path: '/admin/add-faculty' },
+    { icon: Users, label: 'Add Alumni', path: '/admin/add-alumni' },
     { icon: Users, label: 'Alumni Accounts', path: '/admin/alumni' },
     { icon: Users, label: 'Approve Registrations', path: '/admin/registrations' },
     { icon: Calendar, label: 'Manage Events', path: '/admin/events' },

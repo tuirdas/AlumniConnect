@@ -318,6 +318,28 @@ function AdminDashboard() {
           <h2 className="text-xl font-bold text-gray-900 mb-6">Management Tools</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <button
+              onClick={() => navigate('/admin/add-faculty')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Users className="w-6 h-6 text-blue-600" />
+                <h3 className="font-semibold text-gray-900">Add Faculty</h3>
+              </div>
+              <p className="text-sm text-gray-600">Add new faculty member manually</p>
+            </button>
+
+            <button
+              onClick={() => navigate('/admin/add-alumni')}
+              className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
+            >
+              <div className="flex items-center gap-3 mb-2">
+                <Users className="w-6 h-6 text-green-600" />
+                <h3 className="font-semibold text-gray-900">Add Alumni</h3>
+              </div>
+              <p className="text-sm text-gray-600">Add new alumni with detailed profile</p>
+            </button>
+
+            <button
               onClick={() => navigate('/admin/alumni')}
               className="p-6 bg-white border border-gray-200 rounded-lg hover:shadow-lg transition-shadow text-left"
             >
