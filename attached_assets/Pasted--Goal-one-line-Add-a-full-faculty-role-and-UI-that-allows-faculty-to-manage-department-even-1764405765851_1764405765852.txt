@@ -1,0 +1,350 @@
+## Goal (one line)
+
+Add a full `faculty` role and UI that allows faculty to manage department events, jobs, achievements, newsletters, notices, departmental alumni verification, approvals, communication, discussion moderation and department analytics  with rolebased access and admincontrolled faculty onboarding.
+
+
+
+## High level rules
+
+* `faculty` is a firstclass role in `users` collection (`role: faculty`).
+* Faculty can only manage content **within their department**. No access to other departments data.
+* Faculty cannot access Adminonly features (global student master upload, payment configuration, system secrets).
+* Faculty accounts are **created by Admin** (Admin creates faculty user with email and department). No public faculty selfsignup.
+* All sensitive operations require JWT with `role: faculty` and `department` check.
+
+
+
+## Environment variables (add to Replit secrets)
+
+```
+MONGO_URI=<mongodbconnectionstring>
+JWT_SECRET=<randomstring>
+ADMIN_EMAIL=<admin@email>
+ADMIN_PASSWORD_HASH=<bcrypt hash>
+CLOUDINARY_URL=<cloudinary url>
+SMTP_HOST=smtp.zoho.com #use Zoho Mail SMTP server
+SMTP_PORT=587
+SMTP_USER=<smtp user>
+SMTP_PASS=<smtp password>
+FRONTEND_URL=http://localhost:5173
+BACKEND_URL=http://localhost:8000
+```
+
+
+
+## Database schema updates (MongoDB)
+
+**users**
+
+```json
+{
+  _id: ObjectId,
+  name: Dr. Rahul,
+  email: rahul@college.edu,
+  password_hash: ...,
+  role: faculty | admin | alumni | student,
+  department: CSE,
+  membership_status: active | unpaid,  // still used for alumni/student rules only acceplicabel only alumni/student rules
+  created_at: ISODate,
+  is_blocked: false
+}
+```
+File uploads:
+
+✔ Use Cloudinary
+
+**events**
+Add fields:
+
+```json
+{
+  created_by: ObjectId,
+  created_by_role: faculty | alumni | student,
+  department: CSE,
+  status: draft | pending | approved | rejected,
+  attachments: [ { type:image|pdf, url: ...} ],
+  ...
+}
+```
+
+**jobs**
+Add fields:
+
+```json
+{
+  created_by: ObjectId,
+  department: CSE,
+  status: pending | approved | rejected,
+  ...
+}
+```
+
+**newsletters**
+
+```json
+{
+  title,fileUrl,department,published: boolean,created_by, created_at,downloads: int
+}
+```
+
+**achievements**
+
+```json
+{
+  title,type:student|alumni|award|publication|project|research,department,date,description,imageUrl,createdBy
+}
+```
+
+**discussions**
+
+```json
+{
+  department,topic,posts:[{authorId,text,createdAt,isBlocked}], moderators:[facultyId,...]
+}
+```
+
+**analytics (optional)**
+Store aggregated counters or compute on the fly via queries.
+
+
+
+## Faculty onboarding flows (must implement)
+
+**Admin creates faculty**
+
+* Endpoint: `POST /admin/faculty/create`
+* Body: `{ name, email, department }`
+* Creates a user with `role: faculty`, generates a random temporary password (or sets `must_set_password: true`) and sends invite email with a secure onetime link to set password.
+
+**Faculty activation**:
+
+* Faculty follows invite link → sets password → logs in.
+
+
+
+## Frontend  New pages & components
+
+**Folder:** `frontend/src/pages/Faculty/`
+
+* `FacultyDashboard.tsx`  shows stats cards (Events, Jobs, Achievements, Newsletters, Alumni count)
+* `ManageEvents.tsx`  table/list for department events (filters by status). Buttons: Approve / Edit / Reject / Upload photos/PDFs.
+* `EventEditor.tsx`  create/edit event form with image/pdf upload.
+* `ManageJobs.tsx`  list of department job posts, add/edit job form, approve/reject student/alumni posts.
+* `ManageNewsletters.tsx`  upload newsletter (PDF/image), preview, publish/unpublish, view download count.
+* `ManageAchievements.tsx`  add achievement form (type select), upload photo/document.
+* `ManageAlumni.tsx`  list department alumni; actions: verify alumni, block/unblock, add alumni (manual), send verification email.
+* `DepartmentNotices.tsx`  post department notices/announcements.
+* `DiscussionModeration.tsx`  department discussion topics list, view posts, block/unblock posts/users.
+* `FacultySettings.tsx`  profile, notification preferences.
+
+**Shared components**
+
+* `ConfirmModal.tsx`, `UploadInput.tsx`, `StatsCard.tsx`, `DataTable.tsx`, `Toast.tsx`.
+
+**UX details**
+
+* Use the same visual language as the portal (colors, icons, cards).
+* Use forms with validation (reacthookform + zod).
+* Provide loading spinners on API calls and success/error toasts.
+* File upload preview and progress bar. Limit: 10MB.
+
+
+
+## Backend  New/updated FastAPI routes
+
+**Auth / Faculty**
+
+* `POST /admin/faculty/create`  Admin creates faculty user (sends invite email).
+* `POST /auth/setpassword`  onetime set password for invited faculty.
+* `GET /faculty/dashboard`  returns department stats (events count by status, job application numbers, top achievers, newsletter downloads, alumni count). Protected: facultyonly.
+
+**Events**
+
+* `POST /faculty/events`  create event (facultyonly, department set automatically)
+* `PATCH /faculty/events/{id}`  update event (facultyonly, must belong to same department)
+* `GET /faculty/events`  list events for department
+* `POST /faculty/events/{id}/approve`  change status to approved
+* `POST /faculty/events/{id}/reject`  change status to rejected
+* `POST /faculty/events/{id}/attachments`  upload images/PDFs
+
+**Jobs**
+
+* `POST /faculty/jobs`  create job (department)
+* `PATCH /faculty/jobs/{id}`  edit
+* `GET /faculty/jobs`  list department jobs
+* `POST /faculty/jobs/{id}/approve`  approve student/alumni job posts
+
+**Newsletters**
+
+* `POST /faculty/newsletters`  upload newsletter file, metadata
+* `GET /faculty/newsletters`  list
+* `POST /faculty/newsletters/{id}/publish`  publish/unpublish
+* `GET /faculty/newsletters/{id}/download`  increments download count and returns file URL (protected/public as required)
+
+**Achievements**
+
+* `POST /faculty/achievements`  create achievement (upload image)
+* `GET /faculty/achievements`  list for department
+
+**Alumni**
+
+* `GET /faculty/alumni`  list department alumni
+* `POST /faculty/alumni/verify`  manually verify an alumni record
+* `POST /faculty/alumni/block`  block an alumni (prevent login/actions)
+
+**Announcements & Communication**
+
+* `POST /faculty/announcements`  send announcement to department members
+* `POST /faculty/announcements/email`  optional: send email via SMTP to department
+
+**Discussion moderation**
+
+* `GET /faculty/discussions`  list department discussions
+* `POST /faculty/discussions/{id}/block`  block post
+* `POST /faculty/discussions/{id}/unblock`
+
+**Utilities**
+
+* `GET /faculty/analytics`  aggregated stats (return JSON for charts)
+
+**Security**
+
+* Each route must validate JWT and then `user.role === faculty` and `user.department === resource.department` (or use middleware/dependency).
+
+
+
+## File uploads & storage
+
+* Use Cloudinary or S3 for attachments. Provide a backend route that accepts `UploadFile` and forwards to Cloudinary. Returns URL stored in DB.
+* Allowed file types: images `jpg,png,webp` and PDF. Max size: 10MB.
+* Backend route: `POST /upload` (accepts multipart, returns `{url}`).
+
+
+
+## Email (SMTP) integration
+
+* Implement backend util `emailer.send_email(to, subject, html, attachments=[])` using SMTP creds above.
+* Use for:
+
+  * Faculty invite + password set link
+  * Announcement broadcast
+  * Newsletter publish notification
+  * Verification emails for alumni
+
+
+
+## Analytics (Faculty dashboard)
+
+Faculty dashboard `GET /faculty/analytics` must return:
+
+```json
+{
+  events: { total: X, upcoming: Y, approved: Z, pending: P },
+  jobs: { total: A, approved: B, applicants: C },
+  achievements: { total: D, top_achievers: [{name, description, metric}] },
+  newsletter_downloads: { total: N, by_month: [...] },
+  alumni_count: M
+}
+```
+
+Frontend draws charts (Recharts or simple svg) and stat cards.
+
+
+
+## Discussion moderation & communication tools
+
+* Add a simple discussion board for department topics with posts and replies.
+* Faculty moderation controls: hide/block post, flag user, pin post.
+* Bulk email announcements: POST `/faculty/announcements/email` accepts subject & body and sends to department emails (batch with rate limit).
+
+
+
+## Frontend & Backend file/folder structure (suggestion)
+
+**frontend/**
+
+```
+src/
+  pages/Faculty/
+    FacultyDashboard.tsx
+    ManageEvents.tsx
+    EventEditor.tsx
+    ManageJobs.tsx
+    ManageNewsletters.tsx
+    ManageAchievements.tsx
+    ManageAlumni.tsx
+    DiscussionModeration.tsx
+  components/
+    UploadInput.tsx
+    StatsCard.tsx
+    DataTable.tsx
+    ConfirmModal.tsx
+    Toast.tsx
+  api/
+    faculty.ts
+```
+
+**backend/**
+
+```
+app/
+  main.py
+  deps.py
+  config.py
+  routers/
+    faculty.py
+    upload.py
+  models/
+    user.py
+    event.py
+    job.py
+    newsletter.py
+    achievement.py
+  services/
+    emailer.py
+    cloudinary.py
+    analytics.py
+  utils/
+    auth.py
+```
+
+
+
+## Acceptance checklist (what “done” looks like)
+
+* [ ] Admin can create faculty user and send invite email.
+* [ ] Faculty can set password from invite link and login.
+* [ ] Faculty dashboard exists and shows analytics and stat cards.
+* [ ] Faculty can create/edit/approve/reject events for their department.
+* [ ] Faculty can upload attachments (images/pdf) to events and newsletters.
+* [ ] Faculty can post/approve/reject department job posts.
+* [ ] Faculty can create newsletters, preview and publish; download count tracked.
+* [ ] Faculty can add achievements with category and image.
+* [ ] Faculty can view, verify, block department alumni records.
+* [ ] Faculty can send announcements and broadcast emails to their department.
+* [ ] Discussion moderation works (block/unblock posts).
+* [ ] All faculty APIs enforce `role: faculty` and `department` checks.
+* [ ] UI has proper toasts, loading states, and input validation.
+* [ ] All file uploads are stored (Cloudinary or local) and links saved in DB.
+
+
+
+## Developer notes / implementation tips
+
+* Use FastAPI dependency injection for role checks:
+
+```python
+def faculty_required(user=Depends(get_current_user)):
+    if user.role = faculty:
+        raise HTTPException(status_code=403, detail=Faculty access only)
+    return user
+```
+
+* For department checks, compare `user.department` to `resource.department` before updates.
+* For analytics, preaggregate via MongoDB `$group` pipelines for speed.
+* Use background tasks for email sending to avoid blocking the request.
+* Use paginated endpoints for lists.
+* For invite link, use a shortlived signed JWT to allow password creation.
+
+updates carefully No other functionality will be touched.
+Do NOT change any other code anywhere else in the repository.
