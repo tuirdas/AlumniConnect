@@ -2,7 +2,7 @@ import { useAuth } from '../App'
 import { Link } from 'react-router-dom'
 import Card from '../components/Card'
 import Badge from '../components/Badge'
-import { Calendar, Briefcase, User, AlertTriangle, CreditCard, ArrowRight } from 'lucide-react'
+import { Calendar, Briefcase, User, AlertTriangle, CreditCard, ArrowRight, Image, Award, Mail, Users } from 'lucide-react'
 import { useState } from 'react'
 import { createPaymentOrder, verifyPayment, openRazorpayCheckout } from '../services/payments'
 
@@ -132,89 +132,174 @@ function Dashboard() {
         )}
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className={`grid gap-6 ${isFaculty ? 'md:grid-cols-1 lg:grid-cols-2' : 'md:grid-cols-2'}`}>
         <Card>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
           </div>
           <div className="space-y-3">
-            <Link
-              to="/events"
-              className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Calendar className="w-5 h-5 text-primary" />
-                <span className="font-medium text-gray-900">Browse Events</span>
-              </div>
-              <ArrowRight className="w-5 h-5 text-gray-400" />
-            </Link>
+            {isFaculty ? (
+              <>
+                <Link
+                  to="/faculty-profile"
+                  className="flex items-center justify-between p-4 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <User className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-primary">Edit Faculty Profile</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-primary" />
+                </Link>
 
-            <Link
-              to="/jobs"
-              className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <Briefcase className="w-5 h-5 text-primary" />
-                <span className="font-medium text-gray-900">View Jobs</span>
-              </div>
-              <ArrowRight className="w-5 h-5 text-gray-400" />
-            </Link>
+                <Link
+                  to="/faculty/events"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Calendar className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Manage Events</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
 
-            {!isStudent && isPaidMember && (
-              <Link
-                to="/jobs/create"
-                className="flex items-center justify-between p-4 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <Briefcase className="w-5 h-5 text-primary" />
-                  <span className="font-medium text-primary">Post a Job</span>
-                </div>
-                <ArrowRight className="w-5 h-5 text-primary" />
-              </Link>
+                <Link
+                  to="/faculty/jobs"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Briefcase className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Manage Jobs</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+
+                <Link
+                  to="/faculty/alumni"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Users className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Manage Alumni</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+
+                <Link
+                  to="/faculty/gallery"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Image className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Gallery</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+
+                <Link
+                  to="/faculty/achievements"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Award className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Achievements</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+
+                <Link
+                  to="/faculty/newsletter"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Newsletter</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/events"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Calendar className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Browse Events</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+
+                <Link
+                  to="/jobs"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <Briefcase className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">View Jobs</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+
+                {!isStudent && isPaidMember && (
+                  <Link
+                    to="/jobs/create"
+                    className="flex items-center justify-between p-4 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Briefcase className="w-5 h-5 text-primary" />
+                      <span className="font-medium text-primary">Post a Job</span>
+                    </div>
+                    <ArrowRight className="w-5 h-5 text-primary" />
+                  </Link>
+                )}
+
+                <Link
+                  to="/profile"
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <User className="w-5 h-5 text-primary" />
+                    <span className="font-medium text-gray-900">Edit Profile</span>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-gray-400" />
+                </Link>
+              </>
             )}
+          </div>
+        </Card>
 
-            <Link
-              to="/profile"
-              className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-            >
-              <div className="flex items-center gap-3">
-                <User className="w-5 h-5 text-primary" />
-                <span className="font-medium text-gray-900">Edit Profile</span>
+        {!isFaculty && (
+          <Card>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Profile</h2>
+            <div className="space-y-4">
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-gray-600">Department</span>
+                <span className="font-medium text-gray-900">{user.department}</span>
               </div>
-              <ArrowRight className="w-5 h-5 text-gray-400" />
-            </Link>
-          </div>
-        </Card>
-
-        <Card>
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Profile</h2>
-          <div className="space-y-4">
-            <div className="flex justify-between py-2 border-b border-gray-100">
-              <span className="text-gray-600">Department</span>
-              <span className="font-medium text-gray-900">{user.department}</span>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-gray-600">Registration No.</span>
+                <span className="font-medium text-gray-900">{user.registration_number}</span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-gray-600">Email</span>
+                <span className="font-medium text-gray-900">{user.email}</span>
+              </div>
+              <div className="flex justify-between py-2 border-b border-gray-100">
+                <span className="text-gray-600">Role</span>
+                <Badge variant={user.role === 'alumni' ? 'success' : 'primary'}>
+                  {user.role}
+                </Badge>
+              </div>
+              <div className="flex justify-between py-2">
+                <span className="text-gray-600">Membership</span>
+                <Badge variant={isPaidMember ? 'success' : 'danger'}>
+                  {user.membership_status}
+                </Badge>
+              </div>
             </div>
-            <div className="flex justify-between py-2 border-b border-gray-100">
-              <span className="text-gray-600">Registration No.</span>
-              <span className="font-medium text-gray-900">{user.registration_number}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-gray-100">
-              <span className="text-gray-600">Email</span>
-              <span className="font-medium text-gray-900">{user.email}</span>
-            </div>
-            <div className="flex justify-between py-2 border-b border-gray-100">
-              <span className="text-gray-600">Role</span>
-              <Badge variant={user.role === 'alumni' ? 'success' : 'primary'}>
-                {user.role}
-              </Badge>
-            </div>
-            <div className="flex justify-between py-2">
-              <span className="text-gray-600">Membership</span>
-              <Badge variant={isPaidMember ? 'success' : 'danger'}>
-                {user.membership_status}
-              </Badge>
-            </div>
-          </div>
-        </Card>
+          </Card>
+        )}
       </div>
     </div>
   )
