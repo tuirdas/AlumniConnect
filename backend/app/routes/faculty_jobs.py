@@ -29,6 +29,9 @@ async def list_faculty_jobs(
         raise HTTPException(status_code=500, detail="Database unavailable")
     
     department = current_user.get("department")
+    if not department:
+        return []
+    
     query = {"department": department}
     if status_filter:
         query["status"] = status_filter

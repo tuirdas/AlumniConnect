@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import os
 from .db import connect_to_mongo, close_mongo_connection
 from .routes import auth, payments, webhooks, events, jobs, admin, notifications, alumni, applications, analytics, announcements, donations, donations_admin, profile, faculty, content
-from .routes import faculty_admin, faculty_dashboard, faculty_events, faculty_jobs, faculty_announcements, faculty_activity
+from .routes import faculty_admin, faculty_dashboard, faculty_events, faculty_jobs, faculty_announcements, faculty_activity, faculty_newsletters, faculty_achievements
 
 
 @asynccontextmanager
@@ -58,6 +58,8 @@ app.include_router(faculty_events.router)
 app.include_router(faculty_jobs.router)
 app.include_router(faculty_announcements.router)
 app.include_router(faculty_activity.router)
+app.include_router(faculty_newsletters.router)
+app.include_router(faculty_achievements.router)
 app.include_router(notifications.router)
 app.include_router(alumni.router)
 app.include_router(applications.router)
