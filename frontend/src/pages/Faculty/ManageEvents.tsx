@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Loader2, CheckCircle, XCircle, Plus, X, Trash2, Calendar, MapPin } from 'lucide-react'
+import { Loader2, CheckCircle, XCircle, Plus, X, Trash2, Calendar, MapPin, Clock, Users, Video } from 'lucide-react'
 import { useAuth } from '../../App'
 import api from '../../services/api'
 import Card from '../../components/Card'
@@ -422,18 +422,26 @@ export default function ManageEvents() {
         ) : (
           <div className="space-y-4">
             {getFilteredEvents().map((event) => {
-              const eventDate = event.event_date ? new Date(event.event_date) : new Date()
+              const eventDate = new Date(event.event_date)
               const description = event.description || ''
+              const eventType = event.event_type === 'Online' ? 'Online' : 'Offline'
+              
+              const formatDate = (dateString: string) => {
+                return new Date(dateString).toLocaleDateString('en-IN', {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })
+              }
               
               return (
-                <div key={event.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-gray-100">
+                <div key={event.id} className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col h-full border border-gray-100">
                   {/* Image Header */}
-                  <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
+                  <div className="relative h-48 w-full overflow-hidden group bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
                     {event.image ? (
                       <img 
                         src={event.image} 
                         alt={event.title} 
-                        className="w-full h-full object-cover" 
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
                       />
                     ) : (
                       <div className="text-center">
@@ -441,19 +449,22 @@ export default function ManageEvents() {
                         <p className="text-gray-400 text-sm mt-2">No image</p>
                       </div>
                     )}
+
+                    {/* Dark Gradient Overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
                     
                     {/* Status Badge */}
                     <div className="absolute top-3 left-3 flex gap-2">
-                      <div className={`${event.approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} text-white/90 px-3 py-1 rounded-full text-xs font-semibold`}>
+                      <div className={`${event.approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} px-3 py-1 rounded-full text-xs font-semibold`}>
                         {event.approved ? '✓ Approved' : '⏳ Pending'}
                       </div>
                     </div>
 
                     {/* Event Type */}
                     <div className="absolute top-3 right-3 flex gap-2">
-                      <div className={`${event.event_type === 'Online' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'} px-3 py-1 rounded-full text-xs font-semibold`}>
-                        {event.event_type || 'Offline'}
+                      <div className={`${eventType === 'Online' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'} px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1`}>
+                        {eventType === 'Online' ? <Video size={12} /> : <MapPin size={12} />}
+                        {eventType}
                       </div>
                     </div>
 
@@ -467,25 +478,25 @@ export default function ManageEvents() {
                   </div>
 
                   {/* Content */}
-                  <div className="p-5">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2">{event.title}</h3>
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">{description}</p>
-                    
-                    <div className="space-y-2 text-sm text-gray-600 mb-4">
-                      <div className="flex items-center gap-2">
-                        <MapPin size={14} className="text-gray-400" />
-                        <span className="truncate">{event.location || 'TBD'}</span>
-                      </div>
-                      {event.is_paid && (
+                  <div className="p-5 flex-grow flex flex-col">
+                    <div className="mb-auto">
+                      <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2">{event.title}</h3>
+                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">{description}</p>
+                      
+                      <div className="space-y-2 text-sm text-gray-500">
                         <div className="flex items-center gap-2">
-                          <span className="text-gray-400">💰</span>
-                          <span>₹{event.fee_amount || 0}</span>
+                          <Clock size={14} className="text-gray-400" />
+                          <span>{formatDate(event.event_date)}</span>
                         </div>
-                      )}
+                        <div className="flex items-center gap-2">
+                          <MapPin size={14} className="text-gray-400" />
+                          <span className="truncate">{event.location}</span>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex gap-2 pt-2">
+                    <div className="mt-5 pt-4 border-t border-gray-100 flex gap-2 flex-wrap">
                       {!event.approved && (
                         <>
                           <button
@@ -509,7 +520,7 @@ export default function ManageEvents() {
                       {event.created_by === user?.id && (
                         <button
                           onClick={() => handleDelete(event.id)}
-                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors hover:opacity-80"
+                          className={`flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-white font-medium transition-colors hover:opacity-80 ${!event.approved ? 'flex-1' : ''}`}
                           style={{ backgroundColor: '#DC2626' }}
                           title="Delete this event"
                         >
