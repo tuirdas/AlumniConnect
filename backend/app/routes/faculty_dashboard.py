@@ -101,6 +101,9 @@ async def get_faculty_alumni(
         raise HTTPException(status_code=500, detail="Database unavailable")
     
     department = current_user.get("department")
+    if not department:
+        return []
+    
     alumni = await db.users.find({"department": department, "role": "alumni"}).sort("name", 1).to_list(None)
     
     return [
