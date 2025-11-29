@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Loader2, CheckCircle, XCircle, Plus, X, Trash2 } from 'lucide-react'
+import { Loader2, CheckCircle, XCircle, Plus, X, Trash2, Calendar, MapPin } from 'lucide-react'
 import { useAuth } from '../../App'
 import api from '../../services/api'
 import Card from '../../components/Card'
