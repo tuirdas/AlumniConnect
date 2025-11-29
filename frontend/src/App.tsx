@@ -9,9 +9,7 @@ import EventDetails from './pages/EventDetails'
 import Jobs from './pages/Jobs'
 import JobCreate from './pages/JobCreate'
 import Profile from './pages/Profile'
-import Faculty from './pages/Faculty'
 import Alumni from './pages/Alumni'
-import AdminLayout from './components/AdminLayout'
 import AdminDashboard from './pages/Admin/AdminDashboard'
 import StudentDataUpload from './pages/Admin/StudentDataUpload'
 import AlumniAccounts from './pages/Admin/AlumniAccounts'
@@ -26,6 +24,8 @@ import MassEmails from './pages/Admin/MassEmails'
 import ContentManager from './pages/Admin/ContentManager'
 import AddFaculty from './pages/Admin/AddFaculty'
 import AddAlumni from './pages/Admin/AddAlumni'
+import FacultyDirectory from './pages/FacultyDirectory'
+import FacultyDetails from './pages/FacultyDetails'
 import Donate from './pages/Donate'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -124,7 +124,8 @@ function App() {
             <Route path="/jobs" element={isAuthenticated ? <Jobs /> : <Navigate to="/login" />} />
             <Route path="/jobs/create" element={isAuthenticated ? <JobCreate /> : <Navigate to="/login" />} />
             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
-            <Route path="/faculty" element={isAuthenticated ? <Faculty /> : <Navigate to="/login" />} />
+            <Route path="/faculty" element={isAuthenticated ? <FacultyDirectory /> : <Navigate to="/login" />} />
+            <Route path="/faculty/:id" element={isAuthenticated ? <FacultyDetails /> : <Navigate to="/login" />} />
             <Route path="/alumni" element={isAuthenticated ? <Alumni /> : <Navigate to="/login" />} />
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />

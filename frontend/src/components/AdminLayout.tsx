@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../App'
 import { 
   Users, Calendar, Briefcase, Megaphone, Home, Image, CreditCard, 
-  Mail, LayoutDashboard, Menu, X, LogOut, ChevronDown
+  Mail, LayoutDashboard, Menu, X, LogOut
 } from 'lucide-react'
 
 interface AdminLayoutProps {

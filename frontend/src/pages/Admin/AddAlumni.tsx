@@ -94,7 +94,7 @@ export default function AddAlumni() {
         role: 'alumni'
       }
 
-      const response = await api.post('/api/admin/users', payload)
+      await api.post('/api/admin/users', payload)
 
       setCreatedAlumni(form)
       setSuccess(true)

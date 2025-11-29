@@ -7,7 +7,7 @@ import Badge from '../../components/Badge'
 import { 
   Users, CreditCard, Calendar, Briefcase, 
   Check, Loader2, LogOut, RefreshCw, Upload,
-  FileText, Megaphone, Image, Gift, Mail, Settings, BarChart3, CheckCircle
+  FileText, Megaphone, Image, Gift, Mail, Settings, CheckCircle
 } from 'lucide-react'
 
 interface DashboardStats {

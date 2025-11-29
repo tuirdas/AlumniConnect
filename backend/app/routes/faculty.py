@@ -1,9 +1,42 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from typing import Optional, Any
+from bson import ObjectId
 from ..db import get_database
 from ..deps import get_current_user
 
 router = APIRouter(prefix="/api/faculty", tags=["faculty"])
+
+
+@router.get("/{faculty_id}")
+async def get_faculty_by_id(
+    faculty_id: str,
+    current_user = Depends(get_current_user)
+):
+    """Get faculty member by ID"""
+    db = get_database()
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database unavailable")
+
+    try:
+        faculty = await db.users.find_one({"_id": ObjectId(faculty_id), "role": "faculty"})
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid faculty ID")
+
+    if not faculty:
+        raise HTTPException(status_code=404, detail="Faculty not found")
+
+    return {
+        "id": str(faculty["_id"]),
+        "name": faculty["name"],
+        "department": faculty["department"],
+        "email": faculty["email"],
+        "phone": faculty.get("phone"),
+        "profile_photo_url": faculty.get("profile_photo_url"),
+        "professional": faculty.get("professional"),
+        "bio": faculty.get("bio"),
+        "location": faculty.get("location"),
+        "designation": faculty.get("professional", {}).get("designation") if faculty.get("professional") else None
+    }
 
 
 @router.get("")
