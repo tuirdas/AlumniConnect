@@ -1,0 +1,276 @@
+Add All Missing UI Screens & Integrations**
+
+### *(Paste this entire prompt into Replit)*
+
+
+
+# 🚀 **TASK: Implement Missing UI Screens + Integrations for Alumni Portal**
+
+You are updating a fullstack Alumni Portal project with:
+
+* **Frontend:** React + TypeScript + Vite + Tailwind
+* **Backend:** FastAPI + MongoDB (Motor)
+* **Auth:** JWT
+* **Roles:** Student, Alumni, Faculty, Admin
+* **Payments:** Razorpay
+
+Your job is to **add all missing UI pages, routes, components, and API integrations**, and ensure all screens work with protected rolebased access.
+
+
+
+# 📌 **MAIN OBJECTIVE**
+
+Implement **all missing UI features** listed below and connect them to existing backend API endpoints.
+Follow the project’s current design style: Tailwind, clean UI, Lucide icons, responsive layout.
+
+
+
+# 🧩 **FEATURE SET TO IMPLEMENT**
+
+
+
+## **ADMIN  Missing UI Screens**
+
+### 1. Student Import History
+
+**Route:** `/admin/student/importhistory`
+
+* Show history of uploaded student datasets
+* Columns: file name, upload date, processed count, errors
+* Buttons: *View Log*, *Retry Import*
+
+### 2. Faculty Management
+
+**Route:** `/admin/faculty/manage`
+
+* List all faculty
+* Add/Edit/Delete faculty
+* Protected fields: name, email, department
+* Reset password modal
+
+### 3. Newsletter Management
+
+**Route:** `/admin/newsletters/all`
+
+* Show all newsletters
+* Upload new newsletter (PDF)
+* Publish/Unpublish
+
+### 4. Advanced Analytics
+
+**Route:** `/admin/analytics/advanced`
+
+* Charts: events, jobs, users
+* Filters: department, year, type
+* Export CSV
+
+
+
+## **FACULTY  Missing UI Screens**
+
+### 5. Pending Event Approvals
+
+**Route:** `/faculty/events/pending`
+
+* List pending event proposals
+* Approve/Reject
+* Preview modal
+
+### 6. Pending Job Approvals
+
+**Route:** `/faculty/jobs/pending`
+
+* List all pending alumni job posts
+* Job detail preview
+* Approve/Reject
+
+### 7. Achievement Management
+
+**Route:** `/faculty/achievements/manage`
+
+* Create/Edit/View achievements
+* Publish to achievement board
+
+### 8. Newsletter Upload
+
+**Route:** `/faculty/newsletters/upload`
+
+* Upload PDF newsletters
+* Add description/tags
+
+### 9. Alumni Verification
+
+**Route:** `/faculty/alumni/verify`
+
+* List pending alumni
+* Approve/Reject
+* View profile details modal
+
+
+
+## **STUDENT  Missing UI Screens**
+
+### 10. Event Participation History
+
+**Route:** `/student/events/participation`
+
+* Events attended
+* Status
+* Download certificate (if available)
+
+### 11. Achievement Submission
+
+**Route:** `/student/achievements/add`
+
+* Submit achievement
+* Upload image
+* Track status (pending/approved/rejected)
+
+
+
+## **ALUMNI  Missing UI Screens**
+
+### 12. Professional Profile Editor
+
+**Route:** `/alumni/profile/editprofessional`
+
+* Organization
+* Role
+* Experience
+* Skills
+* Resume upload
+
+### 13. Department Network
+
+**Route:** `/alumni/network/department`
+
+* Filter alumni by department
+* Search with autocomplete
+* Contact card
+
+### 14. Manage Jobs (Alumni)
+
+**Route:** `/alumni/jobs/manage`
+
+* Add job
+* Edit job
+* View status (pending/approved/rejected)
+
+
+
+## **GLOBAL (All Roles)**
+
+### 15. Notification Center
+
+**Route:** `/notifications/all`
+
+* Display notifications
+* Mark as read
+* Unread count badge on navbar
+
+### 16. Security Settings
+
+**Route:** `/settings/security`
+
+* Change password form
+* Logout All Sessions
+* Optional: 2FA placeholder UI
+
+
+
+# 🔐 **ROLEBASED ACCESS MUST BE ENFORCED**
+
+Add secure guards:
+
+* Admin: `/admin/**`
+* Faculty: `/faculty/**`
+* Student: `/student/**`
+* Alumni: `/alumni/**`
+* Public: `/auth/**`, `/events`, `/jobs`
+
+Use existing JWT logic:
+
+* Redirect unauthorized users to login page.
+* Automatically refresh user details on route change.
+
+
+
+# 📡 **API INTEGRATION REQUIREMENTS**
+
+For each new screen:
+
+* Create **services/** API file
+* Add **error toasts**, **loading states**, and **empty screens**
+* Use builtin auth token middleware
+* Use backend endpoints exactly as provided:
+
+  * `/api/admin/*`
+  * `/api/faculty/*`
+  * `/api/alumni/*`
+  * `/api/student/*`
+  * `/api/notifications`
+  * `/api/auth/*`
+
+Ensure all API calls use `VITE_BACKEND_URL`.
+
+
+
+# 🎨 **UI REQUIREMENTS**
+
+* Use Tailwind CSS.
+* Use Lucide icons.
+* Use reusable components:
+
+  * `<DataTable />`
+  * `<Card />`
+  * `<Modal />`
+  * `<FileUpload />`
+  * `<ProtectedRoute />`
+* All pages must be mobile responsive.
+* Use the existing blue/orange theme:
+
+  * Primary: `#0F4C81`
+  * Accent: `#FF8A00`
+
+
+
+# 🔧 **DEVELOPMENT GUIDELINES**
+
+* Maintain folder structure:
+
+  * `src/pages/<role>/<page>.tsx`
+  * `src/components`
+  * `src/services`
+* Add routes in:
+
+  * `src/router/index.tsx`
+* Use React Query or fetch wrappers already in project.
+* Maintain consistent naming conventions.
+
+
+
+# 🧪 **WHAT TO TEST BEFORE DELIVERY**
+
+* Login each role → ensure only allowed pages appear.
+* Faculty approves/rejects jobs & events → verify UI reflects status.
+* Admin adds faculty → ensure new login works.
+* Alumni posts job → faculty approval → visible in job board.
+* Notifications appear for all events/jobs/payments.
+* Student submits achievement → faculty reviews → appears on board.
+
+
+
+# 🎯 **DELIVERABLES**
+
+The final output must include:
+
+1. All new UI pages
+2. All API integrations
+3. All new routes added
+4. Roleprotected access
+5. Reusable components for tables & modals
+6. Fully working dashboard navigation updates
+
+
+
+# 📌 **End of Prompt**
