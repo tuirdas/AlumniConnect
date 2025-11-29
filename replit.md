@@ -133,12 +133,34 @@ See `ENV_SETUP_GUIDE.md` for detailed instructions on where to get each key:
 
 ## Recent Changes
 
-- Added Email Service with SMTP support
-- Implemented Notification system (in-app + email)
-- Built Alumni Directory with search/filter
-- Created Job Application tracking system
-- Added Analytics Dashboard for admin
-- Created frontend pages for Notifications, Alumni Directory, My Applications
+- **Complete Faculty Role Implementation** (Nov 29, 2025):
+  - Built dedicated Faculty Dashboard (no membership/batch display)
+  - Created Faculty Profile page with editable fields and password change
+  - Implemented Faculty Management pages (Alumni, Events, Jobs)
+  - Added Faculty Gallery, Achievements, and Newsletter pages
+  - Fixed password change endpoint with proper validation
+  - Implemented profile photo upload (direct file, not URL)
+  - Added role-based route protection for faculty pages
+  - Fixed duplicate import errors in App.tsx
+  - All 6 faculty feature pages fully functional
+
+## Faculty Features
+
+**Faculty Role Pages:**
+- Dashboard `/dashboard` - Role-only view (no membership/batch)
+- Profile `/faculty-profile` - Editable details + password change + photo upload
+- Alumni `/faculty/alumni` - Manage department alumni
+- Events `/faculty/events` - Create/approve events
+- Jobs `/faculty/jobs` - Post/manage job opportunities
+- Gallery `/faculty/gallery` - Upload and manage photos
+- Achievements `/faculty/achievements` - Track accomplishments
+- Newsletter `/faculty/newsletter` - Publish newsletters
+
+**Faculty Exclusions:**
+- No membership payment system
+- No batch year display
+- No alumni-specific fields
+- Protected fields: Name, Email, Department
 
 ## Note on Email Integration
 
