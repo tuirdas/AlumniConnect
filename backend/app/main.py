@@ -3,7 +3,7 @@ from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 import os
 from .db import connect_to_mongo, close_mongo_connection
-from .routes import auth, payments, webhooks, events, jobs, admin, notifications, alumni, applications, analytics, announcements, donations, donations_admin, profile, faculty, content, faculty_admin, faculty_dashboard
+from .routes import auth, payments, webhooks, events, jobs, admin, notifications, alumni, applications, analytics, announcements, donations, donations_admin, profile, faculty, content, faculty_admin, faculty_dashboard, faculty_events, faculty_jobs
 
 
 @asynccontextmanager
@@ -53,6 +53,8 @@ app.include_router(profile.router)
 app.include_router(faculty.router)
 app.include_router(faculty_admin.router)
 app.include_router(faculty_dashboard.router)
+app.include_router(faculty_events.router)
+app.include_router(faculty_jobs.router)
 app.include_router(notifications.router)
 app.include_router(alumni.router)
 app.include_router(applications.router)
