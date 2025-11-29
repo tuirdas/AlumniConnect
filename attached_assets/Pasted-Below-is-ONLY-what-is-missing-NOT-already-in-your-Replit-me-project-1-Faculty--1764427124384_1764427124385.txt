@@ -1,0 +1,352 @@
+Below is **ONLY what is missing** (NOT already in your Replit.me project).
+
+
+
+# 🟥 **1. Faculty Features Missing / Partially Implemented**
+
+### ❌ **Missing: Faculty Communication Tools**
+
+* Bulk email to:
+
+  * Department students
+  * Department alumni
+* Moderation tools for department discussion board
+
+  * Approve student posts/questions
+  * Delete inappropriate posts
+  * Pin announcements
+
+### ❌ **Missing: Faculty Analytics**
+
+You listed these analytics but they are NOT in your project:
+
+* Event participation statistics (charts)
+* Job application statistics
+* Newsletter download metrics
+* Top alumni contributors
+* Achievement growth per month
+* Submission trends (events/jobs/achievements)
+
+### ❌ **Missing: Department Notices Module**
+
+Faculty should be able to post:
+
+* Department circulars
+* Exam department notices
+* Internship notices
+* PDF/image uploads
+
+This module is NOT yet created.
+
+### ❌ **Missing: Department Discussion Board**
+
+* Students → post questions
+* Alumni → reply
+* Faculty → moderate
+
+Your current project has NO discussion board.
+
+
+
+# 🟥 **2. Alumni Features Missing**
+
+### ❌ **Alumni → Submit Achievements (Pending Approval)**
+
+Faculty can manage achievements
+BUT alumni cannot submit new achievements.
+
+### ❌ **Alumni → Cannot request event creation**
+
+This was part of your earlier requirement:
+
+* 4th year students → can submit event proposal
+* Alumni → can also propose events
+  Faculty → approve
+
+This is missing.
+
+
+
+# 🟥 **3. Student Features Missing**
+
+### ❌ **4th Year Students → Department Event Creation (Needs Approval)**
+
+You stated:
+
+> Students from 4th year can create events (but need faculty approval)
+
+Currently **no event creation option exists for students**.
+
+### ❌ **Student > Alumni automigration after 1 year**
+
+You said earlier:
+
+> After 1 year of passout, student becomes alumni automatically
+
+This automatic role update is **not implemented**.
+
+
+
+# 🟥 **4. Admin Features Missing**
+
+### ❌ **Admin Upload .SVS Student Dataset**
+
+You said:
+
+> Admin can upload .svs or database format to import student data
+
+Your project has only CSV/XLSX/JSON upload  **no .SVS support**.
+
+### ❌ **Admin should manage Faculty Accounts**
+
+You stated:
+
+> Faculty accounts are created by admin only.
+
+Your project **does not have:**
+
+* Create faculty user
+* Edit faculty user
+* Delete faculty user
+* Reset faculty password
+
+
+
+# 🟥 **5. Others Missing**
+
+### ❌ **Department Alumni Connections**
+
+You listed:
+
+* Faculty should see alumni grouped by their department
+* Ability to connect alumni
+* Ability to block alumni
+
+Current project has **Alumni page**, but NOT:
+
+* Relationship mapping
+* Manual addition by faculty
+* Block/Remove options
+
+
+
+# 🟩 EVERYTHING ELSE IS ALREADY PRESENT
+
+These features are confirmed as *already implemented*:
+
+✔ Faculty Dashboard
+✔ Faculty Events
+✔ Faculty Achievements
+✔ Faculty Profile
+✔ Faculty Jobs
+✔ Faculty Gallery
+✔ Faculty Newsletter
+✔ Basic alumni management
+✔ Rolebased routes
+✔ Student verification
+✔ Razorpay payments
+✔ Admin upload (but limited formats)
+✔ Admin analytics
+✔ Job application system
+✔ Event registration system
+
+
+
+# 🟦 **FULL REPLIT PROMPT TO ADD ONLY MISSING FEATURES (SAFE UPGRADE)**
+
+Copypaste this into Replit:
+
+
+
+# **REPLIT PROMPT START**
+
+Update the existing Alumni Portal project.
+**Do NOT modify or break existing working features.
+Add ONLY the missing modules described below.**
+
+
+
+# **🎯 NEW FEATURES TO IMPLEMENT**
+
+## **1. Faculty Communication Tools (NEW MODULE)**
+
+Create a new Faculty page:
+`/faculty/communication`
+
+Must include:
+
+### A. Bulk Email (SMTP or SendGrid/Resend)
+
+Faculty can send:
+
+* To all department students
+* To all department alumni
+* To selected passout years
+
+Backend endpoint:
+
+```
+POST /api/faculty/communication/sendemail
+```
+
+### B. Discussion Board Moderation
+
+Faculty can:
+
+* Delete comments
+* Pin posts
+* Approve pending posts
+
+Add endpoints:
+
+```
+GET /api/discussion/department
+POST /api/discussion/post
+PUT /api/discussion/{id}/approve
+DELETE /api/discussion/{id}
+```
+
+
+
+## **2. Faculty Analytics Dashboard (NEW PAGE)**
+
+Create page:
+`/faculty/analytics`
+
+Charts required:
+
+* Event participation
+* Job applications
+* Newsletter downloads
+* Monthly achievement count
+* Most active alumni
+* Active students
+
+Endpoints:
+
+```
+GET /api/faculty/analytics/events
+GET /api/faculty/analytics/jobs
+GET /api/faculty/analytics/newsletters
+GET /api/faculty/analytics/achievements
+GET /api/faculty/analytics/engagement
+```
+
+
+
+## **3. Department Notices (NEW MODULE)**
+
+Page:
+`/faculty/notices`
+
+Features:
+
+* Create notice
+* Upload PDF/image
+* Publish/unpublish
+* Visible only to department users
+
+Endpoints:
+
+```
+POST /api/faculty/notices
+GET /api/faculty/notices
+PUT /api/faculty/notices/{id}
+DELETE /api/faculty/notices/{id}
+```
+
+
+
+## **4. Discussion Board (STUDENT + ALUMNI)**
+
+Page:
+`/discussion`
+
+Features:
+
+* Students → ask questions
+* Alumni → answer
+* Faculty → moderate
+
+
+
+## **5. Alumni Achievement Submission Workflow**
+
+Alumni submit achievement:
+
+```
+POST /api/alumni/achievements
+```
+
+Faculty approve/reject:
+
+```
+PUT /api/faculty/achievements/{id}/approve
+PUT /api/faculty/achievements/{id}/reject
+```
+
+
+
+## **6. Student Event Proposal**
+
+Create page:
+`/student/eventsproposal`
+
+Student can submit event proposal:
+
+```
+POST /api/student/events/propose
+```
+
+Faculty approves:
+
+```
+PUT /api/faculty/events/{id}/approve
+```
+
+
+
+## **7. Automigrate Students → Alumni**
+
+Background cron job:
+
+Rule:
+
+* If `today > passout_year + 1 year`, set role = alumni
+
+
+
+## **8. Admin  Faculty Account Management**
+
+Page: `/admin/faculty`
+
+Features:
+
+* Create faculty
+* Edit faculty
+* Delete faculty
+* Reset faculty password
+
+Endpoints:
+
+```
+POST /api/admin/faculty
+PUT /api/admin/faculty/{id}
+DELETE /api/admin/faculty/{id}
+PUT /api/admin/faculty/{id}/resetpassword
+```
+
+
+
+
+# **IMPORTANT**
+
+* DO NOT remove any existing routes or UI pages
+* DO NOT replace already functioning faculty pages
+* Add these new pages in separate files
+* Follow current UI theme (Tailwind + Lucide icons)
+* Backend should keep JWT auth and departmentbased filtering
+
+
+
+# **REPLIT PROMPT END**
