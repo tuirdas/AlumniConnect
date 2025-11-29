@@ -1,0 +1,68 @@
+PS C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\backend> uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+INFO:     Will watch for changes in these directories: ['C:\\Users\\Conne\\Downloads\\AlumniConnect (2)\\AlumniConnect\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [15796] using WatchFiles
+C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\razorpay\client.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+⚠️  Warning: faculty_newsletters module not found
+⚠️  Warning: faculty_achievements module not found
+INFO:     Started server process [11808]
+INFO:     Waiting for application startup.
+Connected to MongoDB: alumni
+✅ Connected to MongoDB
+INFO:     Application startup complete.
+INFO:     127.0.0.1:50805 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52918 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52918 - "GET /api/profile HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52918 - "GET /api/profile HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52918 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50805 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50805 - "GET /api/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50805 - "GET /api/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58925 - "GET /api/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58925 - "GET /api/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55002 - "OPTIONS /api/faculty/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55002 - "OPTIONS /api/faculty/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55002 - "GET /api/faculty/jobs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55002 - "GET /api/faculty/jobs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55002 - "OPTIONS /api/faculty/jobs?status_filter=pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55002 - "GET /api/faculty/jobs?status_filter=pending HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55002 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58000 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58000 - "GET /api/jobs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58000 - "GET /api/jobs HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54259 - "OPTIONS /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56629 - "OPTIONS /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56550 - "OPTIONS /api/admin/content/sections/donationimpact HTTP/1.1" 200 OK     
+INFO:     127.0.0.1:58728 - "OPTIONS /api/admin/content/sections/donationimpact HTTP/1.1" 200 OK     
+INFO:     127.0.0.1:58728 - "GET /api/donations/history HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56550 - "GET /api/admin/content/sections/donationimpact HTTP/1.1" 404 Not Found  
+INFO:     127.0.0.1:58728 - "GET /api/donations/history HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56550 - "GET /api/admin/content/sections/donationimpact HTTP/1.1" 404 Not Found  
+INFO:     127.0.0.1:56550 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58728 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54259 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56629 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56629 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56629 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56629 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56629 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/announcements HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/announcements HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/gallery HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/gallery HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/homepage HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/homepage HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/announcements HTTP/1.1" 404 Not Found   
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/announcements HTTP/1.1" 404 Not Found   
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/news HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/news HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/events HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/aboutsection HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50139 - "GET /api/admin/content/sections/aboutsection HTTP/1.1" 404 Not Found    
+INFO:     127.0.0.1:55035 - "OPTIONS /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55035 - "POST /api/auth/login HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63595 - "POST /api/auth/login HTTP/1.1" 404 Not Found
