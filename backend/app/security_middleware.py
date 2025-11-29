@@ -80,15 +80,16 @@ def get_cors_config():
 
 def setup_security_middleware(app):
     """Setup all security middleware"""
-    # Add security headers
-    app.add_middleware(SecurityHeadersMiddleware)
-    
-    # Add request validation
-    app.add_middleware(RequestValidationMiddleware)
-    
-    # Add CORS (must be last)
+    # CRITICAL: Add CORS FIRST (it's added to front, so executes LAST in chain)
+    # This ensures CORS headers are set for all responses
     cors_config = get_cors_config()
     app.add_middleware(
         CORSMiddleware,
         **cors_config
     )
+    
+    # Add request validation (runs after CORS in chain)
+    app.add_middleware(RequestValidationMiddleware)
+    
+    # Add security headers (runs first in chain, after CORS already set headers)
+    app.add_middleware(SecurityHeadersMiddleware)
