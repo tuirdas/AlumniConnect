@@ -189,6 +189,33 @@ async def get_current_user_profile(user: dict = Depends(get_current_user)):
     return user_to_response(user)
 
 
+class ChangePasswordRequest(BaseModel):
+    old_password: str
+    new_password: str
+
+
+@router.post("/change-password")
+async def change_password(
+    request: ChangePasswordRequest,
+    user: dict = Depends(get_current_user)
+):
+    """Change user password"""
+    if not verify_password(request.old_password, user["password_hash"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Current password is incorrect"
+        )
+    
+    from ..core.security import get_password_hash as hash_pwd
+    new_hash = hash_pwd(request.new_password)
+    updated = await update_user(str(user["_id"]), {"password_hash": new_hash})
+    
+    if not updated:
+        raise HTTPException(status_code=500, detail="Failed to update password")
+    
+    return {"message": "Password changed successfully"}
+
+
 @router.patch("/me", response_model=UserResponse)
 async def update_current_user(
     request: UserUpdateRequest,
@@ -196,7 +223,7 @@ async def update_current_user(
 ):
     update_data = request.model_dump(exclude_unset=True)
     
-    forbidden_fields = ["registration_number", "passout_year"]
+    forbidden_fields = ["registration_number", "passout_year", "email", "name"]
     for field in forbidden_fields:
         if field in update_data:
             raise HTTPException(

@@ -26,6 +26,7 @@ import AddFaculty from './pages/Admin/AddFaculty'
 import AddAlumni from './pages/Admin/AddAlumni'
 import FacultyDirectory from './pages/FacultyDirectory'
 import FacultyDetails from './pages/FacultyDetails'
+import FacultyProfile from './pages/FacultyProfile'
 import Donate from './pages/Donate'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -126,6 +127,7 @@ function App() {
             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
             <Route path="/faculty" element={isAuthenticated ? <FacultyDirectory /> : <Navigate to="/login" />} />
             <Route path="/faculty/:id" element={isAuthenticated ? <FacultyDetails /> : <Navigate to="/login" />} />
+            <Route path="/faculty-profile" element={isAuthenticated && user?.role === 'faculty' ? <FacultyProfile /> : <Navigate to="/login" />} />
             <Route path="/alumni" element={isAuthenticated ? <Alumni /> : <Navigate to="/login" />} />
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />
