@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends
 from datetime import datetime
 from typing import Optional
+from pydantic import BaseModel
+from bson import ObjectId
 from ..db import get_database
 from ..deps import get_faculty_user
 
@@ -72,6 +74,22 @@ async def get_faculty_events(
         for e in events
     ]
 
+
+class AlumniCreateRequest(BaseModel):
+    name: str
+    email: str
+    passout_year: int
+    current_company: Optional[str] = None
+    phone: Optional[str] = None
+    location: Optional[str] = None
+
+class AlumniUpdateRequest(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    passout_year: Optional[int] = None
+    current_company: Optional[str] = None
+    phone: Optional[str] = None
+    location: Optional[str] = None
 
 @router.get("/alumni")
 async def get_faculty_alumni(
