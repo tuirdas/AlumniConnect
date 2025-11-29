@@ -60,12 +60,23 @@ export default function ManageEvents() {
   }
 
   const getFilteredEvents = () => {
+    console.log('Current user ID:', user?.id)
+    console.log('Tab:', tab)
+    console.log('Total events:', events.length)
+    console.log('Events:', events.map(e => ({ id: e.id, title: e.title, status: e.status, created_by: e.created_by })))
+    
     if (tab === "all") {
-      return events.filter(e => e.status === "approved")
+      const filtered = events.filter(e => e.status === "approved")
+      console.log('All approved events:', filtered.length)
+      return filtered
     } else if (tab === "pending") {
-      return events.filter(e => e.status === "pending")
+      const filtered = events.filter(e => e.status === "pending")
+      console.log('Pending events:', filtered.length)
+      return filtered
     } else {
-      return events.filter(e => e.created_by === user?.id)
+      const filtered = events.filter(e => String(e.created_by) === String(user?.id))
+      console.log('My events (created_by match):', filtered.length)
+      return filtered
     }
   }
 
@@ -398,10 +409,15 @@ export default function ManageEvents() {
           </div>
         ) : getFilteredEvents().length === 0 ? (
           <div className="text-center py-12 bg-white rounded-lg">
-            <p className="text-gray-500">
+            <p className="text-gray-500 font-medium">
               {tab === "all" && "No approved events yet"}
-              {tab === "pending" && "No pending events"}
-              {tab === "approved" && "You haven't approved any events yet"}
+              {tab === "pending" && "No pending events for approval"}
+              {tab === "approved" && "You haven't created any events yet"}
+            </p>
+            <p className="text-sm text-gray-400 mt-2">
+              {tab === "all" && "Events will appear here once they are approved"}
+              {tab === "pending" && "All pending events will appear here"}
+              {tab === "approved" && "Create an event to see it here"}
             </p>
           </div>
         ) : (
