@@ -24,6 +24,8 @@ import Gallery from './pages/Admin/Gallery'
 import DonationsAdmin from './pages/Admin/Donations'
 import MassEmails from './pages/Admin/MassEmails'
 import ContentManager from './pages/Admin/ContentManager'
+import AddFaculty from './pages/Admin/AddFaculty'
+import AddAlumni from './pages/Admin/AddAlumni'
 import Donate from './pages/Donate'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -126,6 +128,8 @@ function App() {
             <Route path="/alumni" element={isAuthenticated ? <Alumni /> : <Navigate to="/login" />} />
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />
+            <Route path="/admin/add-faculty" element={isAdmin ? <AddFaculty /> : <Navigate to="/login" />} />
+            <Route path="/admin/add-alumni" element={isAdmin ? <AddAlumni /> : <Navigate to="/login" />} />
             <Route path="/admin/student-upload" element={isAdmin ? <StudentDataUpload /> : <Navigate to="/login" />} />
             <Route path="/admin/alumni" element={isAdmin ? <AlumniAccounts /> : <Navigate to="/login" />} />
             <Route path="/admin/registrations" element={isAdmin ? <ManageRegistrations /> : <Navigate to="/login" />} />
