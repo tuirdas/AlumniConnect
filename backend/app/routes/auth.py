@@ -49,8 +49,7 @@ def user_to_response(user: dict) -> UserResponse:
 
 
 @router.post("/verify-registration", response_model=VerifyRegistrationResponse)
-@limiter.limit("3/minute")
-async def verify_registration(request: VerifyRegistrationRequest, req: Request = None):
+async def verify_registration(request: VerifyRegistrationRequest):
     current_year = datetime.now().year
     
     if request.passout_year > current_year + 1:
@@ -206,11 +205,9 @@ class ChangePasswordRequest(BaseModel):
 
 
 @router.post("/change-password")
-@limiter.limit("3/minute")
 async def change_password(
     request: ChangePasswordRequest,
-    user: dict = Depends(get_current_user),
-    req: Request = None
+    user: dict = Depends(get_current_user)
 ):
     """Change user password"""
     if not verify_password(request.old_password, user["password_hash"]):
