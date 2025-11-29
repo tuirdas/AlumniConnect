@@ -12,6 +12,7 @@ interface Event {
   location: string
   event_type: string
   status: string
+  created_by: string
   is_paid?: boolean
   fee_amount?: number
   created_at: string
@@ -64,7 +65,7 @@ export default function ManageEvents() {
     } else if (tab === "pending") {
       return events.filter(e => e.status === "pending")
     } else {
-      return events.filter(e => e.status === "approved" && e.created_by === user?.id)
+      return events.filter(e => e.created_by === user?.id)
     }
   }
 
