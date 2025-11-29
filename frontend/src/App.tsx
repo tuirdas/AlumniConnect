@@ -39,7 +39,7 @@ interface User {
   department: string
   registration_number: string
   passout_year: number
-  role: 'student' | 'alumni' | 'admin'
+  role: 'student' | 'alumni' | 'admin' | 'faculty'
   membership_status: 'unpaid' | 'active'
   dob: string
   phone: string

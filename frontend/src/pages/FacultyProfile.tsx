@@ -7,7 +7,6 @@ import Card from '../components/Card'
 
 const PRIMARY_COLOR = '#0F4C81'
 const BG_COLOR = '#F5F7FA'
-const SUCCESS_COLOR = '#16A34A'
 
 interface FacultyProfile {
   name: string
@@ -179,7 +178,6 @@ export default function FacultyProfile() {
                   value={form.name}
                   onChange={handleChange}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
-                  style={{ focusRingColor: PRIMARY_COLOR }}
                   disabled
                 />
                 <p className="text-xs text-gray-500 mt-1">Contact admin to change name</p>
@@ -239,6 +237,7 @@ export default function FacultyProfile() {
                   onChange={handleChange}
                   placeholder="https://example.com/photo.jpg"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:outline-none"
+                  style={{ borderColor: PRIMARY_COLOR }}
                 />
               </div>
 

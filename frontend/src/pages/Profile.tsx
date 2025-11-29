@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../App'
 import api from '../services/api'
-import { Loader2, AlertCircle, CheckCircle, Lock, Upload, Trash2, Plus, Award, FileText } from 'lucide-react'
+import { Loader2, AlertCircle, CheckCircle, Lock, Upload, Plus, Award, FileText } from 'lucide-react'
 import Badge from '../components/Badge'
 
 interface Achievement {
@@ -48,7 +48,7 @@ interface ProfileData {
 }
 
 function Profile() {
-  const { user, setAuth } = useAuth()
+  const { user } = useAuth()
   const [profile, setProfile] = useState<ProfileData | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -304,12 +304,14 @@ function Profile() {
                 <Badge variant={profile.role === 'alumni' ? 'success' : 'primary'} size="sm">
                   {profile.role}
                 </Badge>
-                <Badge
-                  variant={profile.membership_status === 'active' ? 'success' : 'danger'}
-                  size="sm"
-                >
-                  {profile.membership_status}
-                </Badge>
+                {profile.role !== 'faculty' && (
+                  <Badge
+                    variant={profile.membership_status === 'active' ? 'success' : 'danger'}
+                    size="sm"
+                  >
+                    {profile.membership_status}
+                  </Badge>
+                )}
               </div>
             </div>
 
@@ -323,32 +325,34 @@ function Profile() {
             )}
           </div>
 
-          {/* Account Status */}
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Account Information</h3>
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Registration Number</p>
-                <p className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Lock className="w-4 h-4" /> {profile.registration_number}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Passout Year</p>
-                <p className="font-semibold text-gray-900 flex items-center gap-2">
-                  <Lock className="w-4 h-4" /> {profile.passout_year}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Department</p>
-                <p className="font-semibold text-gray-900">{profile.department}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Email</p>
-                <p className="font-semibold text-gray-900">{profile.email}</p>
+          {/* Account Status - Hide for Faculty */}
+          {profile.role !== 'faculty' && (
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-bold text-gray-900 mb-4">Account Information</h3>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Registration Number</p>
+                  <p className="font-semibold text-gray-900 flex items-center gap-2">
+                    <Lock className="w-4 h-4" /> {profile.registration_number}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Passout Year</p>
+                  <p className="font-semibold text-gray-900 flex items-center gap-2">
+                    <Lock className="w-4 h-4" /> {profile.passout_year}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Department</p>
+                  <p className="font-semibold text-gray-900">{profile.department}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 mb-1">Email</p>
+                  <p className="font-semibold text-gray-900">{profile.email}</p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Edit Form */}
           {editMode && (

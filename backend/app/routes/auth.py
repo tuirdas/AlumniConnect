@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends
 from datetime import datetime
+from pydantic import BaseModel
 from ..models import (
     VerifyRegistrationRequest, VerifyRegistrationResponse,
     SignupRequest, LoginRequest, TokenResponse, UserResponse,

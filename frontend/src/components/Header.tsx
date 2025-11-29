@@ -21,7 +21,11 @@ function Header() {
   }
 
   const handleProfileClick = () => {
-    navigate('/profile')
+    if (user?.role === 'faculty') {
+      navigate('/faculty-profile')
+    } else {
+      navigate('/profile')
+    }
     setProfileMenuOpen(false)
   }
 
