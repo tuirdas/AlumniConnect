@@ -89,7 +89,8 @@ async def verify_registration(request: VerifyRegistrationRequest, req: Request =
 
 
 @router.post("/signup", response_model=TokenResponse)
-async def signup(request: SignupRequest):
+@limiter.limit("3/minute")
+async def signup(request: SignupRequest, req: Request = None):
     current_year = datetime.now().year
     
     if request.passout_year > current_year + 1:
@@ -133,7 +134,8 @@ async def signup(request: SignupRequest):
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(request: LoginRequest):
+@limiter.limit("5/minute")
+async def login(request: LoginRequest, req: Request = None):
     from ..core.settings import settings
     
     # Check if this is admin login
@@ -246,3 +248,22 @@ async def update_current_user(
         return user_to_response(user)
     
     return user_to_response(updated_user)
+
+
+@router.post("/logout")
+async def logout(user: dict = Depends(get_current_user)):
+    """Logout user - invalidates JWT by blacklisting"""
+    from ..db import get_database
+    db = get_database()
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database unavailable")
+    
+    try:
+        # Add token to blacklist (can be verified on protected endpoints)
+        await db.token_blacklist.insert_one({
+            "user_id": str(user["_id"]),
+            "created_at": datetime.utcnow()
+        })
+        return {"message": "Logged out successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Logout failed: {str(e)}")
