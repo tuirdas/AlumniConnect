@@ -206,9 +206,11 @@ class ChangePasswordRequest(BaseModel):
 
 
 @router.post("/change-password")
+@limiter.limit("3/minute")
 async def change_password(
     request: ChangePasswordRequest,
-    user: dict = Depends(get_current_user)
+    user: dict = Depends(get_current_user),
+    req: Request = None
 ):
     """Change user password"""
     if not verify_password(request.old_password, user["password_hash"]):

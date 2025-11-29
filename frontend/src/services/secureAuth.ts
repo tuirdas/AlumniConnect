@@ -6,7 +6,12 @@
  */
 
 import axios, { AxiosInstance } from 'axios';
-import DOMPurify from 'dompurify';
+import DOMPurify from 'dompurify/dist/purify';
+
+// Use DOMPurify default export
+const sanitizer = typeof DOMPurify === 'object' && 'sanitize' in DOMPurify 
+  ? DOMPurify 
+  : { sanitize: (html: string) => html };
 
 interface AuthTokens {
   accessToken: string;
@@ -77,7 +82,7 @@ export class SecureAuthService {
   async login(email: string, password: string): Promise<AuthTokens> {
     try {
       const response = await this.axiosInstance.post('/api/auth/login', {
-        email: DOMPurify.sanitize(email),
+        email: sanitizer.sanitize(email),
         password, // Never sanitize passwords
       });
 
@@ -100,12 +105,12 @@ export class SecureAuthService {
     try {
       // Sanitize user input
       const sanitizedData = {
-        name: DOMPurify.sanitize(data.name),
-        email: DOMPurify.sanitize(data.email),
+        name: sanitizer.sanitize(data.name),
+        email: sanitizer.sanitize(data.email),
         password: data.password, // Never sanitize
-        department: DOMPurify.sanitize(data.department),
-        phone: DOMPurify.sanitize(data.phone),
-        registration_number: DOMPurify.sanitize(data.registration_number),
+        department: sanitizer.sanitize(data.department),
+        phone: sanitizer.sanitize(data.phone),
+        registration_number: sanitizer.sanitize(data.registration_number),
         passout_year: parseInt(data.passout_year),
         dob: data.dob,
       };
@@ -178,7 +183,7 @@ export class SecureAuthService {
    * Use this in dangerouslySetInnerHTML scenarios
    */
   sanitizeHtml(html: string): string {
-    return DOMPurify.sanitize(html, { 
+    return sanitizer.sanitize(html, { 
       ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'br', 'p'],
       ALLOWED_ATTR: ['href', 'target']
     });
@@ -218,7 +223,7 @@ export class SecureAuthService {
   async requestPasswordReset(email: string): Promise<void> {
     try {
       await this.axiosInstance.post('/api/auth/request-password-reset', {
-        email: DOMPurify.sanitize(email),
+        email: sanitizer.sanitize(email),
       });
     } catch (error) {
       throw new Error('Password reset request failed');

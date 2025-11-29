@@ -1,5 +1,6 @@
 """Security utilities: brute force protection, token management"""
 from datetime import datetime, timedelta
+from typing import Optional
 from .db import get_database
 from .core.settings import settings
 
@@ -29,7 +30,7 @@ async def check_login_attempts(email: str) -> tuple[bool, str]:
         return True, ""
 
 
-async def record_login_attempt(email: str, success: bool, ip: str = None):
+async def record_login_attempt(email: str, success: bool, ip: Optional[str] = None):
     """Record login attempt"""
     db = get_database()
     if db is None:
@@ -55,15 +56,15 @@ async def check_password_history(user_id: str, new_password: str) -> tuple[bool,
     try:
         from .core.security import verify_password
         
-        history = await db.password_history.find_one(
-            {"user_id": user_id},
-            sort=[("timestamp", -1)],
-            limit=settings.PASSWORD_HISTORY_COUNT
-        ).to_list(None)
+        history_cursor = db.password_history.find(
+            {"user_id": user_id}
+        ).sort("timestamp", -1).limit(settings.PASSWORD_HISTORY_COUNT)
+        
+        history = await history_cursor.to_list(None)
         
         if history:
             for entry in history:
-                if verify_password(new_password, entry.get("password_hash")):
+                if verify_password(new_password, entry.get("password_hash", "")):
                     return False, f"Password was used recently. Choose a different password"
         
         return True, ""
