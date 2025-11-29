@@ -16,18 +16,26 @@ router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 
 
 def user_to_response(user: dict) -> UserResponse:
+    from datetime import date
+    # Handle optional fields for different user types (faculty vs alumni/student)
+    dob_value = user.get("dob")
+    if dob_value:
+        dob_value = dob_value.date() if isinstance(dob_value, datetime) else dob_value
+    else:
+        dob_value = date.today()
+    
     return UserResponse(
         id=str(user["_id"]),
         name=user["name"],
-        dob=user["dob"].date() if isinstance(user["dob"], datetime) else user["dob"],
-        department=user["department"],
-        phone=user["phone"],
+        dob=dob_value,
+        department=user.get("department", ""),
+        phone=user.get("phone", ""),
         email=user["email"],
-        registration_number=user["registration_number"],
-        passout_year=user["passout_year"],
+        registration_number=user.get("registration_number", ""),
+        passout_year=user.get("passout_year", 0),
         role=user["role"],
-        membership_status=user["membership_status"],
-        joined_at=user["joined_at"],
+        membership_status=user.get("membership_status", "unpaid"),
+        joined_at=user.get("joined_at", datetime.utcnow()),
         upgraded_to_alumni_at=user.get("upgraded_to_alumni_at")
     )
 
