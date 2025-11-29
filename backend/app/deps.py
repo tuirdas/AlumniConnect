@@ -75,7 +75,8 @@ async def get_alumni_user(user: dict = Depends(get_current_user)):
 
 
 async def get_active_member(user: dict = Depends(get_current_user)):
-    if user.get("membership_status") != "active" and user.get("role") != "admin":
+    is_faculty = user.get("role") == "faculty"
+    if not is_faculty and user.get("membership_status") != "active" and user.get("role") != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Active membership required"
@@ -84,10 +85,11 @@ async def get_active_member(user: dict = Depends(get_current_user)):
 
 
 async def get_alumni_with_membership(user: dict = Depends(get_current_user)):
-    if user.get("role") == "admin":
+    role = user.get("role")
+    if role == "admin" or role == "faculty":
         return user
     
-    if user.get("role") != "alumni":
+    if role != "alumni":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Alumni access required"

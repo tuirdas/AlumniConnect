@@ -1,0 +1,52 @@
+PS C:\Users\Conne\Downloads\AlumniConnect (2)\AlumniConnect\backend> uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+INFO:     Will watch for changes in these directories: ['C:\\Users\\Conne\\Downloads\\AlumniConnect (2)\\AlumniConnect\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [5052] using WatchFiles
+Python-dotenv could not parse statement starting at line 8
+C:\Users\Conne\AppData\Local\Programs\Python\Python313\Lib\site-packages\razorpay\client.py:4: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+INFO:     Started server process [8004]
+INFO:     Waiting for application startup.
+Connected to MongoDB: alumni
+✅ Connected to MongoDB
+INFO:     Application startup complete.
+INFO:     127.0.0.1:51600 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55434 - "OPTIONS /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55434 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51600 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "OPTIONS /api/admin/content/events-featured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "GET /api/admin/content/events-featured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "GET /api/admin/content/events-featured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "OPTIONS /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "OPTIONS /api/admin/content/jobs-featured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60999 - "GET /api/admin/content/jobs-featured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "GET /api/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51563 - "GET /api/admin/content/jobs-featured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52147 - "OPTIONS /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63191 - "OPTIONS /api/admin/content/sections/donationimpact HTTP/1.1"
+ 200 OK
+INFO:     127.0.0.1:50869 - "OPTIONS /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50224 - "OPTIONS /api/admin/content/sections/donationimpact HTTP/1.1"
+ 200 OK
+INFO:     127.0.0.1:50869 - "GET /api/admin/content/sections/donationimpact HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50869 - "GET /api/admin/content/sections/donationimpact HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63191 - "GET /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63191 - "GET /api/donations/history HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63191 - "OPTIONS /api/faculty?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50869 - "OPTIONS /api/faculty?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50869 - "GET /api/faculty?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63191 - "GET /api/faculty?limit=100 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57364 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58193 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62283 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK  
+INFO:     127.0.0.1:53437 - "OPTIONS /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK  
+INFO:     127.0.0.1:58193 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53437 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58193 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53437 - "GET /api/alumni/directory?limit=50000 HTTP/1.1" 200 OK

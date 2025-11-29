@@ -25,6 +25,10 @@ async def get_profile(user: dict = Depends(get_current_user)):
                 detail="Profile not found"
             )
         
+        # Faculty users don't have membership status
+        is_faculty = profile.get("role") == "faculty"
+        membership = None if is_faculty else profile.get("membership_status", "unpaid")
+        
         return ProfileResponse(
             id=str(profile["_id"]),
             name=profile["name"],
@@ -35,7 +39,7 @@ async def get_profile(user: dict = Depends(get_current_user)):
             passout_year=profile.get("passout_year", 0),
             department=profile.get("department", ""),
             role=profile.get("role", "student"),
-            membership_status=profile.get("membership_status", "unpaid"),
+            membership_status=membership,
             profile_photo_url=profile.get("profile_photo_url"),
             resume_url=profile.get("resume_url"),
             guardian_name=profile.get("guardian_name"),
