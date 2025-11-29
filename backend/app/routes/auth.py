@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, HTTPException, status, Depends, Request
 from datetime import datetime
 from pydantic import BaseModel
 from ..models import (
@@ -12,8 +12,11 @@ from ..crud import (
 )
 from ..core.security import verify_password, create_access_token
 from ..deps import get_current_user
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
+limiter = Limiter(key_func=get_remote_address)
 
 
 def user_to_response(user: dict) -> UserResponse:
@@ -46,7 +49,8 @@ def user_to_response(user: dict) -> UserResponse:
 
 
 @router.post("/verify-registration", response_model=VerifyRegistrationResponse)
-async def verify_registration(request: VerifyRegistrationRequest):
+@limiter.limit("3/minute")
+async def verify_registration(request: VerifyRegistrationRequest, req: Request = None):
     current_year = datetime.now().year
     
     if request.passout_year > current_year + 1:

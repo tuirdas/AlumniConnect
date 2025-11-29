@@ -3,10 +3,17 @@ from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
 import os
 from .db import connect_to_mongo, close_mongo_connection
+from .scheduler import start_scheduler, stop_scheduler
+from .monitoring import init_sentry, request_count, request_duration
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+import time
 
 # Import route modules - with fallback for missing modules
 import importlib
 import sys
+
+limiter = Limiter(key_func=get_remote_address)
 
 def safe_import(module_name):
     """Safely import route modules, skip if not found"""
@@ -30,7 +37,8 @@ faculty_routes = [
     'faculty_announcements', 'faculty_activity', 'faculty_newsletters', 
     'faculty_achievements', 'faculty_communication', 'faculty_analytics_advanced',
     'department_notices', 'discussion', 'student_events', 'admin_faculty',
-    'alumni_achievements'
+    'alumni_achievements', 'payments_reconciliation', 'audit_logs', 
+    'discussion_moderation', 'analytics_advanced'
 ]
 
 # Import all modules
@@ -46,8 +54,11 @@ async def lifespan(app: FastAPI):
     # Startup
     await connect_to_mongo()
     print("✅ Connected to MongoDB")
+    init_sentry()
+    start_scheduler()
     yield
     # Shutdown
+    stop_scheduler()
     await close_mongo_connection()
     print("✅ Disconnected from MongoDB")
 
@@ -59,15 +70,29 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Rate limiting
+app.state.limiter = limiter
+
 # CORS middleware
 from fastapi.middleware.cors import CORSMiddleware
+cors_origins = os.getenv("CORS_ORIGINS", "*").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Request tracking middleware
+@app.middleware("http")
+async def track_requests(request, call_next):
+    start = time.time()
+    response = await call_next(request)
+    duration = time.time() - start
+    request_duration.labels(endpoint=request.url.path).observe(duration)
+    request_count.labels(method=request.method, endpoint=request.url.path, status=response.status_code).inc()
+    return response
 
 # Mount static files
 static_dir = os.path.join(os.path.dirname(__file__), "../../frontend/dist")
