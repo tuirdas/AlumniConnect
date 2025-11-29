@@ -19,19 +19,20 @@ async def get_faculty(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
 
-    query = {"role": "faculty"}
+    and_conditions = [{"role": "faculty"}]
 
     if department:
-        query["department"] = department
+        and_conditions.append({"department": department})
 
     if search:
-        query["$and"] = [
-            query,
-            {"$or": [
+        and_conditions.append({
+            "$or": [
                 {"name": {"$regex": search, "$options": "i"}},
                 {"email": {"$regex": search, "$options": "i"}}
-            ]}
-        ]
+            ]
+        })
+
+    query = {"$and": and_conditions} if len(and_conditions) > 1 else and_conditions[0]
 
     faculty = await db.users.find(query).skip(skip).limit(limit).sort("name", 1).to_list(None)
 

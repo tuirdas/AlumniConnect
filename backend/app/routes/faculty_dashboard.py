@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, Depends
 from datetime import datetime
+from typing import Optional
 from ..db import get_database
 from ..deps import get_faculty_user
 
@@ -43,7 +44,7 @@ async def get_faculty_dashboard(
 
 @router.get("/events")
 async def get_faculty_events(
-    status_filter: str = None,
+    status_filter: Optional[str] = None,
     current_user: dict = Depends(get_faculty_user)
 ):
     """Get events for faculty's department"""
@@ -51,7 +52,7 @@ async def get_faculty_events(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
     
-    department = current_user.get("department")
+    department: str = current_user.get("department", "")
     query = {"department": department}
     
     if status_filter:
