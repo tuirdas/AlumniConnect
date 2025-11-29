@@ -37,34 +37,30 @@ async def list_faculty_events(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
     
-    try:
-        department = current_user.get("department")
-        if not department:
-            raise HTTPException(status_code=400, detail="Department not found")
-        
-        query = {"department": department}
-        if status_filter:
-            query["status"] = status_filter
-        
-        events = await db.events.find(query).sort("created_at", -1).to_list(None)
-        
-        return [
-            {
-                "id": str(e["_id"]),
-                "title": e.get("title", ""),
-                "description": e.get("description", ""),
-                "event_date": e.get("event_date"),
-                "location": e.get("location", ""),
-                "event_type": e.get("event_type", "Offline"),
-                "status": e.get("status", "pending"),
-                "created_by": str(e.get("created_by")) if e.get("created_by") else "",
-                "approved": e.get("approved", False),
-                "created_at": e.get("created_at")
-            }
-            for e in events
-        ]
-    except Exception as ex:
-        raise HTTPException(status_code=400, detail=f"Error fetching events: {str(ex)}")
+    department = current_user.get("department")
+    
+    query = {"department": department}
+    if status_filter:
+        query["status"] = status_filter
+    
+    events = await db.events.find(query).sort("created_at", -1).to_list(None)
+    
+    result = []
+    for e in events:
+        result.append({
+            "id": str(e["_id"]),
+            "title": e.get("title", ""),
+            "description": e.get("description", ""),
+            "event_date": str(e.get("event_date")) if e.get("event_date") else "",
+            "location": e.get("location", ""),
+            "event_type": e.get("event_type", "Offline"),
+            "status": e.get("status", "pending"),
+            "created_by": str(e.get("created_by")) if e.get("created_by") else "",
+            "approved": e.get("approved", False),
+            "created_at": str(e.get("created_at")) if e.get("created_at") else ""
+        })
+    
+    return result
 
 
 @router.post("")
