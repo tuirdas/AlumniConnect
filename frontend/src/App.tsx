@@ -33,6 +33,9 @@ import FacultyManageJobs from './pages/Faculty/ManageJobs'
 import FacultyGallery from './pages/Faculty/Gallery'
 import FacultyAchievements from './pages/Faculty/Achievements'
 import FacultyNewsletter from './pages/Faculty/Newsletter'
+import FacultyAnnouncements from './pages/Faculty/Announcements'
+import FacultyAnalytics from './pages/Faculty/Analytics'
+import FacultyDashboard from './pages/Faculty/FacultyDashboard'
 import Donate from './pages/Donate'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -133,6 +136,7 @@ function App() {
             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
             <Route path="/faculty" element={isAuthenticated ? <FacultyDirectory /> : <Navigate to="/login" />} />
             <Route path="/faculty/:id" element={isAuthenticated ? <FacultyDetails /> : <Navigate to="/login" />} />
+            <Route path="/dashboard-faculty" element={isAuthenticated && user?.role === 'faculty' ? <FacultyDashboard /> : <Navigate to="/login" />} />
             <Route path="/faculty-profile" element={isAuthenticated && user?.role === 'faculty' ? <FacultyProfile /> : <Navigate to="/login" />} />
             <Route path="/faculty/alumni" element={isAuthenticated && user?.role === 'faculty' ? <FacultyManageAlumni /> : <Navigate to="/login" />} />
             <Route path="/faculty/events" element={isAuthenticated && user?.role === 'faculty' ? <FacultyManageEvents /> : <Navigate to="/login" />} />
@@ -140,6 +144,8 @@ function App() {
             <Route path="/faculty/gallery" element={isAuthenticated && user?.role === 'faculty' ? <FacultyGallery /> : <Navigate to="/login" />} />
             <Route path="/faculty/achievements" element={isAuthenticated && user?.role === 'faculty' ? <FacultyAchievements /> : <Navigate to="/login" />} />
             <Route path="/faculty/newsletter" element={isAuthenticated && user?.role === 'faculty' ? <FacultyNewsletter /> : <Navigate to="/login" />} />
+            <Route path="/faculty/announcements" element={isAuthenticated && user?.role === 'faculty' ? <FacultyAnnouncements /> : <Navigate to="/login" />} />
+            <Route path="/faculty/analytics" element={isAuthenticated && user?.role === 'faculty' ? <FacultyAnalytics /> : <Navigate to="/login" />} />
             <Route path="/alumni" element={isAuthenticated ? <Alumni /> : <Navigate to="/login" />} />
             
             <Route path="/admin/dashboard" element={isAdmin ? <AdminDashboard /> : <Navigate to="/login" />} />

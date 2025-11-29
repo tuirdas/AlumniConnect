@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Users, FileText, Trophy, Loader2, Settings } from 'lucide-react'
+import { Users, FileText, Trophy, Loader2, Settings, Activity, BarChart3, Bell } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 
@@ -13,6 +13,15 @@ interface DashboardStats {
     total_alumni: number
     total_students: number
   }
+}
+
+interface ActivityItem {
+  type: string
+  title: string
+  description: string
+  timestamp: string
+  status: string
+  icon: string
 }
 
 const PRIMARY_COLOR = "#0F4C81"
@@ -36,13 +45,18 @@ function StatsCard({ icon: Icon, label, value, accent }: any) {
 export default function FacultyDashboard() {
   const navigate = useNavigate()
   const [data, setData] = useState<DashboardStats | null>(null)
+  const [activity, setActivity] = useState<ActivityItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
-        const response = await api.get('/api/faculty/dashboard')
-        setData(response.data)
+        const [dashResponse, activityResponse] = await Promise.all([
+          api.get('/api/faculty/dashboard'),
+          api.get('/api/faculty/activity/feed').catch(() => ({ data: [] }))
+        ])
+        setData(dashResponse.data)
+        setActivity(activityResponse.data || [])
       } catch (err) {
         console.error('Error fetching dashboard:', err)
       } finally {
@@ -89,9 +103,9 @@ export default function FacultyDashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
             <a href="/faculty/events" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
               <FileText size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">Manage Events</p>
@@ -104,12 +118,57 @@ export default function FacultyDashboard() {
               <Users size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">View Alumni</p>
             </a>
+            <a href="/faculty/announcements" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Bell size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">Announcements</p>
+            </a>
+            <a href="/faculty/analytics" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <BarChart3 size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">Analytics</p>
+            </a>
             <button onClick={() => navigate('/faculty-profile')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors w-full">
               <Settings size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">My Profile</p>
             </button>
           </div>
         </div>
+
+        {/* Activity Feed */}
+        {activity.length > 0 && (
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <div className="flex items-center gap-2 mb-4">
+              <Activity size={24} style={{ color: PRIMARY_COLOR }} />
+              <h2 className="text-xl font-bold text-gray-900">Department Activity Feed</h2>
+            </div>
+            <div className="space-y-4">
+              {activity.slice(0, 10).map((item, idx) => (
+                <div key={idx} className="flex items-start gap-4 pb-4 border-b border-gray-200 last:border-b-0">
+                  <div
+                    className="p-2 rounded-lg flex-shrink-0"
+                    style={{ backgroundColor: `${PRIMARY_COLOR}20` }}
+                  >
+                    <Activity size={20} style={{ color: PRIMARY_COLOR }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-gray-900">{item.title}</p>
+                    <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+                    <div className="flex items-center gap-2 mt-2">
+                      <span
+                        className="px-2 py-1 rounded text-xs font-medium text-white"
+                        style={{ backgroundColor: item.status === 'approved' ? '#16A34A' : item.status === 'pending' ? ACCENT_COLOR : PRIMARY_COLOR }}
+                      >
+                        {item.status}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {new Date(item.timestamp).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
