@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Loader2, CheckCircle, XCircle, Plus, X } from 'lucide-react'
+import { Loader2, CheckCircle, XCircle, Plus, X, Trash2 } from 'lucide-react'
 import { useAuth } from '../../App'
 import api from '../../services/api'
 import Card from '../../components/Card'
@@ -145,6 +145,18 @@ export default function ManageEvents() {
       setEvents(events.map(e => e.id === eventId ? {...e, status: 'rejected'} : e))
     } catch (err) {
       console.error('Error rejecting event:', err)
+    }
+  }
+
+  const handleDelete = async (eventId: string) => {
+    if (!window.confirm('Are you sure you want to delete this event?')) return
+    try {
+      await api.delete(`/api/faculty/events/${eventId}`)
+      setEvents(events.filter(e => e.id !== eventId))
+      alert('Event deleted successfully')
+    } catch (err: any) {
+      console.error('Error deleting event:', err)
+      alert(err.response?.data?.detail || 'Failed to delete event')
     }
   }
 
@@ -424,26 +436,39 @@ export default function ManageEvents() {
                     {event.is_paid && <div>💰 ₹{event.fee_amount || 0}</div>}
                   </div>
 
-                  {status !== 'approved' && (
-                    <div className="flex gap-2">
+                  <div className="flex gap-2">
+                    {status !== 'approved' && (
+                      <>
+                        <button
+                          onClick={() => handleApprove(event.id)}
+                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                          style={{ backgroundColor: '#16A34A' }}
+                        >
+                          <CheckCircle size={16} />
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => handleReject(event.id)}
+                          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                          style={{ backgroundColor: '#DC2626' }}
+                        >
+                          <XCircle size={16} />
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    {event.created_by === user?.id && (
                       <button
-                        onClick={() => handleApprove(event.id)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
-                        style={{ backgroundColor: '#16A34A' }}
-                      >
-                        <CheckCircle size={16} />
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => handleReject(event.id)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors"
+                        onClick={() => handleDelete(event.id)}
+                        className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-white font-medium transition-colors hover:opacity-80"
                         style={{ backgroundColor: '#DC2626' }}
+                        title="Delete this event"
                       >
-                        <XCircle size={16} />
-                        Reject
+                        <Trash2 size={16} />
+                        Delete
                       </button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               )
             })}

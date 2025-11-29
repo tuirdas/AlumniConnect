@@ -206,3 +206,30 @@ async def reject_event(
     )
     
     return {"message": "Event rejected"}
+
+
+@router.delete("/{event_id}")
+async def delete_event(
+    event_id: str,
+    current_user: dict = Depends(get_faculty_user)
+):
+    """Delete event (only if created by faculty)"""
+    db = get_database()
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database unavailable")
+    
+    try:
+        event = await db.events.find_one({"_id": ObjectId(event_id)})
+    except:
+        raise HTTPException(status_code=400, detail="Invalid event ID")
+    
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Only allow deletion by the event creator
+    if str(event.get("created_by")) != str(current_user["_id"]):
+        raise HTTPException(status_code=403, detail="Can only delete events you created")
+    
+    await db.events.delete_one({"_id": ObjectId(event_id)})
+    
+    return {"message": "Event deleted"}
