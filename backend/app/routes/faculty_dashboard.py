@@ -15,7 +15,7 @@ async def get_faculty_dashboard(
     if db is None:
         raise HTTPException(status_code=500, detail="Database unavailable")
     
-    department = current_user.get("department")
+    department: str = current_user.get("department", "")
     
     # Get stats for faculty's department
     events_count = await db.events.count_documents({"department": department})

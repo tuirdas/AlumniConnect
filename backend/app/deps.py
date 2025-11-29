@@ -27,6 +27,11 @@ async def get_current_user(
         )
     
     db = get_database()
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Database unavailable"
+        )
     user = await db.users.find_one({"_id": ObjectId(user_id)})
     
     if user is None:

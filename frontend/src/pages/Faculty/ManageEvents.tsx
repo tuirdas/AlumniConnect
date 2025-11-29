@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Loader2, CheckCircle, XCircle, Edit2 } from 'lucide-react'
+import { Loader2, CheckCircle, XCircle } from 'lucide-react'
 import api from '../../services/api'
 
 interface Event {

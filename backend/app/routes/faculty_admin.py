@@ -5,7 +5,7 @@ from pydantic import BaseModel, EmailStr
 from bson import ObjectId
 from ..db import get_database
 from ..deps import get_current_admin
-from ..core.security import hash_password, create_access_token
+from ..core.security import get_password_hash, create_access_token
 from ..models import UserResponse
 
 router = APIRouter(prefix="/api/admin/faculty", tags=["faculty-admin"])
@@ -51,7 +51,7 @@ async def create_faculty(
         "email": request.email,
         "department": request.department,
         "phone": request.phone or "",
-        "password_hash": hash_password(temp_password),
+        "password_hash": get_password_hash(temp_password),
         "role": "faculty",
         "created_at": datetime.utcnow(),
         "is_blocked": False

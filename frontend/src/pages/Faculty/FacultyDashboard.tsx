@@ -58,7 +58,14 @@ export default function FacultyDashboard() {
     )
   }
 
-  const stats = data?.stats || {}
+  const stats = data?.stats || {
+    total_events: 0,
+    pending_events: 0,
+    total_jobs: 0,
+    pending_jobs: 0,
+    total_alumni: 0,
+    total_students: 0
+  }
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: BG_COLOR }}>

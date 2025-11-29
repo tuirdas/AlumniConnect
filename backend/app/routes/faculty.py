@@ -25,9 +25,12 @@ async def get_faculty(
         query["department"] = department
 
     if search:
-        query["$or"] = [
-            {"name": {"$regex": search, "$options": "i"}},
-            {"email": {"$regex": search, "$options": "i"}}
+        query["$and"] = [
+            query,
+            {"$or": [
+                {"name": {"$regex": search, "$options": "i"}},
+                {"email": {"$regex": search, "$options": "i"}}
+            ]}
         ]
 
     faculty = await db.users.find(query).skip(skip).limit(limit).sort("name", 1).to_list(None)

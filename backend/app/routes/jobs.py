@@ -84,6 +84,8 @@ async def get_my_jobs(user: dict = Depends(get_current_user)):
     from bson import ObjectId
     
     db = get_database()
+    if db is None:
+        raise HTTPException(status_code=500, detail="Database unavailable")
     jobs = await db.jobs.find({"created_by": ObjectId(str(user["_id"]))}).sort("created_at", -1).to_list(length=100)
     
     return [await job_to_response(j) for j in jobs]
