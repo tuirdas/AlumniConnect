@@ -133,8 +133,7 @@ async def signup(request: SignupRequest, req: Request = None):
 
 
 @router.post("/login", response_model=TokenResponse)
-@limiter.limit("5/minute")
-async def login(request: LoginRequest, req: Request = None):
+async def login(request: LoginRequest):
     from ..core.settings import settings
     
     # Check if this is admin login
