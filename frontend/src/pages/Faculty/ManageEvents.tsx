@@ -354,43 +354,28 @@ export default function ManageEvents() {
           </Card>
         )}
 
-        {/* Filters */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-6">
-          <div className="flex gap-4">
+        {/* Tab Navigation */}
+        <div className="flex gap-0 mb-8 border-b border-gray-200">
+          {[
+            { key: "all", label: "All Approved Events" },
+            { key: "pending", label: "Pending Approval" },
+            { key: "approved", label: "My Approvals" }
+          ].map((t) => (
             <button
-              onClick={() => setStatusFilter("")}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                statusFilter === "" 
-                  ? 'text-white' 
-                  : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
+              key={t.key}
+              onClick={() => setTab(t.key as any)}
+              className={`px-6 py-3 font-medium transition-colors border-b-2 ${
+                tab === t.key
+                  ? 'text-gray-900'
+                  : 'text-gray-600 hover:text-gray-900'
               }`}
-              style={{ backgroundColor: statusFilter === "" ? PRIMARY_COLOR : 'transparent' }}
+              style={{
+                borderBottomColor: tab === t.key ? '#FF8A00' : 'transparent'
+              }}
             >
-              All
+              {t.label}
             </button>
-            <button
-              onClick={() => setStatusFilter("pending")}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                statusFilter === "pending" 
-                  ? 'text-white' 
-                  : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
-              style={{ backgroundColor: statusFilter === "pending" ? PRIMARY_COLOR : 'transparent' }}
-            >
-              Pending
-            </button>
-            <button
-              onClick={() => setStatusFilter("approved")}
-              className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                statusFilter === "approved" 
-                  ? 'text-white' 
-                  : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
-              }`}
-              style={{ backgroundColor: statusFilter === "approved" ? PRIMARY_COLOR : 'transparent' }}
-            >
-              Approved
-            </button>
-          </div>
+          ))}
         </div>
 
         {/* Events List */}
@@ -398,13 +383,17 @@ export default function ManageEvents() {
           <div className="flex justify-center py-12">
             <Loader2 className="w-8 h-8 animate-spin" style={{ color: PRIMARY_COLOR }} />
           </div>
-        ) : events.length === 0 ? (
+        ) : getFilteredEvents().length === 0 ? (
           <div className="text-center py-12 bg-white rounded-lg">
-            <p className="text-gray-500">No events found. Create one to get started!</p>
+            <p className="text-gray-500">
+              {tab === "all" && "No approved events yet"}
+              {tab === "pending" && "No pending events"}
+              {tab === "approved" && "You haven't approved any events yet"}
+            </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {events.map((event) => {
+            {getFilteredEvents().map((event) => {
               const status = event.status || 'pending'
               const eventDate = event.event_date ? new Date(event.event_date).toLocaleDateString() : 'TBD'
               const description = event.description || ''
