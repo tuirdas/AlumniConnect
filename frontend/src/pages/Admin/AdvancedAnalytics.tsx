@@ -2,9 +2,17 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../App'
 import { Download, Filter } from 'lucide-react'
 
+interface AnalyticsStats {
+  totalEvents: number
+  totalJobs: number
+  totalUsers: number
+  eventConversion: number
+  jobConversion: number
+}
+
 export default function AdvancedAnalytics() {
-  const { user, token } = useAuth()
-  const [stats, setStats] = useState({
+  const { token } = useAuth()
+  const [stats, setStats] = useState<AnalyticsStats>({
     totalEvents: 0,
     totalJobs: 0,
     totalUsers: 0,

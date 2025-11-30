@@ -2,9 +2,17 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../../App'
 import { RefreshCw, Download } from 'lucide-react'
 
+interface Payment {
+  id: string
+  order_id: string
+  amount: number
+  status: string
+  user_name: string
+}
+
 export default function PaymentReconciliation() {
   const { token } = useAuth()
-  const [payments, setPayments] = useState([])
+  const [payments, setPayments] = useState<Payment[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {

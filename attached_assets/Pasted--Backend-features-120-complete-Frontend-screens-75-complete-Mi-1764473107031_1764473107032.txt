@@ -1,0 +1,993 @@
+
+
+###  Backend features: **~120% complete**
+
+###  Frontend screens: **~75% complete**
+
+###  Missing or nonconnected UI: **2530%**
+
+Your backend is far more advanced than the UI.
+Many modules exist in backend but no corresponding frontend screen, or the UI exists but isn’t calling the endpoints.
+
+
+
+# 🔥 **2. COMPLETE GAP ANALYSIS  BACKEND vs FRONTEND**
+
+Below is the **authoritative** list of all missing UI, integrations, or screens.
+
+
+
+# 🟥 **A. ADMIN  Missing UI or Not Connected**
+
+You have only **one** admin screen:
+`/Admin/AdminDashboard.tsx`
+
+Backend provides **10 additional admin modules** that are NOT implemented.
+
+
+
+## **1. department_notices.py → Missing UI**
+
+Backend supports:
+
+* Upload PDF/image notices
+* Publish/unpublish
+* Department filtering
+
+UI missing:
+
+* `/Admin/Notices.tsx` (exists only under *Faculty*)
+
+ FIX: build separate Admin Notice Manager
+(Admin sees all departments)
+
+
+
+## **2. content.py → MISSING COMPLETELY**
+
+Backend supports:
+
+* CMSstyle content items
+* Titles, media, body, metadata
+  UI missing:
+* No `/Admin/ContentManager.tsx`
+
+
+
+## **3. discussion_moderation.py → Missing UI**
+
+Backend supports:
+
+* View reported posts
+* Delete/restore posts
+* Suspend user
+
+UI missing:
+
+* No `/Admin/DiscussionModeration.tsx`
+
+
+
+## **4. payments_reconciliation.py → Missing UI**
+
+Backend supports:
+
+* Razorpay order mismatch detection
+* Retry settlement
+* Manual reconciliation
+
+UI missing:
+
+* No `/Admin/Reconciliation.tsx`
+
+
+
+## **5. audit_logs.py → Missing UI**
+
+Backend logs:
+
+* login events
+* faculty/admin actions
+* moderation logs
+
+UI missing:
+
+* No audit log viewer
+
+
+
+## **6. admin_faculty.py → PARTIALLY CONNECTED**
+
+You have:
+ `/Admin/Faculty.tsx`
+
+But missing features:
+ Reset password
+ Role modification
+ Departmentlevel controls
+ Activity logs
+
+
+
+## **7. analytics_advanced.py → Missing UI**
+
+UI has only basic analytics.
+
+Backend supports:
+
+* Graph: event growth
+* Job growth
+* Alumni mapping
+* Participation stats
+
+UI missing:
+
+* `/Admin/AdvancedAnalytics.tsx`
+
+
+
+## **8. applications.py (job applications) → Missing Admin UI**
+
+Backend supports:
+
+* Admin can see ALL job applications
+  UI does not display:
+* `/Admin/JobApplications.tsx`
+
+
+
+## **9. job management**
+
+Backend supports:
+
+* Approve/reject any job
+* Archive jobs
+  UI limited:
+* Only faculty job moderation exists
+* No *Adminlevel job control*
+
+
+
+## **10. rate_limiting.py → Missing UI**
+
+Backend blocks abusive IPs.
+
+Missing page:
+
+* `/Admin/RateLimit.tsx`
+* Unblock IPs
+* View IP hits
+
+
+
+# 🟦 **B. FACULTY  Missing or Partially Implemented**
+
+Faculty pages exist, but backend has more features.
+
+
+
+## **11. faculty_activity.py → Missing UI**
+
+Backend provides:
+
+* Full timeline of approvals
+* Achievements moderation
+* Job approvals
+
+UI missing:
+
+* `/Faculty/Activity.tsx`
+
+
+
+## **12. faculty_announcements.py → Partially implemented**
+
+Your `Faculty/Announcements.tsx` exists but:
+
+* Not connected to backend
+* No delete/edit
+* No departmentlevel filtering
+* No scheduling
+* No push notifications
+
+
+
+## **13. faculty_communication.py → Weak UI**
+
+Backend supports:
+
+* Department discussion moderation
+* Bulk email
+* Inbox
+* Communication logs
+
+UI only has:
+`/Faculty/Communication.tsx` with a basic email form.
+
+Missing:
+
+* Moderation tools
+* Log viewer
+* Email preview
+* Templates
+
+
+
+## **14. faculty_newsletters.py → Partially implemented**
+
+Your `Faculty/Newsletter.tsx` is missing:
+
+* PDF preview
+* Publish/unpublish
+* Month/semester tagging
+* History list
+
+
+
+## **15. faculty_gallery.py → UI exists but not integrated**
+
+`/Faculty/Gallery.tsx` exists but:
+
+* Upload endpoint not connected
+* No album support
+* No delete
+
+
+
+## **16. faculty_jobs.py → Some features missing**
+
+UI exists:
+`/Faculty/ManageJobs.tsx`
+
+Missing:
+
+* Edit job
+* Department filters
+* Applicant statistics
+
+
+
+## **17. faculty_events.py → Missing final actions**
+
+`/Faculty/ManageEvents.tsx` exists but:
+
+* No approve/reject on event submissions
+* No facultylevel postevent analytics
+* Missing ability to upload event photos/PDFs
+
+
+
+# 🟨 **C. STUDENT  Missing Screens**
+
+Student pages exist but missing integrations.
+
+
+
+## **18. student_events.py → Missing UI for student event proposals**
+
+`/Student/EventProposal.tsx` exists
+`/Student/EventProposalStatus.tsx` exists
+
+Missing:
+
+* Editing proposals
+* Viewing faculty feedback
+* Viewing scheduled time after approval
+
+
+
+## **19. student achievements submission → Backend exists**
+
+Missing UI:
+
+* `/Student/Achievements.tsx`
+
+Backend:
+
+* students can submit achievements for faculty approval
+
+
+
+# 🟩 **D. ALUMNI  Missing Screens**
+
+Alumni UI is weaker than backend.
+
+
+
+## **20. alumni_achievements.py → Edit/Delete Missing**
+
+`/Alumni/AchievementSubmission.tsx` exists
+Missing:
+
+* `/Alumni/AchievementEdit.tsx`
+* `/Alumni/AchievementList.tsx`
+
+
+
+## **21. alumni professional profile → Missing**
+
+Backend supports:
+
+* Work experience
+* Skills
+* Company
+* Resume
+  UI missing:
+* `/Alumni/ProfessionalProfile.tsx`
+
+
+
+## **22. alumni job management → Missing features**
+
+Your `/JobCreate.tsx` is global
+Missing alumni management:
+
+* `/Alumni/MyJobs.tsx`
+* `/Alumni/JobStatus.tsx`
+
+
+
+## **23. alumni discussion → Missing advanced UI**
+
+Backend supports:
+
+* threads
+* replies
+* upvotes
+* moderation actions
+* pinned posts
+  UI discussion is very basic.
+
+
+
+# 🟫 **E. GLOBAL  Missing or Unused**
+
+
+
+## **24. Notifications → Only partially implemented**
+
+Backend supports:
+
+* categories
+* realtime
+* read/unread
+* admin broadcast
+  UI has:
+* `/Notifications.tsx`
+* `/Notifications/Center.tsx`
+
+Missing:
+
+* Markall
+* Notification categories
+* Pushstyle toasts
+
+
+
+## **25. Security settings → Incomplete**
+
+UI exists:
+`/Settings/Security.tsx`
+Missing:
+
+* Device session logging
+* 2FA placeholder
+
+
+
+# 🚨 FINAL COUNT  MISSING ITEMS
+
+| Category  | Missing Screens        | Missing Integrations        |
+|  |  |  |
+| Admin     | **10**                 | **8**                       |
+| Faculty   | **7**                  | **6**                       |
+| Student   | **2**                  | **3**                       |
+| Alumni    | **4**                  | **4**                       |
+| Global    | **2**                  | **2**                       |
+| **TOTAL** | **25 missing screens** | **23 missing integrations** |
+
+
+
+# 🚀 **FINAL DELIVERABLE  DETAILED REPLIT PROMPT**
+
+Below is the **full, correct, readytopaste** Replit prompt to implement all missing UI + integrations.
+
+
+
+# ✅ **REPLIT PROMPT  Implement ALL Missing UI & Backend Integrations**
+
+```
+Task: Update the Alumni Portal frontend to fully match backend functionality. 
+Do NOT modify working features. Only add missing screens and connect incomplete pages.
+
+────────────────────────────────────────
+ADMIN  Missing Screens (Create These)
+────────────────────────────────────────
+
+1) /Admin/Notices.tsx 
+2) /Admin/ContentManager.tsx 
+3) /Admin/DiscussionModeration.tsx 
+4) /Admin/Reconciliation.tsx 
+5) /Admin/AuditLogs.tsx 
+6) /Admin/AdvancedAnalytics.tsx 
+7) /Admin/JobApplications.tsx 
+8) /Admin/RateLimit.tsx 
+9) /Admin/JobControl.tsx 
+10) /Admin/GlobalAnnouncements.tsx
+
+Integrate with backend routes:
+ department_notices.py
+ content.py
+ discussion_moderation.py
+ payments_reconciliation.py
+ audit_logs.py
+ analytics_advanced.py
+ applications.py
+ rate_limiting.py
+ jobs.py
+ announcements.py
+
+────────────────────────────────────────
+FACULTY  Missing or Incomplete Screens
+────────────────────────────────────────
+
+11) /Faculty/Activity.tsx 
+12) /Faculty/Announcements.tsx (connect API)
+13) /Faculty/Communication.tsx (full email+moderation)
+14) /Faculty/Newsletter.tsx (full integration)
+15) /Faculty/Gallery.tsx (upload + delete)
+16) /Faculty/AchievementManage.tsx (CRUD)
+17) /Faculty/EventApprove.tsx (approve/reject proposals)
+
+Connect to:
+ faculty_activity.py
+ faculty_announcements.py
+ faculty_communication.py
+ faculty_newsletters.py
+ faculty_gallery.py
+ faculty_achievements.py
+ faculty_events.py
+
+────────────────────────────────────────
+STUDENT  Missing or Incomplete Screens
+────────────────────────────────────────
+
+18) Allow editing student event proposals
+19) Add Student Achievement submission page
+
+Connect to:
+ student_events.py
+ alumni_achievements.py (student mode)
+
+────────────────────────────────────────
+ALUMNI  Missing Screens
+────────────────────────────────────────
+
+20) /Alumni/AchievementEdit.tsx
+21) /Alumni/AchievementList.tsx
+22) /Alumni/ProfessionalProfile.tsx
+23) /Alumni/MyJobs.tsx
+
+Connect to:
+ alumni.py
+ alumni_achievements.py
+ jobs.py
+
+────────────────────────────────────────
+GLOBAL  Missing Screens
+────────────────────────────────────────
+
+24) /Notifications/All.tsx (complete UI)
+25) /Settings/Security.tsx (add sessions, 2FA UI)
+
+Connect to:
+ notifications.py
+ auth.py
+
+────────────────────────────────────────
+UI Requirements
+────────────────────────────────────────
+
+ Use Tailwind + Lucide icons.
+ Add loading, empty states, error toasts.
+ Implement file uploads via FormData.
+ Use existing theme (#0F4C81 blue, #FF8A00 orange).
+ Keep components reusable: Table, Modal, Upload, Card.
+ Follow rolebased access: Admin, Faculty, Alumni, Student.
+
+────────────────────────────────────────
+Deliverables
+────────────────────────────────────────
+
+# 🌐 **GLOBAL WIREFRAMES (All Users)**
+
+
+
+# **1. Login / Signup**
+
+```
+
+| LOGO                               |
+| Welcome Back                       |
+| [ Email Input  ]                   |
+| [ Password     ]                   |
+| ( ) Remember me                    |
+| [ Login Button ]                   |
+| Forgot Password                   |
+
+```
+
+
+
+# **2. Notifications Center**
+
+```
+
+| < Back        Notifications          |
+
+| [Mark All Read Button]               |
+|                                       |
+| • Unread Notification                 |
+|   Title                               |
+|   Body                                |
+|   Date                                |
+
+| • Read Notification                   |
+|   Title                               |
+|   Body                                |
+|   Date                                |
+
+```
+
+
+
+# **3. Security Settings**
+
+```
+
+| Change Password                      |
+
+| Current Password [________]          |
+| New Password     [________]          |
+| Confirm Password [________]          |
+|                                       |
+| [ Save Changes ]                      |
+
+| Logout All Sessions                   |
+| [ Logout All Devices ]                |
+
+```
+
+
+
+# 🟥 **ADMIN WIREFRAMES**
+
+
+
+# **4. Admin Dashboard**
+
+```
+
+| SIDEBAR | Admin Dashboard                             |
+
+| Stats Cards (Grid 3x2):                               |
+|  Total Users | Total Alumni | Payments This Month     |
+|  Pending Jobs | Pending Events | Notices Published     |
+
+| Recent Activity Feed                                  |
+|   Student imported                                   |
+|   Faculty added                                      |
+|   Job approved                                       |
+
+```
+
+
+
+# **5. Student Import History**
+
+```
+
+| Student Dataset Upload History         |
+
+| Table:                                |
+| File Name | Uploaded By | Date | Rows |
+| [View Log] [Retry] [Delete]           |
+
+```
+
+
+
+# **6. Faculty Management**
+
+```
+
+| Faculty Accounts                         |
+
+| [Add Faculty Button]                     |
+|                                           |
+| Table:                                    |
+| Name | Email | Department | Role |       |
+| [Edit] [Reset Password] [Delete]          |
+
+```
+
+
+
+# **7. Department Notices**
+
+```
+
+| Department Notices                        |
+
+| Upload Notice Section:                    |
+|  Title [__________]                       |
+|  File Upload [Choose File]                |
+|  [Upload Notice]                          |
+
+| Notices Table:                            |
+| Title | Date | File | [View] [Delete]     |
+
+```
+
+
+
+# **8. Discussion Moderation**
+
+```
+
+| Moderation Queue                                  |
+
+| Reported Posts (List Style)                       |
+||
+| Post Content (Preview)                            |
+| Report Reason                                     |
+| User Info                                         |
+| [Delete Post] [Restore Post] [Ban User]           |
+
+```
+
+
+
+# **9. Content Manager**
+
+```
+
+| Content Manager                         |
+
+| Add Block:                              |
+|  Title [_______]  [Add Item]            |
+
+| Content List:                           |
+| Title     [Edit] [Delete]               |
+| Title     [Edit] [Delete]               |
+
+```
+
+
+
+# **10. Payment Reconciliation**
+
+```
+
+| Razorpay Payment Reconciliation                      |
+
+| Filters: Date | Status | Razorpay Order ID          |
+
+| Table:                                           |
+| OrderID | Amount | Status | Date | [Retry] [View]     |
+
+| Financial Logs Download [CSV]                       |
+
+```
+
+
+
+# **11. Advanced Analytics**
+
+```
+
+| Analytics Dashboard (Admin)                          |
+
+| Line Chart → Event Growth                            |
+| Bar Chart  → Job Applications                        |
+| Pie Chart  → Alumni by Department                    |
+
+| Filters: Year | Department | Category                |
+
+```
+
+
+
+# 🟦 **FACULTY WIREFRAMES**
+
+
+
+# **12. Faculty Dashboard**
+
+```
+
+| Faculty Dashboard                                 |
+
+| Stats (Grid):                                     |
+|  Dept Events | Pending Approval | Dept Jobs       |
+|  Achievements | Newsletters | Alumni Count        |
+
+| Recent Department Activity                         |
+|  Event submitted                                  |
+|  Achievement added                                |
+
+```
+
+
+
+# **13. Faculty Manage Events**
+
+```
+
+| Department Events                                |
+
+| Tabs: All | Pending | Approved | Rejected        |
+
+| Table:                                         |
+| Title | Date | Type | Status | [Edit][Approve]   |
+
+| [Create New Event]                              |
+
+```
+
+
+
+# **14. Faculty Pending Event Approvals**
+
+```
+
+| Pending Event Approvals                           |
+
+| Card List:                                        |
+| Event Title                                       |
+| Requested By: Student X                           |
+| Date | Type                                       |
+| [View Proposal] [Approve] [Reject]                |
+
+```
+
+
+
+# **15. Faculty Manage Jobs**
+
+```
+
+| Department Jobs                                    |
+
+| Table:                                            |
+| Title | Posted By | Type | Status | [Approve] [Edit]
+
+| [Post New Job]                                     |
+
+```
+
+
+
+# **16. Faculty Achievements Manager**
+
+```
+
+| Achievements Manager                              |
+
+| [Add Achievement]                                  |
+
+| Table: Title | Category | By | Date | [Edit][Delete]
+
+```
+
+
+
+# **17. Faculty Newsletters**
+
+```
+
+| Department Newsletters                            |
+
+| Upload Section:                                   |
+| Title [____]  Month [____]                        |
+| File Upload                                       |
+| [Publish Newsletter]                              |
+
+| List of newsletters:                              |
+| Title | Month | [Preview] [Unpublish]             |
+
+```
+
+
+
+# **18. Faculty Communication Tools**
+
+```
+
+| Communication Center                               |
+
+| Email Broadcast                                    |
+| Subject [________]                                 |
+| Body    [Textarea]                                 |
+| [Send Email]                                       |
+
+| Discussion Moderation                              |
+|  Delete Comment                                   |
+|  Pin Post                                         |
+
+```
+
+
+
+# **19. Faculty Gallery**
+
+```
+
+| Department Gallery                                |
+
+| Upload Area:                                      |
+|  [Choose Image] [Upload]                          |
+
+| Photo Grid (3 columns)                            |
+| [Image] [Delete]                                   |
+| [Image] [Delete]                                   |
+
+```
+
+
+
+# 🟩 **STUDENT WIREFRAMES**
+
+
+
+# **20. Event Proposal**
+
+```
+
+| Propose an Event                                  |
+
+| Title [_______]                                   |
+| Description [Textarea]                            |
+| Event Date [_____]                                 |
+| Type [Online/Offline]                              |
+| Expected Attendees [____]                          |
+
+| [Submit Proposal]                                  |
+
+```
+
+
+
+# **21. Event Proposal Status**
+
+```
+
+| My Event Proposals                                 |
+
+| Card:                                              |
+| Title                                              |
+| Status: Pending / Approved / Rejected              |
+| Faculty Feedback (if rejected)                     |
+| [Edit Proposal]                                    |
+
+```
+
+
+
+# 🟧 **ALUMNI WIREFRAMES**
+
+
+
+# **22. Alumni Professional Profile Editor**
+
+```
+
+| Professional Details                               |
+
+| Company [______]                                   |
+| Role [______]                                      |
+| Experience (Years) [__]                            |
+| Skills [taginput]                                 |
+| Resume Upload [Choose File]                        |
+| [Save Changes]                                     |
+
+```
+
+
+
+# **23. Alumni Achievement Submission**
+
+```
+
+| Submit Achievement                                 |
+
+| Title [______]                                     |
+| Description [Textarea]                             |
+| Image Upload                                        |
+| [Submit for Review]                                |
+
+```
+
+
+
+# **24. Alumni Job Management**
+
+```
+
+| Jobs Posted by Me                                  |
+
+| [Post New Job]                                     |
+
+| Table: Title | Status | Applicants | [Edit] [Delete]
+
+```
+
+
+
+# **25. Department Alumni Directory**
+
+```
+
+| Department Alumni Directory                        |
+
+| Filters: Year | Name Search                        |
+
+| Card Grid (2 columns):                             |
+|  Photo                                             |
+|  Name                                              |
+|  Year | Company                                    |
+|  [View Profile]                                    |
+
+```
+
+
+
+# 🟨 **DISCUSSION BOARD WIREFRAMES**
+
+
+
+# **26. Global Discussion Board**
+
+```
+
+| Discussion Board                                       |
+
+| Create Post Section                                    |
+| Title [______]                                         |
+| Body [Rich Editor]                                     |
+| [Post]                                                 |
+
+| Posts List                                             |
+||
+| Post Title                                             |
+| Author | Time                                          |
+| Body (preview)                                         |
+| [Like] [Comment] [Report]                              |
+|
+| Comments Thread                                        |
+|    User Comment                                       |
+|   [Delete (Faculty/Admin)]                             |
+
+```
+
+
+
+# 📌 **ALL WIREFRAMES ARE COMPLETE**
+
+These 26 wireframes represent **your full Alumni Portal UI** covering:
+
+* Admin
+* Faculty
+* Student
+* Alumni
+* Global
+* Discussion
+* Analytics
+* Notices
+* Gallery
+* Jobs
+* Events
+* Achievements
+* Reconciliation
+* Moderation
+

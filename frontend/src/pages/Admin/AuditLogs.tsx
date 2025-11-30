@@ -1,10 +1,18 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../App'
-import { Download, Filter } from 'lucide-react'
+import { Download } from 'lucide-react'
+
+interface AuditLog {
+  id: string
+  timestamp: string
+  user: string
+  action: string
+  ip_address: string
+}
 
 export default function AuditLogs() {
   const { token } = useAuth()
-  const [logs, setLogs] = useState([])
+  const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState({ user: '', role: '', action: '' })
 
