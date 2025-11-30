@@ -1,0 +1,349 @@
+# 🚀 **TASK OVERVIEW**
+
+Upgrade the existing **Alumni Portal** (React + TypeScript + Tailwind + FastAPI + MongoDB) by **adding all missing UI pages & missing integrations**, following the **same design system**, **same components**, and **same role-based access rules**.
+
+**Important:**
+
+* DO NOT remove or rewrite any existing page.
+* DO NOT break any existing component or functionality.
+* Only *add missing pages*, *add missing UI features*, *add missing backend integrations*, *add missing buttons/sections inside existing pages*.
+* Follow the allowed pages/roles strictly.
+
+---
+
+# 📁 **BACKEND ROUTES THAT REQUIRE UI BUT UI DOES NOT EXIST**
+
+Create full UI pages for these backend modules (these backend files exist but no UI exists):
+
+### **ADMIN Missing UI**
+
+1. `content.py` → **/admin/content-manager**
+2. `department_notices.py` → **/admin/notices**
+3. `discussion_moderation.py` → **/admin/discussion-moderation**
+4. `payments_reconciliation.py` → **/admin/reconciliation**
+5. `audit_logs.py` → **/admin/audit-logs**
+
+---
+
+### **FACULTY Missing UI**
+
+6. `faculty_activity.py` → **/faculty/activity**
+7. `faculty_announcements.py` → **/faculty/announcements**
+   *(UI exists but incomplete → must add full design + integration)*
+8. `faculty_communication.py` → **/faculty/communication**
+   *(UI exists but missing features)*
+9. `faculty_newsletters.py` → **/faculty/newsletters/upload**
+10. `faculty_achievements.py` → **/faculty/achievements/manage**
+11. `faculty_gallery.py` → **/faculty/gallery** *(exists but missing upload integration)*
+
+---
+
+### **STUDENT Missing UI**
+
+12. `student_events.py` → **/student/events/proposal-status** (exists but incomplete)
+
+---
+
+### **ALUMNI Missing UI**
+
+13. `alumni_achievements.py` → **/alumni/achievements/edit/:id**
+14. `alumni.py` → **/alumni/profile/edit-professional**
+
+---
+
+### **GLOBAL Missing UI**
+
+15. `notifications.py` → **/notifications/all** *(exists but incomplete)*
+16. `rate_limiting.py` → **/admin/rate-limits** (new screen)
+17. `discussion.py` → **/discussion** *(UI exists but missing full features)*
+
+---
+
+# 🎨 **UI DESIGN REQUIREMENTS (APPLICABLE TO ALL NEW PAGES)**
+
+### Colors (Use existing theme)
+
+* **Primary:** `#0F4C81`
+* **Accent:** `#FF8A00`
+* **Background:** `#F5F7FA`
+* **Gray:** Tailwind gray-100 → gray-900
+
+### Components to use:
+
+* `Card`
+* `Table`
+* `Modal`
+* `FileUpload`
+* `Badge`
+* `Tabs`
+* `LineChart/BarChart`
+* `ConfirmDialog`
+* `SkeletonLoader`
+* Toast notifications
+
+### Layout rules:
+
+* Max width: `max-w-7xl mx-auto px-6 py-6`
+* Mobile responsive
+* Sticky headers for admin/faculty dashboards
+* Use Lucide icons
+
+---
+
+# 🧠 **ADD MISSING UI INSIDE EXISTING PAGES**
+
+Some existing pages **must be expanded** with missing features.
+
+Below is the list of existing pages you must update:
+
+---
+
+## 🔵 **1. Faculty/Gallery.tsx**
+
+Add:
+
+* Image upload panel
+* Delete image
+* Album selector
+* Grid view
+  Integrate with backend: `faculty_gallery.py`
+
+---
+
+## 🔵 **2. Faculty/Announcements.tsx**
+
+Add:
+
+* WYSIWYG editor (simple text + bold + bullet list)
+* Publish/Unpublish toggle
+* Department visibility selector
+
+---
+
+## 🔵 **3. Faculty/Communication.tsx**
+
+Add:
+
+* Bulk email sender (subject + message)
+* Discussion board moderation tools:
+
+  * delete post
+  * flag/unflag
+  * ban user
+
+---
+
+## 🔵 **4. Faculty/AchievementsManage.tsx**
+
+Add missing:
+
+* Edit achievement
+* Delete
+* Category filter
+* Image upload
+
+---
+
+## 🔵 **5. Faculty/Newsletter.tsx**
+
+Add:
+
+* Newsletter preview (PDF preview)
+* Publish/unpublish
+* History list
+
+---
+
+## 🔵 **6. Notifications/Center.tsx**
+
+Add:
+
+* Mark all read
+* Category filter
+* Notification icons
+* Pagination
+
+---
+
+## 🔵 **7. Discussion.tsx (Global Discussion Board)**
+
+Add missing:
+
+* Reply threads
+* Like/Unlike
+* Report post
+* Pinned posts
+* Faculty moderation buttons
+* Rich text comment box
+
+---
+
+# 🔌 **BACKEND INTEGRATIONS REQUIRED**
+
+### All new pages must call these backend modules:
+
+* `/admin/*` → Admin UI
+* `/faculty/*` → Faculty UI
+* `/alumni/*` → Alumni UI
+* `/student/*` → Student UI
+* `/notifications/*` → Notification Center
+* `/discussion/*` → Discussion Board
+
+Use:
+
+```
+VITE_BACKEND_URL
+Authorization: Bearer <JWT>
+```
+
+Use existing `apiClient` for all new services.
+
+---
+
+# 🧩 **CREATE SERVICE FILES FOR EACH NEW MODULE**
+
+Inside `src/services/`, create:
+
+* `contentAPI.ts`
+* `noticeAPI.ts`
+* `moderationAPI.ts`
+* `reconciliationAPI.ts`
+* `auditAPI.ts`
+* `facultyActivityAPI.ts`
+* `facultyAnnouncementsAPI.ts`
+* `facultyCommunicationAPI.ts`
+* `facultyNewsletterAPI.ts`
+* `facultyAchievementAPI.ts`
+* `galleryAPI.ts`
+* `alumniAchievementAPI.ts`
+* `alumniProfessionalAPI.ts`
+* `rateLimitAPI.ts`
+
+Each should include:
+
+```
+list / get / create / update / delete
+```
+
+---
+
+# 🔐 **ROLE-BASED ROUTING REQUIREMENTS**
+
+Add protection for new pages based on roles:
+
+| Role      | Allowed Pages               |
+| --------- | --------------------------- |
+| Admin     | /admin/*                    |
+| Faculty   | /faculty/*                  |
+| Alumni    | /alumni/*                   |
+| Student   | /student/*                  |
+| All Users | /discussion, /notifications |
+
+Use existing `<ProtectedRoute role="faculty" />`.
+
+---
+
+# 🔧 **ROUTER REQUIREMENTS**
+
+Add route entries for each new page:
+
+Example:
+
+```tsx
+{ path: "/admin/notices", element: <AdminNotices/> }
+{ path: "/faculty/activity", element: <FacultyActivity/> }
+{ path: "/alumni/profile/edit-professional", element: <ProfessionalEdit/> }
+```
+
+---
+
+# 📄 **CREATE NEW PAGES EXACTLY AS LISTED**
+
+### Create these files in `src/pages/<Role>/`:
+
+1. `Admin/ContentManager.tsx`
+
+2. `Admin/Notices.tsx`
+
+3. `Admin/DiscussionModeration.tsx`
+
+4. `Admin/PaymentReconciliation.tsx`
+
+5. `Admin/AuditLogs.tsx`
+
+6. `Faculty/Activity.tsx`
+
+7. `Faculty/Announcements.tsx` *(extend existing)*
+
+8. `Faculty/Communication.tsx` *(extend existing)*
+
+9. `Faculty/NewsletterUpload.tsx`
+
+10. `Faculty/AchievementsManage.tsx` *(extend existing)*
+
+11. `Faculty/Gallery.tsx` *(extend existing)*
+
+12. `Student/ProposalStatus.tsx` *(extend existing)*
+
+13. `Alumni/AchievementEdit.tsx`
+
+14. `Alumni/ProfessionalEdit.tsx`
+
+15. `Admin/RateLimitMonitor.tsx`
+
+16. `Discussion/DiscussionFull.tsx` *(extend existing)*
+
+---
+
+# 🧱 **UI DESIGN FOR EACH NEW PAGE**
+
+Each page MUST include:
+
+### Header
+
+```
+<h1 className="text-xl font-bold text-gray-900 mb-4">
+```
+
+### Card-Based Layout
+
+```
+<div className="bg-white p-4 rounded-lg shadow-sm mb-4">
+```
+
+### Table Design
+
+```
+<table className="w-full text-left">
+  <thead className="bg-gray-100">
+```
+
+### Buttons
+
+Use styles:
+
+```
+bg-[#0F4C81] text-white px-4 py-2 rounded-lg hover:bg-[#0D3E6A]
+```
+
+### Icons (Lucide)
+
+```
+import { Edit, Trash2, Upload, Eye, Check, X } from "lucide-react";
+```
+
+---
+
+# 🎯 **GOAL**
+
+After applying this prompt, the project must have:
+
+✔ ALL backend modules visible in UI
+✔ ALL missing pages created
+✔ ALL incomplete pages fully functional
+✔ FULL design match
+✔ FULL API integration
+✔ FULL role-based route protection
+✔ ZERO missing screens
+
+---
