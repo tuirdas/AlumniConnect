@@ -30,7 +30,7 @@ def safe_import(module_name):
 core_routes = [
     'auth', 'payments', 'webhooks', 'events', 'jobs', 'admin', 'notifications',
     'alumni', 'applications', 'analytics', 'announcements', 'donations',
-    'donations_admin', 'profile', 'faculty', 'content'
+    'donations_admin', 'profile', 'faculty', 'content', 'seed'
 ]
 
 # Faculty routes (may or may not exist)

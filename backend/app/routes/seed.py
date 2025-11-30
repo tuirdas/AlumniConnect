@@ -1,7 +1,7 @@
 """Seeding endpoint for development/testing"""
 from fastapi import APIRouter, HTTPException
 from passlib.context import CryptContext
-from ..db import get_db
+from motor.motor_asyncio import AsyncIOMotorClient
 import os
 
 router = APIRouter(prefix="/api", tags=["seed"])
@@ -13,7 +13,12 @@ async def seed_database():
     if os.getenv("ENVIRONMENT") == "production":
         raise HTTPException(status_code=403, detail="Seeding not allowed in production")
     
-    db = await get_db()
+    mongo_uri = os.getenv("MONGO_URI")
+    if not mongo_uri:
+        raise HTTPException(status_code=500, detail="MONGO_URI not configured")
+    
+    client = AsyncIOMotorClient(mongo_uri)
+    db = client[os.getenv("DATABASE_NAME", "alumni_portal")]
     
     try:
         # Create test users
@@ -74,6 +79,7 @@ async def seed_database():
         # Insert new users
         result = await db.users.insert_many(test_users)
         
+        client.close()
         return {
             "status": "success",
             "message": f"Created {len(result.inserted_ids)} test users",
@@ -85,4 +91,5 @@ async def seed_database():
             }
         }
     except Exception as e:
+        client.close()
         raise HTTPException(status_code=500, detail=f"Seeding failed: {str(e)}")
