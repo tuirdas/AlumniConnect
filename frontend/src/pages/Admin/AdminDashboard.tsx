@@ -7,7 +7,8 @@ import Badge from '../../components/Badge'
 import { 
   Users, CreditCard, Calendar, Briefcase, 
   Check, Loader2, LogOut, RefreshCw, Upload,
-  FileText, Megaphone, Image, Gift, Mail, Settings, CheckCircle
+  FileText, Megaphone, Image, Gift, Mail, Settings, CheckCircle,
+  Link as LinkIcon, TrendingUp, Eye, Trash2
 } from 'lucide-react'
 
 interface DashboardStats {
@@ -195,6 +196,60 @@ function AdminDashboard() {
           </Card>
         </div>
 
+        <Card className="mb-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            <button onClick={() => navigate('/admin/dashboard')} className="p-4 text-center rounded-lg border-2 border-primary bg-primary-50 hover:bg-primary-100 transition-colors">
+              <TrendingUp size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Dashboard</p>
+            </button>
+            <button onClick={() => navigate('/admin/student-upload')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Upload size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Import Students</p>
+            </button>
+            <button onClick={() => navigate('/admin/add-faculty')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Users size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Add Faculty</p>
+            </button>
+            <button onClick={() => navigate('/admin/events')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Calendar size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Manage Events</p>
+            </button>
+            <button onClick={() => navigate('/admin/jobs')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Briefcase size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Manage Jobs</p>
+            </button>
+            <button onClick={() => navigate('/admin/payments')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <CreditCard size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Payments</p>
+            </button>
+            <button onClick={() => navigate('/admin/alumni')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Eye size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Alumni Accounts</p>
+            </button>
+            <button onClick={() => navigate('/admin/audit-logs')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <FileText size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Audit Logs</p>
+            </button>
+            <button onClick={() => navigate('/admin/notices')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Megaphone size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Notices</p>
+            </button>
+            <button onClick={() => navigate('/admin/content')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Settings size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Content Manager</p>
+            </button>
+            <button onClick={() => navigate('/admin/gallery')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Image size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Gallery</p>
+            </button>
+            <button onClick={() => navigate('/admin/mass-email')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Mail size={24} className="mx-auto mb-2 text-primary" />
+              <p className="font-medium text-sm">Mass Emails</p>
+            </button>
+          </div>
+        </Card>
+
         <div className="mb-6 flex flex-wrap gap-3">
           <button
             onClick={handleUpgradeStudents}
@@ -207,20 +262,6 @@ function AdminDashboard() {
               <RefreshCw className="w-4 h-4" />
             )}
             Upgrade Eligible Students to Alumni
-          </button>
-          <button
-            onClick={() => navigate('/admin/student-upload')}
-            className="btn-outline"
-          >
-            <Upload className="w-4 h-4" />
-            Upload Student Data
-          </button>
-          <button
-            onClick={() => navigate('/admin/content')}
-            className="btn-primary"
-          >
-            <FileText className="w-4 h-4" />
-            Content Management
           </button>
         </div>
 

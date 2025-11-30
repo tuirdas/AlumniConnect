@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Users, FileText, Trophy, Loader2, Settings, Activity, BarChart3, Bell } from 'lucide-react'
+import { Users, FileText, Trophy, Loader2, Settings, Activity, BarChart3, Bell, Image, Award, Mail, MessageSquare, User } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../services/api'
 
@@ -105,7 +105,11 @@ export default function FacultyDashboard() {
         {/* Quick Actions */}
         <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-8">
           <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <button onClick={() => navigate('/faculty-profile')} className="p-4 text-center rounded-lg border-2 border-primary bg-primary-50 hover:bg-primary-100 transition-colors">
+              <User size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm text-primary-600">My Profile</p>
+            </button>
             <a href="/faculty/events" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
               <FileText size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">Manage Events</p>
@@ -118,6 +122,18 @@ export default function FacultyDashboard() {
               <Users size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">View Alumni</p>
             </a>
+            <a href="/faculty/gallery" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Image size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">Gallery</p>
+            </a>
+            <a href="/faculty/achievements" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Award size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">Achievements</p>
+            </a>
+            <a href="/faculty/newsletter" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Mail size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">Newsletter</p>
+            </a>
             <a href="/faculty/announcements" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
               <Bell size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">Announcements</p>
@@ -126,10 +142,10 @@ export default function FacultyDashboard() {
               <BarChart3 size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
               <p className="font-medium text-sm">Analytics</p>
             </a>
-            <button onClick={() => navigate('/faculty-profile')} className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors w-full">
-              <Settings size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
-              <p className="font-medium text-sm">My Profile</p>
-            </button>
+            <a href="/faculty/activity" className="p-4 text-center rounded-lg border border-gray-300 hover:bg-gray-50 transition-colors">
+              <Activity size={24} className="mx-auto mb-2" style={{ color: PRIMARY_COLOR }} />
+              <p className="font-medium text-sm">Activity</p>
+            </a>
           </div>
         </div>
 
