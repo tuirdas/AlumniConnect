@@ -75,3 +75,14 @@ pyproject.toml
 uv.lock
 backend/.env
 frontend/.env.local
+
+# Environment files - NEVER commit real secrets!
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
+backend/app/routes/__pycache__/seed*
+backend/scripts/seed*.py
