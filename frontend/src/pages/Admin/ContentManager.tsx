@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../App'
 import api from '../../services/api'
 import { Loader2, AlertCircle, CheckCircle, Upload, Save, ChevronDown, ArrowLeft } from 'lucide-react'
 
@@ -18,7 +17,6 @@ interface GalleryData {
 
 function ContentManager() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')

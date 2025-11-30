@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../../App'
-import { Download, Filter } from 'lucide-react'
+import { Download } from 'lucide-react'
 
 interface AnalyticsStats {
   totalEvents: number
