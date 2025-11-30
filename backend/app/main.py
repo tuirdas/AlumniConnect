@@ -16,6 +16,7 @@ import sys
 
 limiter = Limiter(key_func=get_remote_address)
 
+
 def safe_import(module_name):
     """Safely import route modules, skip if not found"""
     try:
@@ -24,22 +25,23 @@ def safe_import(module_name):
         print(f"⚠️  Warning: {module_name} module not found")
         return None
 
+
 # Core routes (should always exist)
 core_routes = [
-    'auth', 'payments', 'webhooks', 'events', 'jobs', 'admin', 
-    'notifications', 'alumni', 'applications', 'analytics', 
-    'announcements', 'donations', 'donations_admin', 'profile', 
-    'faculty', 'content'
+    'auth', 'payments', 'webhooks', 'events', 'jobs', 'admin', 'notifications',
+    'alumni', 'applications', 'analytics', 'announcements', 'donations',
+    'donations_admin', 'profile', 'faculty', 'content'
 ]
 
 # Faculty routes (may or may not exist)
 faculty_routes = [
     'faculty_admin', 'faculty_dashboard', 'faculty_events', 'faculty_jobs',
-    'faculty_announcements', 'faculty_activity', 'faculty_newsletters', 
-    'faculty_achievements', 'faculty_communication', 'faculty_analytics_advanced',
-    'faculty_gallery', 'department_notices', 'discussion', 'student_events', 'admin_faculty',
-    'alumni_achievements', 'payments_reconciliation', 'audit_logs', 
-    'discussion_moderation', 'analytics_advanced', 'api_aliases'
+    'faculty_announcements', 'faculty_activity', 'faculty_newsletters',
+    'faculty_achievements', 'faculty_communication',
+    'faculty_analytics_advanced', 'faculty_gallery', 'department_notices',
+    'discussion', 'student_events', 'admin_faculty', 'alumni_achievements',
+    'payments_reconciliation', 'audit_logs', 'discussion_moderation',
+    'analytics_advanced', 'api_aliases'
 ]
 
 # Import all modules
@@ -70,14 +72,14 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
     docs_url=None if os.getenv("ENVIRONMENT") == "production" else "/docs",
-    redoc_url=None if os.getenv("ENVIRONMENT") == "production" else "/redoc"
-)
+    redoc_url=None if os.getenv("ENVIRONMENT") == "production" else "/redoc")
 
 # Setup security middleware (CORS, headers, etc.)
 setup_security_middleware(app)
 
 # Rate limiting
 app.state.limiter = limiter
+
 
 # Request tracking middleware
 @app.middleware("http")
@@ -86,8 +88,11 @@ async def track_requests(request, call_next):
     response = await call_next(request)
     duration = time.time() - start
     request_duration.labels(endpoint=request.url.path).observe(duration)
-    request_count.labels(method=request.method, endpoint=request.url.path, status=response.status_code).inc()
+    request_count.labels(method=request.method,
+                         endpoint=request.url.path,
+                         status=response.status_code).inc()
     return response
+
 
 # Mount static files
 static_dir = os.path.join(os.path.dirname(__file__), "../../frontend/dist")
@@ -98,7 +103,7 @@ if os.path.exists(static_dir):
 for route_name, module in routes.items():
     if module and hasattr(module, 'router'):
         app.include_router(module.router)
-        print(f"✅ Loaded route: {route_name}")
+        #print(f"✅ Loaded route: {route_name}")
 
 
 @app.get("/")
