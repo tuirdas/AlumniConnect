@@ -6,12 +6,10 @@
  */
 
 import axios, { AxiosInstance } from 'axios';
-import DOMPurify from 'dompurify/dist/purify';
+import DOMPurify from 'dompurify';
 
 // Use DOMPurify default export
-const sanitizer = typeof DOMPurify === 'object' && 'sanitize' in DOMPurify 
-  ? DOMPurify 
-  : { sanitize: (html: string) => html };
+const sanitizer = DOMPurify;
 
 interface AuthTokens {
   accessToken: string;
@@ -20,9 +18,9 @@ interface AuthTokens {
 
 export class SecureAuthService {
   private axiosInstance: AxiosInstance;
-  private accessToken: string = ''; // Memory only - never localStorage
   private refreshTokenRequest: Promise<any> | null = null;
   private readonly BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
+  private accessToken: string = ''; // Memory only - never localStorage
 
   constructor() {
     this.axiosInstance = axios.create({
