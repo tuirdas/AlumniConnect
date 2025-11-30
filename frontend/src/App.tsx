@@ -180,6 +180,16 @@ function App() {
             <Route path="/donate" element={isAuthenticated ? <Donate /> : <Navigate to="/login" />} />
             <Route path="/admin/donations" element={isAdmin ? <DonationsAdmin /> : <Navigate to="/login" />} />
             <Route path="/admin/emails" element={isAdmin ? <MassEmails /> : <Navigate to="/login" />} />
+            <Route path="/admin/student/importhistory" element={isAdmin ? <ImportHistory /> : <Navigate to="/login" />} />
+            <Route path="/admin/newsletters/all" element={isAdmin ? <NewsletterManagement /> : <Navigate to="/login" />} />
+            <Route path="/admin/analytics/advanced" element={isAdmin ? <AdvancedAnalytics /> : <Navigate to="/login" />} />
+            <Route path="/admin/notices" element={isAdmin ? <AdminNotices /> : <Navigate to="/login" />} />
+            <Route path="/admin/discussionmoderation" element={isAdmin ? <AdminDiscussionModeration /> : <Navigate to="/login" />} />
+            <Route path="/admin/reconciliation" element={isAdmin ? <AdminPaymentReconciliation /> : <Navigate to="/login" />} />
+            <Route path="/admin/auditlogs" element={isAdmin ? <AdminAuditLogs /> : <Navigate to="/login" />} />
+            <Route path="/faculty/activity" element={isAuthenticated && user?.role === 'faculty' ? <FacultyActivity /> : <Navigate to="/login" />} />
+            <Route path="/alumni/discussion" element={isAuthenticated && user?.role === 'alumni' ? <AlumniDiscussion /> : <Navigate to="/login" />} />
+            <Route path="/student/events/proposalstatus" element={isAuthenticated && user?.role === 'student' ? <StudentEventProposalStatus /> : <Navigate to="/login" />} />
             
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
