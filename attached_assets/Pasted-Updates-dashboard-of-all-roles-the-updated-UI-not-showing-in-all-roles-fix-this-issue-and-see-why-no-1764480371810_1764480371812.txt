@@ -1,0 +1,141 @@
+Updates dashboard of all roles the updated UI not showing in all roles fix this issue and see why not Dashbord not see new UI fetures. ### **🎯 AlumniConnect UI Sync & Redesign Prompt**
+
+**You are an expert full-stack analyst. Your job is to analyze the uploaded project (frontend + backend) and generate a fully accurate UI plan based ONLY on what is already present in the project folders. Do NOT invent new features. Only map backend → existing UI → missing connections.**
+
+---
+
+## 🔍 **1. Analyze Existing Project**
+
+Check these folders:
+
+### **Backend**
+
+* `/backend/app/routes/*`
+* `/backend/app/services/*`
+* `/backend/app/models/*`
+
+### **Frontend**
+
+* `/frontend/src/pages/*`
+* `/frontend/src/components/*`
+* `/frontend/src/layouts/*`
+* `/frontend/src/App.tsx` or router file
+
+**Find all UI pages that already exist.
+Find all backend features that already exist.
+Then compare them.**
+
+---
+
+## 📌 **2. Your Tasks**
+
+Produce the following 4 things in this exact order:
+
+---
+
+# ✅ **A. FULL SIDEBAR FOR ALL ROLES (Only existing pages)**
+
+For each role:
+
+* Admin
+* Faculty
+* Alumni
+* Student
+
+List the **sidebar items** that should appear based ONLY on:
+
+* backend features
+* frontend pages that already exist
+
+Do NOT create new pages.
+Just map what exists.
+
+---
+
+# ✅ **B. Full Routing Map (Frontend)**
+
+Generate a **complete routing map** by scanning existing files:
+
+Example structure:
+
+```
+/admin/dashboard → AdminDashboard.tsx  
+/admin/events → AdminEvents.tsx  
+...
+```
+
+Only use pages that actually exist in `/pages`.
+
+Also list:
+
+* Missing imports
+* Broken routes
+* Pages created but never linked
+
+---
+
+# ✅ **C. UI Redesign Plan**
+
+Give improvement suggestions WITHOUT creating new features.
+
+Focus on:
+
+* dashboard layout
+* navigation
+* spacing
+* typography
+* consistency
+* card layout
+* responsive design
+* form UI improvements
+* role-based visibility
+* making hidden components visible
+
+This should be a **design improvement plan**, not a feature invention.
+
+---
+
+# ✅ **D. Page-by-Page Checklist**
+
+For every page found in `/pages/**`, give:
+
+```
+Page Name:
+Backend Feature Mapping:
+Missing API connections:
+Missing UI elements:
+Visibility (which roles should see it):
+Fix Needed:
+```
+
+This ensures **every existing page** is verified.
+
+---
+
+## ❗ STRICT RULES
+
+* Do NOT hallucinate features that do not exist in project.
+* Do NOT create new pages.
+* Do NOT assume functionality that backend does not provide.
+* Only use:
+  ✔ existing backend features
+  ✔ existing frontend pages/components
+
+Your job is **UI–backend synchronization** and **UI visibility repair**, not feature invention.
+
+---
+
+## 🎁 Expected Output Format
+
+**Return results in this exact order:**
+
+1. **Full Sidebar (all roles)**
+2. **Complete Routing Map**
+3. **UI Redesign Plan**
+4. **Page-by-page Checklist**
+
+Be structured, clean, accurate, and VERY detailed.
+
+---
+
+# ✅ **END OF PROMPT**
