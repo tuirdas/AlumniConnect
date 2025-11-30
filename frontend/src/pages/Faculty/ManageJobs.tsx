@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { Loader2, CheckCircle, XCircle, Briefcase } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Loader2, CheckCircle, XCircle, Briefcase, Plus } from 'lucide-react'
 import api from '../../services/api'
 
 interface Job {
@@ -65,7 +66,14 @@ export default function ManageJobs() {
             <h1 className="text-3xl font-bold text-gray-900">Manage Jobs</h1>
             <p className="mt-2 text-gray-600">Review and approve job postings for your department</p>
           </div>
-          <Briefcase size={40} style={{ color: PRIMARY_COLOR }} className="opacity-20" />
+          <Link
+            to="/jobs/create"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-white font-medium transition-all hover:shadow-lg"
+            style={{ backgroundColor: PRIMARY_COLOR }}
+          >
+            <Plus size={18} />
+            Post Job
+          </Link>
         </div>
 
         {/* Filters */}

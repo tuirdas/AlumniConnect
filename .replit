@@ -52,6 +52,10 @@ externalPort = 8000
 localPort = 33315
 externalPort = 3000
 
+[[ports]]
+localPort = 41909
+externalPort = 3001
+
 [deployment]
 deploymentTarget = "autoscale"
 run = ["./run.sh"]
