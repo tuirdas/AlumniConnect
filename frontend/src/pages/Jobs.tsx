@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, MapPin, DollarSign, Clock, Briefcase, Mail } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Briefcase, MapPin, Clock, DollarSign, Loader2, Search } from 'lucide-react'
 import api from '../services/api'
 
 interface Job {
@@ -10,67 +10,45 @@ interface Job {
   company: string
   location: string
   job_type: string
-  description: string
   salary_range: string
+  description: string
   department: string
   created_at: string
-  posted_by?: string
 }
 
 const PRIMARY_COLOR = "#0F4C81"
+const BG_COLOR = "#F5F7FA"
 
-export default function JobDetail() {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
-  const [job, setJob] = useState<Job | null>(null)
+export default function Jobs() {
+  const [jobs, setJobs] = useState<Job[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedType, setSelectedType] = useState<string>('')
+  const [selectedLocation, setSelectedLocation] = useState<string>('')
 
   useEffect(() => {
-    fetchJob()
-  }, [id])
+    fetchJobs()
+  }, [])
 
-  const fetchJob = async () => {
+  const fetchJobs = async () => {
     try {
       setLoading(true)
-      const response = await api.get(`/api/jobs/${id}`)
-      setJob(response.data)
+      const response = await api.get('/api/jobs')
+      setJobs(response.data || [])
     } catch (err) {
-      console.error('Error fetching job:', err)
-      setError('Failed to load job details')
+      console.error('Error fetching jobs:', err)
     } finally {
       setLoading(false)
     }
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 mx-auto mb-4" style={{ borderColor: PRIMARY_COLOR }}></div>
-          <p className="text-gray-600">Loading job details...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error || !job) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Job Not Found</h2>
-          <p className="text-gray-600 mb-4">{error || 'This job posting is no longer available.'}</p>
-          <button
-            onClick={() => navigate('/jobs')}
-            className="px-6 py-2 rounded-lg text-white font-medium transition-all hover:shadow-lg"
-            style={{ backgroundColor: PRIMARY_COLOR }}
-          >
-            Back to Jobs
-          </button>
-        </div>
-      </div>
-    )
-  }
+  const filteredJobs = jobs.filter(job => {
+    const matchesSearch = job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         job.company.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesType = !selectedType || job.job_type === selectedType
+    const matchesLocation = !selectedLocation || job.location === selectedLocation
+    return matchesSearch && matchesType && matchesLocation
+  })
 
   const formatSalaryInRupee = (salary: string) => {
     if (!salary) return 'Not specified'
@@ -80,110 +58,143 @@ export default function JobDetail() {
     return `₹${salary}`
   }
 
+  const jobTypes = [...new Set(jobs.map(j => j.job_type))]
+  const locations = [...new Set(jobs.map(j => j.location))]
+
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back Button */}
-        <button
-          onClick={() => navigate('/jobs')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
-        >
-          <ArrowLeft size={20} />
-          Back to Jobs
-        </button>
+    <div className="min-h-screen" style={{ backgroundColor: BG_COLOR }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Find Your Next Opportunity</h1>
+          <p className="text-gray-600">Discover career opportunities from top employers</p>
+        </div>
 
-        {/* Job Detail Card */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          {/* Header */}
-          <div className="mb-6">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">{job.title}</h1>
-                <p className="text-xl font-semibold text-gray-700">{job.company}</p>
-              </div>
-              <span className={`px-4 py-2 rounded-full text-sm font-medium ${
-                job.job_type === 'Full-time' ? 'bg-blue-50 text-blue-700' : 
-                job.job_type === 'Internship' ? 'bg-green-50 text-green-700' : 
-                'bg-orange-50 text-orange-700'
-              }`}>
-                {job.job_type}
-              </span>
+        {/* Search and Filters */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+          <div className="flex flex-col md:flex-row gap-4 mb-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-3 text-gray-400" size={20} />
+              <input
+                type="text"
+                placeholder="Search jobs or companies..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              />
             </div>
-          </div>
-
-          {/* Key Details */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 pb-8 border-b border-gray-200">
-            <div className="flex items-start gap-3">
-              <MapPin size={20} style={{ color: PRIMARY_COLOR }} className="flex-shrink-0 mt-1" />
-              <div>
-                <p className="text-xs text-gray-500 font-medium uppercase">Location</p>
-                <p className="text-gray-900 font-semibold">{job.location}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <DollarSign size={20} style={{ color: PRIMARY_COLOR }} className="flex-shrink-0 mt-1" />
-              <div>
-                <p className="text-xs text-gray-500 font-medium uppercase">Salary</p>
-                <p className="text-gray-900 font-semibold">{formatSalaryInRupee(job.salary_range)}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <Clock size={20} style={{ color: PRIMARY_COLOR }} className="flex-shrink-0 mt-1" />
-              <div>
-                <p className="text-xs text-gray-500 font-medium uppercase">Posted</p>
-                <p className="text-gray-900 font-semibold">{new Date(job.created_at).toLocaleDateString()}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Description */}
-          <div className="mb-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-3">About This Position</h2>
-            <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">{job.description}</p>
-          </div>
-
-          {/* Department Info */}
-          <div className="mb-8 p-4 bg-blue-50 rounded-lg border border-blue-100">
-            <p className="text-sm text-gray-600">
-              <span className="font-medium">Department:</span> {job.department}
-            </p>
-            {job.posted_by && (
-              <p className="text-sm text-gray-600 mt-2">
-                <span className="font-medium">Posted by:</span> {job.posted_by}
-              </p>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-4">
-            <button
-              className="flex-1 py-3 rounded-lg text-white font-medium transition-all hover:shadow-lg flex items-center justify-center gap-2"
+            <Link
+              to="/jobs/create"
+              className="px-6 py-2 rounded-lg text-white font-medium transition-all hover:shadow-lg whitespace-nowrap text-center"
               style={{ backgroundColor: PRIMARY_COLOR }}
             >
-              <Mail size={18} />
-              Apply Now
-            </button>
-            <button
-              className="flex-1 py-3 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-            >
-              Save Job
-            </button>
+              Post a Job
+            </Link>
+          </div>
+
+          {/* Filter Buttons */}
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1">
+              <label className="text-sm font-medium text-gray-700 mb-2 block">Job Type</label>
+              <select
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              >
+                <option value="">All Types</option>
+                {jobTypes.map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex-1">
+              <label className="text-sm font-medium text-gray-700 mb-2 block">Location</label>
+              <select
+                value={selectedLocation}
+                onChange={(e) => setSelectedLocation(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+              >
+                <option value="">All Locations</option>
+                {locations.map(loc => (
+                  <option key={loc} value={loc}>{loc}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
-        {/* Share Section */}
-        <div className="mt-8 text-center">
-          <p className="text-gray-600 mb-4">Share this opportunity with others</p>
-          <div className="flex justify-center gap-4">
-            <button className="px-4 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium">
-              LinkedIn
-            </button>
-            <button className="px-4 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium">
-              WhatsApp
-            </button>
-            <button className="px-4 py-2 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors text-sm font-medium">
-              Email
-            </button>
+        {/* Jobs List */}
+        {loading ? (
+          <div className="flex justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin" style={{ color: PRIMARY_COLOR }} />
+          </div>
+        ) : filteredJobs.length === 0 ? (
+          <div className="text-center py-12 bg-white rounded-lg">
+            <Briefcase className="mx-auto mb-4 text-gray-400" size={48} />
+            <p className="text-gray-500 text-lg">No jobs found matching your criteria</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredJobs.map(job => {
+              const jobId = job.id || job._id
+              return (
+                <Link key={jobId} to={`/jobs/${jobId}`}>
+                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all group cursor-pointer">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">{job.title}</h3>
+                        <p className="text-gray-600 font-medium">{job.company}</p>
+                        <p className="text-sm text-gray-500 mt-1">{job.department}</p>
+
+                        <div className="flex flex-wrap gap-3 mt-3">
+                          <div className="flex items-center gap-1 text-gray-600">
+                            <Briefcase size={16} />
+                            <span className="text-sm">{job.job_type}</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-gray-600">
+                            <MapPin size={16} />
+                            <span className="text-sm">{job.location}</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-gray-600">
+                            <DollarSign size={16} />
+                            <span className="text-sm">{formatSalaryInRupee(job.salary_range)}</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-gray-600">
+                            <Clock size={16} />
+                            <span className="text-sm">{new Date(job.created_at).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex-shrink-0">
+                        <button
+                          className="px-6 py-2 rounded-lg text-white font-medium transition-all hover:shadow-lg whitespace-nowrap"
+                          style={{ backgroundColor: PRIMARY_COLOR }}
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Stats */}
+        <div className="mt-12 grid grid-cols-3 gap-4 text-center">
+          <div className="bg-white p-6 rounded-lg shadow-sm">
+            <p className="text-3xl font-bold" style={{ color: PRIMARY_COLOR }}>{jobs.length}</p>
+            <p className="text-gray-600">Active Jobs</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-sm">
+            <p className="text-3xl font-bold" style={{ color: PRIMARY_COLOR }}>{jobTypes.length}</p>
+            <p className="text-gray-600">Job Types</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-sm">
+            <p className="text-3xl font-bold" style={{ color: PRIMARY_COLOR }}>{locations.length}</p>
+            <p className="text-gray-600">Locations</p>
           </div>
         </div>
       </div>

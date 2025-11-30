@@ -145,8 +145,8 @@ function App() {
             <Route path="/events" element={isAuthenticated ? <Events /> : <Navigate to="/login" />} />
             <Route path="/events/:id" element={isAuthenticated ? <EventDetails /> : <Navigate to="/login" />} />
             <Route path="/jobs" element={isAuthenticated ? <Jobs /> : <Navigate to="/login" />} />
-            <Route path="/jobs/:id" element={isAuthenticated ? <JobDetail /> : <Navigate to="/login" />} />
             <Route path="/jobs/create" element={isAuthenticated ? <JobCreate /> : <Navigate to="/login" />} />
+            <Route path="/jobs/:id" element={isAuthenticated ? <JobDetail /> : <Navigate to="/login" />} />
             <Route path="/profile" element={isAuthenticated ? <Profile /> : <Navigate to="/login" />} />
             <Route path="/faculty" element={isAuthenticated ? <FacultyDirectory /> : <Navigate to="/login" />} />
             <Route path="/faculty/:id" element={isAuthenticated ? <FacultyDetails /> : <Navigate to="/login" />} />
