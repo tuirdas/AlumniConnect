@@ -145,6 +145,22 @@ export default function Jobs() {
     return company.split(' ').map(w => w[0]).join('').toUpperCase().substring(0, 2)
   }
 
+  const formatSalaryInRupee = (salary: string) => {
+    if (!salary) return 'Not specified'
+    // If already has rupee symbol, return as is
+    if (salary.includes('₹')) return salary
+    // If has dollar sign, convert to rupee format
+    if (salary.includes('$')) {
+      return salary.replace(/\$/g, '₹')
+    }
+    // If just numbers, add rupee symbol
+    if (/^\d/.test(salary)) {
+      return `₹${salary}`
+    }
+    // Otherwise add rupee symbol at the beginning
+    return `₹${salary}`
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -251,8 +267,8 @@ export default function Jobs() {
                       <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-4 text-sm text-gray-500">
                           <div className="flex items-center gap-1">
-                            <DollarSign size={16} className="text-gray-400" />
-                            <span>{job.salary_range}</span>
+                            <span className="text-lg font-semibold" style={{ color: PRIMARY_COLOR }}>₹</span>
+                            <span>{formatSalaryInRupee(job.salary_range)}</span>
                           </div>
                           <div className="flex items-center gap-1">
                             <Clock size={16} className="text-gray-400" />
