@@ -36,7 +36,7 @@ export default function Announcements() {
   const fetchAnnouncements = async () => {
     try {
       setLoading(true)
-      const response = await api.get('/api/faculty/announcements')
+      const response = await api.get('/faculty/announcements')
       setAnnouncements(response.data || [])
     } catch (err) {
       console.error('Error fetching announcements:', err)
@@ -57,7 +57,7 @@ export default function Announcements() {
     setPosting(true)
     setError('')
     try {
-      await api.post('/api/faculty/announcements', newAnnouncement)
+      await api.post('/faculty/announcements', newAnnouncement)
       setSuccess('Announcement posted successfully!')
       setNewAnnouncement({
         title: '',

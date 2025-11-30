@@ -1,0 +1,156 @@
+You must upgrade the Alumni Portal frontend to match ALL backend features. 
+Do not overwrite existing features. Only ADD missing UI and CONNECT 
+existing pages to backend APIs.
+
+────────────────────────────────────────
+A. ADMIN – Missing UI Screens (CREATE THESE PAGES)
+────────────────────────────────────────
+
+1. /admin/content-manager
+   - Create UI for viewing/updating CMS content
+   - Connect to content.py endpoints
+   - Rich text editing + image upload
+
+2. /admin/notices
+   - Create admin notice board UI
+   - Upload PDF/image
+   - Publish/Unpublish
+   - Connect to department_notices.py
+
+3. /admin/discussion-moderation
+   - Create UI for:
+       • reported posts
+       • approve/reject
+       • delete/restore
+       • ban user
+   - Connect to discussion_moderation.py
+
+4. /admin/reconciliation
+   - Payment reconciliation dashboard
+   - Connect to payments_reconciliation.py
+   - Show Razorpay logs + retry failed events
+
+5. /admin/audit-logs
+   - Create searchable audit log UI
+   - Connect to audit_logs.py
+
+────────────────────────────────────────
+B. FACULTY – Missing UI Screens (CREATE OR FIX)
+────────────────────────────────────────
+
+6. /faculty/activity
+   - Create timeline UI
+   - Connect to faculty_activity.py
+
+7. /faculty/analytics
+   - Create full analytics UI
+   - Charts for events/jobs/newsletters
+
+8. /faculty/newsletters/upload
+   - Upload PDF/newsletter UI
+   - Separate from view/manage page
+   - Connect to faculty_newsletters.py
+
+9. /faculty/achievements/manage
+   - CRUD UI
+   - Connect to faculty_achievements.py
+
+10. /faculty/communication
+    Add missing features:
+      - email history
+      - moderation tools for discussion
+      - department chat interface
+
+────────────────────────────────────────
+C. ALUMNI – Missing UI Screens
+────────────────────────────────────────
+
+11. /alumni/achievements/edit/:id
+12. /alumni/network/department
+13. /alumni/jobs/manage
+   - Connect all to alumni_achievements.py & faculty_jobs.py
+
+────────────────────────────────────────
+D. STUDENT – Missing UI
+────────────────────────────────────────
+
+14. /student/achievements/add
+15. Complete /student/events/proposal-status backend integration
+
+────────────────────────────────────────
+E. GLOBAL MISSING UI
+────────────────────────────────────────
+
+16. /notifications/all
+    - Add categories
+    - Mark-all-read
+    - Real-time unread badge
+    - Connect to notifications.py
+
+17. /settings/security
+    - Implement change password flow
+    - Connect to auth.py
+
+────────────────────────────────────────
+F. FIX EXISTING PAGES (BACKEND INTEGRATION REQUIRED)
+────────────────────────────────────────
+
+Fix these pages by adding correct API calls:
+
+• Faculty/Gallery.tsx → connect to faculty_gallery.py  
+• Faculty/Newsletter.tsx → connect to faculty_newsletters.py  
+• Alumni/ProfessionalProfile.tsx → connect to alumni.py  
+• Alumni/Achievements.tsx → integrate uploads  
+• Student/EventProposal.tsx → link to student_events.py  
+• Discussion.tsx → full CRUD + replies + report + pin  
+• Donate.tsx → Razorpay checkout + webhook  
+• EventDetails.tsx → QR ticket + check-in status  
+• ManageEvents, ManageJobs → add missing CRUD
+
+────────────────────────────────────────
+G. ROUTING FIX
+────────────────────────────────────────
+
+Add missing routes in App.tsx:
+- /admin/content-manager
+- /admin/notices
+- /admin/discussion-moderation
+- /admin/reconciliation
+- /admin/audit-logs
+- /faculty/activity
+- /faculty/analytics
+- /faculty/newsletters/upload
+- /faculty/achievements/manage
+- /alumni/achievements/edit/:id
+- /alumni/network/department
+- /alumni/jobs/manage
+- /student/achievements/add
+- /notifications/all
+- /settings/security
+
+Add role protection:
+- Admin → /admin/*
+- Faculty → /faculty/*
+- Alumni → /alumni/*
+- Student → /student/*
+
+────────────────────────────────────────
+H. DESIGN REQUIREMENTS
+────────────────────────────────────────
+
+• Use Tailwind + Lucide icons  
+• Use existing design theme (#0F4C81, #FF8A00)  
+• Create UI matching existing dashboard design  
+• Add reusable UI components (Table, Modal, FileUpload)
+
+────────────────────────────────────────
+
+Your task:
+- Create all missing pages
+- Connect ALL pages to backend APIs
+- Fix role-based routing
+- Add missing CRUD, modals, file uploads
+- Do NOT remove any existing code
+- Do NOT break login/roles/payments
+- After updates, ensure every backend route has a UI
+

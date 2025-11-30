@@ -28,7 +28,7 @@ export default function Newsletter() {
 
   const fetchNewsletters = async () => {
     try {
-      const response = await api.get('/api/newsletter')
+      const response = await api.get('/faculty/newsletters')
       setNewsletters(response.data)
     } catch (err) {
       console.error('Error fetching newsletters:', err)
@@ -47,7 +47,7 @@ export default function Newsletter() {
     setPublishing(true)
     setError('')
     try {
-      await api.post('/api/newsletter', newLetter)
+      await api.post('/faculty/newsletters', newLetter)
       setSuccess('Newsletter published successfully!')
       setNewLetter({ title: '', content: '' })
       fetchNewsletters()
@@ -62,7 +62,7 @@ export default function Newsletter() {
   const handleDelete = async (id: string | undefined) => {
     if (!id) return
     try {
-      await api.delete(`/api/newsletter/${id}`)
+      await api.delete(`/faculty/newsletters/${id}`)
       setNewsletters(newsletters.filter(item => item._id !== id))
     } catch (err) {
       console.error('Error deleting newsletter:', err)

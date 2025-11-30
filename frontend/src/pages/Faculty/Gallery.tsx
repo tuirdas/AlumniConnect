@@ -28,7 +28,7 @@ export default function Gallery() {
 
   const fetchGallery = async () => {
     try {
-      const response = await api.get('/api/gallery')
+      const response = await api.get('/faculty/gallery')
       setGallery(response.data)
     } catch (err) {
       console.error('Error fetching gallery:', err)
@@ -47,7 +47,7 @@ export default function Gallery() {
     setUploading(true)
     setError('')
     try {
-      await api.post('/api/gallery', newItem)
+      await api.post('/faculty/gallery', newItem)
       setSuccess('Gallery item added successfully!')
       setNewItem({ title: '', description: '', image_url: '' })
       fetchGallery()
@@ -61,7 +61,7 @@ export default function Gallery() {
 
   const handleDelete = async (id: string) => {
     try {
-      await api.delete(`/api/gallery/${id}`)
+      await api.delete(`/faculty/gallery/${id}`)
       setGallery(gallery.filter(item => item._id !== id))
     } catch (err) {
       console.error('Error deleting gallery item:', err)
