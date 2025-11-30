@@ -1,0 +1,288 @@
+Thanks — I inspected the code you uploaded and performed a thorough comparison between the **frontend pages** and the **backend route modules**. Below is a precise, developer-focused audit: which backend capabilities are **already wired in the UI**, which ones are **present but incomplete**, and which backend modules **have no UI integration yet**. For every missing item I list a suggested route (URL), the UI components needed, expected backend endpoints, and priority. This is actionable — pasteable into a Replit task or handed to a frontend dev.
+
+---
+
+## What I analyzed
+
+* Frontend pages found (React / Vite): **64** files under `frontend/src/pages/`
+* Backend route modules found (FastAPI): **39** files under `backend/app/routes/`
+* I scanned frontend code for `/api/...` usages to detect actual integrations.
+* I matched backend route names to frontend usage heuristically and confirmed which backend modules are not referenced by the frontend.
+
+---
+
+# Executive summary (one-line)
+
+**The frontend already calls many API endpoints and implements most core UX, but ~14 backend modules are not yet surfaced in the UI (admin analytics, reconciliation, audit logs, newsletter publishing flows, discussion moderation, department notices, advanced analytics, payments reconciliation, webhooks admin tools, rate-limiting dashboard, content/CMS manager). Additionally several frontend pages exist that are only partially connected (missing CRUD/preview/upload integrations).**
+
+---
+
+# A — Backend modules **NOT** referenced by frontend (no UI integration detected)
+
+These backend modules were found in `backend/app/routes/` but I could not find frontend pages calling their API prefixes or endpoints.
+
+**Modules (14)** — *Must add UI pages / admin panels or wire existing pages to these endpoints*
+
+1. `analytics.py` / `analytics_advanced.py`
+
+   * **What’s missing:** Advanced Admin analytics dashboards (export/filters/heatmaps).
+   * **API examples:** `/api/analytics/dashboard`, `/api/analytics/members`, `/api/analytics/events`
+   * **Priority:** High (admin ops/insight)
+
+2. `audit_logs.py`
+
+   * **What’s missing:** Admin audit log viewer (filterable by user/role/date/IP).
+   * **API examples:** `/api/admin/logs`, `/api/admin/logs/export`
+   * **Priority:** High (security/audit)
+
+3. `payments_reconciliation.py` & `payments.py` & `donations_admin.py`
+
+   * **What’s missing:** Payments reconciliation UI (failed webhooks, retry, manual verify), donations admin panel.
+   * **API examples:** `/api/payments/reconcile`, `/api/payments/logs`, `/api/donations/admin`
+   * **Priority:** High (financial integrity)
+
+4. `webhooks.py`
+
+   * **What’s missing:** Webhook call logs / retry UI for admins (view incoming webhook events).
+   * **API examples:** `/api/admin/webhooks`, `/api/webhooks/logs`
+   * **Priority:** Medium
+
+5. `discussion_moderation.py`
+
+   * **What’s missing:** Admin moderation dashboard (reported posts queue, ban/unban, restore).
+   * **API examples:** `/api/moderation/reports`, `/api/moderation/action`
+   * **Priority:** High (community safety)
+
+6. `department_notices.py`
+
+   * **What’s missing:** Department notices manager (admin/faculty); publish/unpublish PDF circulars.
+   * **API examples:** `/api/admin/notices`, `/api/faculty/notices`
+   * **Priority:** Medium
+
+7. `faculty_newsletters.py` & `faculty_analytics_advanced.py`
+
+   * **What’s missing:** Newsletter publish history, preview, download metrics, faculty analytics dashboards.
+   * **API examples:** `/api/faculty/newsletters`, `/api/faculty/analytics`
+   * **Priority:** Medium
+
+8. `rate_limiting.py`
+
+   * **What’s missing:** Admin UI showing blocked IPs, rate-limit events, unblock action.
+   * **API examples:** `/api/admin/rate-limits`
+   * **Priority:** Low → Medium (useful in incident debugging)
+
+9. `content.py` (CMS / homepage content)
+
+   * **What’s missing:** Admin content/CMS editor pages (homepage sections, featured jobs/events).
+   * **API examples:** `/api/admin/content/*`
+   * **Priority:** Medium
+
+10. `api_aliases.py` and `__init__.py` (supporting / housekeeping modules)
+
+* **What’s missing:** Not a direct UI feature but ensure any api alias endpoints have a frontend consumer if needed.
+* **Priority:** Low
+
+---
+
+# B — Backend modules that are referenced by the frontend (so UI exists or partly exists)
+
+These route names are referenced in code — the UI calls these APIs (good coverage). Examples:
+
+* `auth.py`, `admin.py`, `admin_faculty.py`, `alumni.py`, `alumni_achievements.py`, `announcements.py`, `discussion.py`, `events.py`, `faculty_*` (several), `jobs.py`, `notifications.py`, `payments.py` (partial), `profile.py`, `student_events.py`, `applications.py`.
+
+**Note:** Presence of a call in the frontend does not mean fully-featured or complete — see section C for incomplete connections.
+
+---
+
+# C — Frontend pages that **exist** but are **not (fully) wired** to backend capabilities
+
+I mapped frontend pages -> the `/api/...` endpoints they call. Most pages do call APIs — only **4** pages had no API calls (static or sign-up related). However many pages call APIs only for limited flows and **lack** full CRUD/preview/upload/analytics features that backend supports.
+
+Below are high-value pages that need completion or deeper integration:
+
+### 1. Faculty gallery / newsletter / achievements pages
+
+* **Files:** `frontend/src/pages/Faculty/Gallery.tsx`, `Faculty/Newsletter.tsx`, `Faculty/Achievements` pages
+* **What’s missing:** uploads should call Cloudinary/upload endpoints, preview before publish, show publish history. The backend has `faculty_gallery.py` and `faculty_newsletters.py` — UI must call their endpoints for upload, list, preview, and metrics.
+
+### 2. Admin / Faculty advanced analytics pages
+
+* **Files:** There are admin analytics pages, but they don’t consume `analytics_advanced.py` endpoints (no heatmaps / export).
+* **What to add:** charts, CSV export, department filters, date ranges.
+
+### 3. Notifications center
+
+* **File:** `frontend/src/pages/Notifications/Center.tsx` (exists)
+* **What’s missing:** categories, mark-all-read, real-time badge updates and backend event subscription (websocket or polling). Backend provides notification endpoints and likely push events.
+
+### 4. Event ticketing & reconciliation UI
+
+* **Files:** Events pages exist and call `/api/events` & payments create/verify — but:
+
+  * There is **no admin payments reconciliation** UI to review failed signatures / webhook issues. Backend has `payments_reconciliation.py` and `webhooks.py`.
+
+### 5. Discussion board moderation & reports
+
+* **Files:** `frontend/src/pages/Discussion.tsx` exists but:
+
+  * Missing report-post flow, moderation queue, restore soft-deleted posts. Backend has `discussion_moderation.py`.
+
+### 6. Student Event Proposals
+
+* **Files:** `frontend/src/pages/Student/EventProposal.tsx` and `Student/EventProposalStatus.tsx` exist, but need:
+
+  * Full submit flow to `/api/student/events/propose` and faculty pending approval flows (`/faculty/events/pending`) — verify that approvals update UI states properly.
+
+### 7. Admin import history UI
+
+* **File:** `frontend/src/pages/Admin/ImportHistory.tsx` exists (no API calls) — must be wired to upload history endpoints from backend (`admin upload history`).
+
+---
+
+# D — Concrete missing UI screens & components (actionable list)
+
+Below I list **every missing/only-partial-screen** you should add (URL suggestion → components → backend endpoints to call → priority).
+
+> I derived these from modules missing in the frontend mapping, plus incomplete frontend pages.
+
+1. **Admin → Audit Logs**
+
+   * **URL:** `/admin/audit-logs`
+   * **UI:** searchable table, filters (date, user, action, status), export CSV, detail modal
+   * **Backend:** `GET /api/admin/logs`, `GET /api/admin/logs/:id/export`
+   * **Priority:** High
+
+2. **Admin → Payments Reconciliation**
+
+   * **URL:** `/admin/payments/reconciliation`
+   * **UI:** payments table, webhook logs, reconcile button (retry), idempotency check
+   * **Backend:** `/api/payments/reconcile`, `/api/payments/logs`, `/api/webhooks/logs`
+   * **Priority:** High
+
+3. **Admin → Webhook Log Viewer**
+
+   * **URL:** `/admin/webhooks`
+   * **UI:** view incoming webhook events, raw payload, response status
+   * **Backend:** `/api/webhooks/logs`
+   * **Priority:** Medium
+
+4. **Admin → Discussion Moderation**
+
+   * **URL:** `/admin/moderation`
+   * **UI:** reported posts queue, actions: delete/restore/ban user, view context
+   * **Backend:** `/api/moderation/reports`, `/api/moderation/action`
+   * **Priority:** High
+
+5. **Admin → Content / CMS Editor**
+
+   * **URL:** `/admin/content`
+   * **UI:** editor for homepage sections, featured jobs/events, manage featured gallery
+   * **Backend:** `/api/admin/content/*`
+   * **Priority:** Medium
+
+6. **Faculty → Newsletter Management (full)**
+
+   * **URL:** `/faculty/newsletters`
+   * **UI:** upload PDF, preview, tags, publish/unpublish, download counts
+   * **Backend:** `/api/faculty/newsletters`, `/api/faculty/newsletters/:id/publish`
+   * **Priority:** Medium
+
+7. **Faculty → Communication (bulk email)**
+
+   * **URL:** `/faculty/communication`
+   * **UI:** recipient filters, subject, HTML editor, send batch + status
+   * **Backend:** `/api/faculty/communication/broadcast`
+   * **Priority:** High
+
+8. **Faculty → Analytics (department)**
+
+   * **URL:** `/faculty/analytics`
+   * **UI:** event participation, job applications, newsletter downloads (charts)
+   * **Backend:** `/api/faculty/analytics/*`
+   * **Priority:** Medium
+
+9. **Global → Notification center enhancements**
+
+   * **URL:** `/notifications`
+   * **UI:** mark all, category filter, realtime badge in navbar
+   * **Backend:** `/api/notifications`, `/api/notifications/mark-all`
+   * **Priority:** High
+
+10. **Global → Rate-limit / Security dashboard**
+
+    * **URL:** `/admin/security/rate-limits`
+    * **UI:** blocked IPs, unblock, thresholds, logs
+    * **Backend:** `/api/admin/rate-limits`
+    * **Priority:** Low → Medium
+
+11. **Admin → Department Notices UI**
+
+    * **URL:** `/admin/notices`
+    * **UI:** upload circulars, assign dept, publish date
+    * **Backend:** `/api/admin/notices`, `/api/faculty/notices`
+    * **Priority:** Medium
+
+12. **Alumni → Achievement Edit / Moderation**
+
+    * **URL:** `/alumni/achievements/:id/edit`
+    * **UI:** edit description/image, show approval status
+    * **Backend:** `/api/alumni/achievements`
+    * **Priority:** Medium
+
+13. **Admin → Import history viewer**
+
+    * **URL:** `/admin/import-history`
+    * **UI:** show upload results, error rows, re-run
+    * **Backend:** `/api/admin/uploads/history`
+    * **Priority:** High
+
+(If you want, I can turn this list into a prioritized sprint backlog with estimated hours.)
+
+---
+
+# E — Pages present in frontend but **no API calls** at all
+
+These are static or placeholder pages that should be checked & wired:
+
+* `Dashboard.tsx` — (no `/api/` usage detected) — ensure it calls admin/faculty analytics APIs for dynamic cards.
+* `Login.tsx` & `Signup.tsx` — signup may be static or uses different auth; validate flows.
+* `Admin/ImportHistory.tsx` — exists but no API calls (must be wired to admin uploads history endpoints).
+
+---
+
+# F — Quality / Security / UX gaps observed
+
+* **Payments reconciliation UI missing** — critical for financial audit.
+* **Audit logs viewer missing** — must be added before production.
+* **Webhook log viewer missing** — helps diagnose missed Razorpay webhooks.
+* **Bulk email UI should include unsubscribe handling** and show delivery status.
+* **File uploads**: check where files are stored — if local on Replit, migrate to Cloudinary/S3.
+* **Notification real-time**: frontend should subscribe (WebSocket/Server-sent events) or poll for important events (payments, approvals).
+* **Moderation**: add soft-delete + restore in UI (not just permanent delete).
+
+---
+
+# G — Suggested immediate next steps (developer sprint)
+
+1. **Add Admin: audit logs, payments reconciliation, webhook logs** — (urgent, security/finance).
+2. **Add Faculty: newsletter publish/preview + communication broadcast** — (high).
+3. **Wire Gallery/Newsletter uploads to backend upload endpoints** (use Cloudinary).
+4. **Wire import history & re-run in Admin UI**.
+5. **Implement notification center realtime badge + mark-all**.
+6. **Add discussion moderation UI**.
+7. **Add analytics pages (admin + faculty)**.
+8. **Run a test of Razorpay webhook miss/retry flow** and display results in UI.
+
+---
+
+# H — Want me to generate the code for any of these?
+
+I can produce **exact code** (React pages + services + router updates) for any of the above items. Example ready-to-run deliverables I can generate next:
+
+* `Admin Audit Logs` page + `adminAPI.auditLogs()` service + router entry.
+* `Payments Reconciliation` UI + API integration + table + modal to retry webhooks.
+* `Faculty Newsletter Manager` page + file upload component + preview + publish button.
+* `Discussion Moderation` page + moderation actions.
+* `Notification center` realtime + mark-all API integration.
+
+Say which one you want first (e.g., **“Generate Payments Reconciliation UI”**). I’ll produce full React + TypeScript page, service file, and the router update in a single reply.
