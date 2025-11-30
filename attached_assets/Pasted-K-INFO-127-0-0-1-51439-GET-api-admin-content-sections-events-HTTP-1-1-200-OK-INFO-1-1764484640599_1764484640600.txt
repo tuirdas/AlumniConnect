@@ -1,0 +1,38 @@
+K
+INFO:     127.0.0.1:51439 - "GET /api/admin/content/sections/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51439 - "GET /api/admin/content/sections/aboutsection HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59743 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59743 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60525 - "GET /api/profile HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52549 - "OPTIONS /api/faculty/activity/stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53876 - "OPTIONS /api/faculty/activity/stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52549 - "GET /api/faculty/activity/stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52549 - "GET /api/faculty/activity/stats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63704 - "OPTIONS /faculty/announcements HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58153 - "OPTIONS /faculty/announcements HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63704 - "GET /faculty/announcements HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63704 - "GET /faculty/announcements HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64961 - "OPTIONS /faculty/newsletters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64560 - "OPTIONS /faculty/newsletters HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64961 - "GET /faculty/newsletters HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64961 - "GET /faculty/newsletters HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59025 - "OPTIONS /api/achievements HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59025 - "OPTIONS /api/achievements HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59025 - "GET /api/achievements HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59025 - "GET /api/achievements HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62641 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51542 - "OPTIONS /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62641 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51542 - "GET /api/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51542 - "OPTIONS /api/faculty/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62641 - "OPTIONS /api/faculty/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62641 - "GET /api/faculty/jobs HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:62641 - "GET /api/faculty/jobs HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50591 - "OPTIONS /api/faculty/jobs?status_filter=pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50591 - "GET /api/faculty/jobs?status_filter=pending HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50591 - "OPTIONS /api/faculty/jobs?status_filter=approved HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50591 - "GET /api/faculty/jobs?status_filter=approved HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:65193 - "OPTIONS /api/faculty/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62530 - "OPTIONS /api/faculty/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62530 - "GET /api/faculty/jobs HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:62530 - "GET /api/faculty/jobs HTTP/1.1" 400 Bad Request
