@@ -45,6 +45,8 @@ import AdminPaymentReconciliation from './pages/Admin/PaymentReconciliation'
 import AdminAuditLogs from './pages/Admin/AuditLogs'
 import FacultyActivity from './pages/Faculty/Activity'
 import AlumniDiscussion from './pages/Alumni/Discussion'
+import AlumniDirectory from './pages/Alumni/Directory'
+import AlumniAchievementSubmission from './pages/Alumni/AchievementSubmission'
 import StudentEventProposalStatus from './pages/Student/EventProposalStatus'
 import Donate from './pages/Donate'
 import Header from './components/Header'
@@ -178,9 +180,14 @@ function App() {
             <Route path="/admin/analytics/advanced" element={isAdmin ? <AdvancedAnalytics /> : <Navigate to="/login" />} />
             <Route path="/admin/notices" element={isAdmin ? <AdminNotices /> : <Navigate to="/login" />} />
             <Route path="/admin/discussionmoderation" element={isAdmin ? <AdminDiscussionModeration /> : <Navigate to="/login" />} />
+            <Route path="/admin/payments" element={isAdmin ? <AdminPaymentReconciliation /> : <Navigate to="/login" />} />
             <Route path="/admin/reconciliation" element={isAdmin ? <AdminPaymentReconciliation /> : <Navigate to="/login" />} />
+            <Route path="/admin/audit-logs" element={isAdmin ? <AdminAuditLogs /> : <Navigate to="/login" />} />
             <Route path="/admin/auditlogs" element={isAdmin ? <AdminAuditLogs /> : <Navigate to="/login" />} />
             <Route path="/faculty/activity" element={isAuthenticated && user?.role === 'faculty' ? <FacultyActivity /> : <Navigate to="/login" />} />
+            <Route path="/alumni/directory" element={isAuthenticated && user?.role === 'alumni' ? <AlumniDirectory /> : <Navigate to="/login" />} />
+            <Route path="/alumni/achievements" element={isAuthenticated && user?.role === 'alumni' ? <AlumniAchievementSubmission /> : <Navigate to="/login" />} />
+            <Route path="/discussion" element={isAuthenticated && user?.role === 'alumni' ? <AlumniDiscussion /> : <Navigate to="/login" />} />
             <Route path="/alumni/discussion" element={isAuthenticated && user?.role === 'alumni' ? <AlumniDiscussion /> : <Navigate to="/login" />} />
             <Route path="/student/events/proposalstatus" element={isAuthenticated && user?.role === 'student' ? <StudentEventProposalStatus /> : <Navigate to="/login" />} />
             
