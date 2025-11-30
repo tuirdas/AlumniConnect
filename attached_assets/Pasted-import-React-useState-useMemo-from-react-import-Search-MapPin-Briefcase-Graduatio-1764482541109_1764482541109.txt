@@ -1,0 +1,463 @@
+import React, { useState, useMemo } from 'react';
+import { 
+  Search, MapPin, Briefcase, GraduationCap, Filter, Mail, Linkedin, 
+  Globe, ChevronDown, Menu, X, Bell, Calendar, DollarSign, Building, 
+  User, Clock, Heart, LogOut 
+} from 'lucide-react';
+
+// --- Constants & Styles ---
+const COLORS = {
+  primary: "bg-[#0F4C81]",
+  primaryText: "text-[#0F4C81]",
+  primaryHover: "hover:bg-[#0d4373]",
+  accent: "bg-[#FF8A00]",
+  accentText: "text-[#FF8A00]",
+  bg: "bg-[#F5F7FA]",
+  cardBorder: "border-gray-200",
+};
+
+// --- Mock Data ---
+
+const MOCK_ALUMNI = [
+  { id: 1, name: "Sarah Chen", batch: "2018", department: "Computer Science", role: "Senior Software Engineer", company: "Google", location: "Mountain View, CA", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=256" },
+  { id: 2, name: "Marcus Johnson", batch: "2015", department: "Mechanical Eng", role: "Product Design Lead", company: "Tesla", location: "Austin, TX", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=256" },
+  { id: 3, name: "Elena Rodriguez", batch: "2020", department: "Electrical Eng", role: "Systems Architect", company: "NVIDIA", location: "Santa Clara, CA", image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=256" },
+  { id: 4, name: "David Kim", batch: "2012", department: "Business Admin", role: "CMO", company: "Startup Inc.", location: "New York, NY", image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=256" },
+  { id: 5, name: "Priya Patel", batch: "2019", department: "Computer Science", role: "AI Researcher", company: "OpenAI", location: "San Francisco, CA", image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=256" },
+  { id: 6, name: "James Wilson", batch: "2016", department: "Civil Eng", role: "Project Manager", company: "Turner Construction", location: "Chicago, IL", image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=256" },
+];
+
+const MOCK_JOBS = [
+  { 
+    id: 1, 
+    title: "Senior Frontend Developer", 
+    company: "Google", 
+    location: "Kolkata, India", 
+    type: "Full-time", 
+    salary: "₹24L - ₹35L", 
+    posted: "Today", 
+    poster: "Amit Patel", 
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/120px-Google_%22G%22_logo.svg.png",
+    logo: "G", 
+    color: "bg-red-500", 
+    description: "Looking for an experienced React developer to join our core product team." 
+  },
+  { 
+    id: 2, 
+    title: "Product Designer", 
+    company: "Airbnb", 
+    location: "Remote", 
+    type: "Contract", 
+    salary: "$80 - $120 / hr", 
+    posted: "2 days ago", 
+    poster: "Sarah Chen",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Airbnb_Logo_B%C3%A9lo.svg/120px-Airbnb_Logo_B%C3%A9lo.svg.png", 
+    logo: "A", 
+    color: "bg-pink-500", 
+    description: "Help us redesign the host experience for millions of users worldwide." 
+  },
+  { 
+    id: 3, 
+    title: "Data Scientist", 
+    company: "Microsoft", 
+    location: "Bangalore, India", 
+    type: "Full-time", 
+    salary: "₹18L - ₹28L", 
+    posted: "1 week ago", 
+    poster: "Priya Patel", 
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/120px-Microsoft_logo.svg.png",
+    logo: "M", 
+    color: "bg-blue-500", 
+    description: "Join the Azure AI team to build the next generation of cloud intelligence." 
+  },
+  { 
+    id: 4, 
+    title: "Marketing Intern", 
+    company: "Spotify", 
+    location: "Mumbai, India", 
+    type: "Internship", 
+    salary: "₹25k / month", 
+    posted: "3 days ago", 
+    poster: "David Kim", 
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Spotify_logo_without_text.svg/120px-Spotify_logo_without_text.svg.png",
+    logo: "S", 
+    color: "bg-green-500", 
+    description: "Great opportunity for fresh graduates to learn from the best in the music industry." 
+  },
+  { 
+    id: 5, 
+    title: "Backend Engineer", 
+    company: "Uber", 
+    location: "Hyderabad, India", 
+    type: "Full-time", 
+    salary: "₹30L - ₹45L", 
+    posted: "Just now", 
+    poster: "Marcus Johnson", 
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Uber_logo_2018.png/120px-Uber_logo_2018.png",
+    logo: "U", 
+    color: "bg-black", 
+    description: "Scale our dispatching systems to handle millions of requests per second." 
+  },
+];
+
+// --- Components ---
+
+const Navbar = ({ activeTab, setActiveTab }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const NavItem = ({ name, icon: Icon, id }) => (
+    <button
+      onClick={() => { setActiveTab(id); setIsOpen(false); }}
+      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+        activeTab === id 
+          ? ${COLORS.bg} ${COLORS.primaryText} 
+          : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+      }`}
+    >
+      <Icon size={18} />
+      {name}
+    </button>
+  );
+
+  return (
+    <header className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-16">
+          {/* Logo */}
+          <div className="flex items-center gap-2 cursor-pointer" onClick={() => setActiveTab('dashboard')}>
+            <div className={w-8 h-8 ${COLORS.primary} rounded-lg flex items-center justify-center}>
+              <span className="text-white font-bold text-lg">A</span>
+            </div>
+            <span className="font-semibold text-xl text-gray-900 hidden sm:block">Alumni Portal</span>
+          </div>
+
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-1">
+            <NavItem name="Directory" icon={User} id="directory" />
+            <NavItem name="Jobs" icon={Briefcase} id="jobs" />
+            <NavItem name="Events" icon={Calendar} id="events" />
+            <NavItem name="Donate" icon={Heart} id="donate" />
+          </nav>
+
+          {/* Profile & Mobile Menu Toggle */}
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-3 pl-4 border-l border-gray-200">
+              <div className="text-right hidden lg:block">
+                <p className="text-sm font-medium text-gray-900">Amit Patel</p>
+                <p className="text-xs text-gray-500 capitalize">Class of 2021</p>
+              </div>
+              <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100" className="w-9 h-9 rounded-full border border-gray-200" alt="Profile" />
+              <button className="p-2 text-gray-400 hover:text-red-500 transition-colors">
+                <LogOut size={20} />
+              </button>
+            </div>
+            
+            <button onClick={() => setIsOpen(!isOpen)} className="md:hidden p-2 text-gray-600">
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {isOpen && (
+        <div className="md:hidden bg-white border-b border-gray-100 px-4 py-2 space-y-2">
+          <NavItem name="Directory" icon={User} id="directory" />
+          <NavItem name="Jobs" icon={Briefcase} id="jobs" />
+          <NavItem name="Events" icon={Calendar} id="events" />
+          <NavItem name="Donate" icon={Heart} id="donate" />
+        </div>
+      )}
+    </header>
+  );
+};
+
+const FilterBar = ({ 
+  search, setSearch, 
+  filter1, setFilter1, options1, label1,
+  filter2, setFilter2, options2, label2,
+  placeholder 
+}) => (
+  <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+      {/* Search */}
+      <div className="md:col-span-6 relative">
+        <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">Search</label>
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-5 w-5 text-gray-400" />
+          </div>
+          <input
+            type="text"
+            placeholder={placeholder}
+            className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#0F4C81] focus:border-[#0F4C81] text-sm"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* Filter 1 */}
+      <div className="md:col-span-3 relative">
+        <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">{label1}</label>
+        <div className="relative">
+          <select
+            className="block w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#0F4C81] focus:border-[#0F4C81] text-sm appearance-none cursor-pointer"
+            value={filter1}
+            onChange={(e) => setFilter1(e.target.value)}
+          >
+            {options1.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+          </select>
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <ChevronDown className="h-4 w-4 text-gray-400" />
+          </div>
+        </div>
+      </div>
+
+      {/* Filter 2 */}
+      <div className="md:col-span-3 relative">
+        <label className="block text-xs font-medium text-gray-500 mb-1 ml-1">{label2}</label>
+        <div className="relative">
+          <select
+            className="block w-full pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg bg-gray-50 focus:outline-none focus:ring-1 focus:ring-[#0F4C81] focus:border-[#0F4C81] text-sm appearance-none cursor-pointer"
+            value={filter2}
+            onChange={(e) => setFilter2(e.target.value)}
+          >
+            {options2.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+          </select>
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <ChevronDown className="h-4 w-4 text-gray-400" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const AlumniDirectory = () => {
+  const [search, setSearch] = useState("");
+  const [department, setDepartment] = useState("All");
+  const [batch, setBatch] = useState("All");
+
+  const departments = ["All", ...new Set(MOCK_ALUMNI.map(a => a.department))];
+  const batches = ["All", ...new Set(MOCK_ALUMNI.map(a => a.batch))].sort((a,b) => b - a);
+
+  const filteredAlumni = useMemo(() => {
+    return MOCK_ALUMNI.filter(person => {
+      const matchesSearch = 
+        person.name.toLowerCase().includes(search.toLowerCase()) || 
+        person.company.toLowerCase().includes(search.toLowerCase()) ||
+        person.role.toLowerCase().includes(search.toLowerCase());
+      const matchesDept = department === "All" || person.department === department;
+      const matchesBatch = batch === "All" || person.batch === batch;
+      return matchesSearch && matchesDept && matchesBatch;
+    });
+  }, [search, department, batch]);
+
+  return (
+    <div className="animate-in fade-in duration-500">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900">Alumni Directory</h1>
+        <p className="mt-1 text-gray-600">Connect with classmates across different years and industries.</p>
+      </div>
+
+      <FilterBar 
+        search={search} setSearch={setSearch} placeholder="Search by name, role, or company..."
+        filter1={department} setFilter1={setDepartment} options1={departments} label1="Department"
+        filter2={batch} setFilter2={setBatch} options2={batches} label2="Class Year"
+      />
+
+      <div className="mb-4 text-sm text-gray-500 font-medium">Found {filteredAlumni.length} alumni</div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredAlumni.map(person => (
+          <div key={person.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all group">
+            <div className="p-6 flex items-start gap-4">
+              <img src={person.image} alt={person.name} className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm" />
+              <div>
+                <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#0F4C81] transition-colors">{person.name}</h3>
+                <p className={${COLORS.primaryText} font-medium text-sm}>{person.role}</p>
+                <div className="flex items-center gap-1 text-gray-500 text-xs mt-1">
+                   <Building size={12} /> {person.company}
+                </div>
+              </div>
+            </div>
+            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-between items-center text-sm">
+              <div className="flex flex-col">
+                 <span className="text-xs text-gray-400 uppercase">Class of</span>
+                 <span className="font-semibold text-gray-700">{person.batch}</span>
+              </div>
+               <div className="flex flex-col text-right">
+                 <span className="text-xs text-gray-400 uppercase">Location</span>
+                 <span className="font-semibold text-gray-700 truncate max-w-[100px]">{person.location.split(',')[0]}</span>
+              </div>
+            </div>
+            <div className="p-4 border-t border-gray-100 flex gap-2">
+              <button className="flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-medium">Message</button>
+              <button className={flex-1 py-2 rounded-lg ${COLORS.primary} text-white ${COLORS.primaryHover} text-sm font-medium}>Connect</button>
+            </div>
+          </div>
+        ))}
+        {filteredAlumni.length === 0 && (
+          <div className="col-span-full py-12 text-center text-gray-500">No alumni found matching your criteria.</div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const JobBoard = () => {
+  const [search, setSearch] = useState("");
+  const [jobType, setJobType] = useState("All");
+  const [location, setLocation] = useState("All");
+
+  const types = ["All", ...new Set(MOCK_JOBS.map(j => j.type))];
+  const locations = ["All", "Remote", ...new Set(MOCK_JOBS.filter(j => j.location !== "Remote").map(j => j.location.split(', ')[1] || j.location))];
+
+  const filteredJobs = useMemo(() => {
+    return MOCK_JOBS.filter(job => {
+      const matchesSearch = 
+        job.title.toLowerCase().includes(search.toLowerCase()) || 
+        job.company.toLowerCase().includes(search.toLowerCase()) ||
+        job.description.toLowerCase().includes(search.toLowerCase());
+      const matchesType = jobType === "All" || job.type === jobType;
+      const matchesLoc = location === "All" || job.location.includes(location);
+      return matchesSearch && matchesType && matchesLoc;
+    });
+  }, [search, jobType, location]);
+
+  return (
+    <div className="animate-in fade-in duration-500">
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Job Opportunities</h1>
+          <p className="mt-1 text-gray-600">Explore career opportunities shared by your alumni network.</p>
+        </div>
+        <button className={${COLORS.primary} text-white px-4 py-2 rounded-lg font-medium hover:bg-[#0d4373] flex items-center gap-2 shadow-sm}>
+          <Briefcase size={18} />
+          Post a Job
+        </button>
+      </div>
+
+      <FilterBar 
+        search={search} setSearch={setSearch} placeholder="Search jobs, companies, or keywords..."
+        filter1={jobType} setFilter1={setJobType} options1={types} label1="Job Type"
+        filter2={location} setFilter2={setLocation} options2={locations} label2="Location"
+      />
+
+      {/* Results Header */}
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="font-semibold text-gray-800 text-lg">
+          We have <span className={COLORS.primaryText}>{filteredJobs.length}</span> active openings now
+        </h2>
+        <div className="hidden sm:flex items-center gap-2 text-sm">
+           <span className="text-gray-500">Sort by:</span>
+           <select className="bg-transparent font-medium text-gray-900 focus:outline-none cursor-pointer">
+             <option>Newest First</option>
+             <option>Salary: High to Low</option>
+           </select>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        {filteredJobs.map(job => (
+          <div key={job.id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-blue-300 hover:shadow-md transition-all group">
+            <div className="flex flex-col md:flex-row gap-4">
+              {/* Logo Logic */}
+              {job.logoUrl ? (
+                <div className="w-12 h-12 rounded-lg flex-shrink-0 bg-white border border-gray-100 flex items-center justify-center p-2">
+                  <img 
+                    src={job.logoUrl} 
+                    alt={${job.company} logo} 
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              ) : (
+                <div className={w-12 h-12 ${job.color} rounded-lg flex-shrink-0 flex items-center justify-center text-white font-bold text-xl}>
+                  {job.logo}
+                </div>
+              )}
+              
+              {/* Main Content */}
+              <div className="flex-1">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900 group-hover:text-[#0F4C81] transition-colors">{job.title}</h3>
+                    <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                      <span className="font-medium">{job.company}</span>
+                      <span className="w-1 h-1 bg-gray-300 rounded-full"></span>
+                      <span className="flex items-center gap-1"><MapPin size={14}/> {job.location}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                       job.type === 'Full-time' ? 'bg-blue-50 text-blue-700' : 
+                       job.type === 'Internship' ? 'bg-green-50 text-green-700' : 
+                       'bg-orange-50 text-orange-700'
+                     }`}>
+                       {job.type}
+                     </span>
+                  </div>
+                </div>
+
+                <div className="mt-3 text-sm text-gray-500 line-clamp-2">
+                  {job.description}
+                </div>
+
+                <div className="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-4">
+                   <div className="flex items-center gap-4 text-sm text-gray-500">
+                      <div className="flex items-center gap-1">
+                        <DollarSign size={16} className="text-gray-400" />
+                        <span>{job.salary}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Clock size={16} className="text-gray-400" />
+                        <span>{job.posted}</span>
+                      </div>
+                   </div>
+                   <div className="flex items-center gap-2 text-sm">
+                      <img src={https://ui-avatars.com/api/?name=${job.poster}&background=random} className="w-6 h-6 rounded-full" alt="" />
+                      <span className="text-gray-500">Posted by <span className="font-medium text-gray-900">{job.poster}</span></span>
+                      <button className={ml-4 ${COLORS.primaryText} font-medium hover:underline}>View Details</button>
+                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+        {filteredJobs.length === 0 && (
+          <div className="bg-white p-12 rounded-xl border border-dashed border-gray-300 text-center">
+            <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+              <Briefcase size={32} />
+            </div>
+            <h3 className="text-lg font-medium text-gray-900">No jobs found</h3>
+            <p className="text-gray-500 mt-1">Try adjusting your filters or search terms.</p>
+            <button onClick={() => {setSearch(''); setJobType('All'); setLocation('All');}} className={mt-4 ${COLORS.primaryText} font-medium hover:underline}>
+              Clear all filters
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- Main App Component ---
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState("jobs"); // Default to Jobs as per request context
+
+  return (
+    <div className={min-h-screen ${COLORS.bg} font-sans text-gray-900}>
+      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {activeTab === 'directory' && <AlumniDirectory />}
+        {activeTab === 'jobs' && <JobBoard />}
+        {activeTab === 'dashboard' && <div className="text-center py-20 text-gray-500">Dashboard functionality coming soon</div>}
+        {activeTab === 'events' && <div className="text-center py-20 text-gray-500">Events functionality coming soon</div>}
+        {activeTab === 'donate' && <div className="text-center py-20 text-gray-500">Donation portal coming soon</div>}
+      </main>
+    </div>
+  );
+}
